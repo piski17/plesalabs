@@ -250,7 +250,7 @@ h2,.wtitle b{font-weight:700;letter-spacing:-.4px}
 .big,.stats b,.grad{font-family:Figtree,sans-serif}
 .modal .sheet{background:#1F242B}
 .dnav .lbl small{color:#7DD3FC}
-.sess{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.sess small{display:block;color:var(--m);font-size:13px;font-weight:600}.sess b{font-size:30px;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums}.sess .btn{width:auto;flex:none;padding-left:18px;padding-right:18px}.sess.on{border-color:rgba(125,211,252,.4)}.sess.on b{color:#7DD3FC}.sess.fin b{color:var(--ok)}
+.sess{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.sess small{display:block;color:var(--m);font-size:13px;font-weight:600}.sess b{font-size:30px;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums}.sess .btn{width:auto;flex:none;padding-left:18px;padding-right:18px}.sess.on{border-color:rgba(125,211,252,.4)}.sess.on b{color:#7DD3FC}.sess.fin b{color:var(--ok)}.sbtns{display:flex;flex-direction:column;align-items:stretch;gap:6px;flex:none}.sess .lnk{background:none;border:0;color:var(--m);font:inherit;font-size:13px;font-weight:600;text-decoration:underline;padding:2px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -495,8 +495,8 @@ function durMin(ms){ const m = Math.round(ms / 60000); return m >= 60 ? Math.flo
 function sessCard(log){
   const t0 = log && log.t0, t1 = log && log.t1;
   if (!t0) return `<div class="card sess"><div><small>Celkový čas</small><b>0:00</b></div><button class="btn" data-act="wstart">▶ Začať tréning</button></div>`;
-  if (!t1) return `<div class="card sess on"><div><small>Cvičíš už</small><b id="wclock">${dur(Date.now() - t0)}</b></div><button class="btn sec" data-act="wstop">■ Ukončiť</button></div>`;
-  return `<div class="card sess fin"><div><small>Celkový čas tréningu</small><b>${durMin(t1 - t0)}</b></div><button class="btn sec sm" data-act="wcont">Pokračovať</button></div>`;
+  if (!t1) return `<div class="card sess on"><div><small>Cvičíš už</small><b id="wclock">${dur(Date.now() - t0)}</b></div><div class="sbtns"><button class="btn sec" data-act="wstop">■ Ukončiť</button><button class="lnk" data-act="wreset">Vynulovať</button></div></div>`;
+  return `<div class="card sess fin"><div><small>Celkový čas tréningu</small><b>${durMin(t1 - t0)}</b></div><div class="sbtns"><button class="btn sec sm" data-act="wcont">Pokračovať</button><button class="lnk" data-act="wreset">Vynulovať</button></div></div>`;
 }
 setInterval(() => { const c = document.getElementById('wclock'), l = S.wk[cur]; if (c && l && l.t0 && !l.t1) c.textContent = dur(Date.now() - l.t0); }, 1000);
 function exCard(w, id, n, name, eq, target, rest, log, isCore){
@@ -1240,6 +1240,7 @@ document.addEventListener('click', e => {
   }
   else if (a === 'wstart'){ const l = logFor(cur, true); l.t0 = Date.now(); delete l.t1; save(); rerender(); toast('Čas beží, nech sa darí'); }
   else if (a === 'wstop'){ const l = logFor(cur, true); l.t1 = Date.now(); l.done = true; save(); rerender(); toast('Tréning hotový: ' + durMin(l.t1 - l.t0)); }
+  else if (a === 'wreset'){ const l = logFor(cur, true); delete l.t0; delete l.t1; l.done = false; save(); rerender(); toast('Čas vynulovaný'); }
   else if (a === 'wcont'){ const l = logFor(cur, true); delete l.t1; save(); rerender(); }
   else if (a === 'done'){ const l = logFor(cur, true); l.done = !l.done; save(); rerender(); if (l.done) toast('Super, tréning zapísaný'); }
   else if (a === 'tadd'){ tEnd += +b.dataset.s * 1000; if (tEnd > Date.now()){ $('#timer').classList.remove('end'); clearInterval(tInt); tInt = setInterval(tick, 250); } tick(); }
