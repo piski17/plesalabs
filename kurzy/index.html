@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TipRadar Kurzy</title>
+<meta name="description" content="Porovnanie kurzov stávkových kancelárií a value tipy vypočítané z trhu.">
+<meta name="theme-color" content="#14171C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kurzy">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#14171C;--card:#1E232A;--card2:#262C34;--line:#323A44;--t:#E6EAEF;--m:#97A2AF;--acc:#34D399;--acc2:#6EE7B7;--gold:#FBBF24;--bad:#F87171;--g:linear-gradient(135deg,#10B981,#34D399);--on:#04261A}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--t);font-family:Figtree,system-ui,sans-serif;font-weight:500;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.wrap{max-width:680px;margin:0 auto;padding:0 16px calc(40px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:20;background:rgba(20,23,28,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top) + 10px) 0 10px}
+.hd{max-width:680px;margin:0 auto;padding:0 16px;display:flex;align-items:center;gap:12px}
+.logo{width:40px;height:40px;border-radius:12px;background:var(--g);display:grid;place-items:center;flex:none}
+.logo svg{width:24px;height:24px}
+.hd h1{font-size:19px;margin:0;font-weight:800;letter-spacing:-.3px;flex:1}
+.hd h1 small{display:block;font-size:12px;color:var(--m);font-weight:600;letter-spacing:0}
+.ib{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.07);display:grid;place-items:center}
+.ib svg{width:20px;height:20px;stroke:var(--t)}
+.chips{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;margin:12px -16px 6px;padding:0 16px 4px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:9px 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:14px;font-weight:700;color:var(--m);white-space:nowrap}
+.chip.on{background:var(--g);color:var(--on);border-color:transparent}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 12px;font-size:13px;color:var(--m)}
+.tg{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--t)}
+.sw{width:42px;height:24px;border-radius:99px;background:var(--line);position:relative;transition:.2s}
+.sw:after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s}
+.sw.on{background:var(--acc)}.sw.on:after{left:21px}
+.banner{background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.35);color:#FDE68A;border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.45;margin:12px 0}
+.banner button{color:var(--gold);font-weight:800;text-decoration:underline;padding:0}
+.day{font-size:12px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:var(--m);margin:18px 2px 8px}
+.m{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;margin-bottom:10px}
+.m.val{border-color:rgba(52,211,153,.45)}
+.mh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.teams{font-weight:800;font-size:16px;line-height:1.35}
+.teams small{display:block;font-weight:600;font-size:12.5px;color:var(--m);margin-top:2px}
+.badge{flex:none;font-size:12px;font-weight:800;padding:5px 9px;border-radius:9px;background:var(--g);color:var(--on)}
+.badge.n{background:var(--card2);color:var(--m)}
+.odds{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:12px}
+.o{background:var(--card2);border:1px solid transparent;border-radius:14px;padding:9px 6px;text-align:center}
+.o .l{font-size:11.5px;color:var(--m);font-weight:700}
+.o b{display:block;font-size:20px;font-weight:800;margin:2px 0;font-variant-numeric:tabular-nums}
+.o .bk{font-size:11px;color:var(--m);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.o .p{font-size:11.5px;color:var(--acc2);font-weight:700}
+.o.best{border-color:var(--acc);background:rgba(52,211,153,.1)}
+.o.best b{color:var(--acc2)}
+.tip{margin-top:10px;font-size:13.5px;line-height:1.45;color:var(--t);background:rgba(52,211,153,.08);border-radius:12px;padding:9px 11px}
+.tip b{color:var(--acc2)}
+.more{margin-top:8px;font-size:13px;font-weight:700;color:var(--m);padding:4px 0}
+table{width:100%;border-collapse:collapse;margin-top:6px;font-size:13.5px}
+th{font-size:11.5px;color:var(--m);font-weight:700;text-align:right;padding:6px 4px}
+th:first-child,td:first-child{text-align:left}
+td{padding:7px 4px;border-top:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+td.hi{color:var(--acc2);font-weight:800}
+.empty{text-align:center;color:var(--m);padding:40px 10px;line-height:1.5}
+.foot{margin-top:26px;font-size:12px;color:#6F7A87;line-height:1.55;text-align:center}
+.foot b{color:var(--m)}
+.modal{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center}
+.modal.on{display:flex}
+.sheet{width:100%;max-width:680px;background:var(--card);border-radius:26px 26px 0 0;padding:20px 18px calc(24px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}
+.sheet h2{margin:0 0 6px;font-size:22px;font-weight:800}
+.sheet p{color:var(--m);font-size:14px;line-height:1.5;margin:6px 0 12px}
+.sheet a{color:var(--acc2)}
+label{display:block;font-size:13px;font-weight:700;color:var(--m);margin:12px 0 6px}
+input.f,select.f{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:13px 14px;font-size:15px}
+.btn{display:block;width:100%;margin-top:14px;padding:14px;border-radius:16px;background:var(--g);color:var(--on);font-weight:800;font-size:16px}
+.btn.sec{background:var(--card2);color:var(--t)}
+.small{font-size:12.5px;color:var(--m)}
+.spin{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:r 1s linear infinite;margin:40px auto}
+@keyframes r{to{transform:rotate(360deg)}}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#2C333C;border:1px solid var(--line);padding:10px 16px;border-radius:14px;font-size:14px;font-weight:600;opacity:0;transition:.25s;z-index:50;pointer-events:none}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<header><div class="hd">
+  <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#04261A" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 12l5-5"/><circle cx="12" cy="12" r="4.5" stroke-width="1.6" opacity=".6"/></svg></div>
+  <h1>TipRadar Kurzy<small id="sub">Porovnanie kurzov a value tipy</small></h1>
+  <button class="ib" data-act="reload" aria-label="Obnoviť"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
+  <button class="ib" data-act="settings" aria-label="Nastavenia"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+</div></header>
+<div class="wrap">
+  <div class="chips" id="leagues"></div>
+  <div class="bar"><span id="info"></span><button class="tg" data-act="valonly"><span>Len value tipy</span><span class="sw" id="sw"></span></button></div>
+  <div id="main"></div>
+  <div class="foot"><b>18+ · Hraj zodpovedne.</b> Tipy sú odhad z kurzov, nie záruka výhry. Stávkuj len u kancelárií s licenciou na Slovensku a len sumy, ktoré si môžeš dovoliť stratiť.<br>Kurzy: The Odds API</div>
+</div>
+
+<div class="modal" id="modal"><div class="sheet">
+  <h2>Nastavenia</h2>
+  <p>Na skutočné kurzy potrebuješ bezplatný kľúč z <a href="https://the-odds-api.com/" target="_blank" rel="noopener">the-odds-api.com</a> (plán Starter, 500 dopytov mesačne). Kľúč sa uloží len v tomto zariadení.</p>
+  <label for="key">API kľúč</label>
+  <input class="f" id="key" autocomplete="off" spellcheck="false" placeholder="vlož kľúč">
+  <label for="reg">Stávkové kancelárie</label>
+  <select class="f" id="reg"><option value="eu">Európske (EU)</option><option value="uk">Britské (UK)</option></select>
+  <label for="ttl">Obnovovať kurzy najskôr po</label>
+  <select class="f" id="ttl"><option value="15">15 minútach</option><option value="30">30 minútach</option><option value="60">1 hodine</option><option value="180">3 hodinách</option></select>
+  <label for="edge">Value tip od výhody</label>
+  <select class="f" id="edge"><option value="2">2 %</option><option value="3">3 %</option><option value="5">5 %</option><option value="8">8 %</option></select>
+  <p class="small" id="quota"></p>
+  <button class="btn" data-act="save">Uložiť</button>
+  <button class="btn sec" data-act="close">Zavrieť</button>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const LEAGUES = [
+  ['soccer_epl','Premier League'],['soccer_spain_la_liga','La Liga'],['soccer_germany_bundesliga','Bundesliga'],
+  ['soccer_italy_serie_a','Serie A'],['soccer_france_ligue_one','Ligue 1'],['soccer_uefa_champs_league','Liga majstrov'],['soccer_uefa_europa_league','Európska liga']
+];
+const KEY = 'tr-kurzy-v1';
+let S = {key:'', reg:'eu', ttl:30, edge:3, lg:'soccer_epl', val:false, quota:null};
+try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch(e){}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} };
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const f2 = n => n.toFixed(2).replace('.', ',');
+const pc = n => Math.round(n * 100) + ' %';
+let open = {};
+
+function toast(t){ const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2200); }
+
+/* ---------- Ukážkové dáta (bez kľúča) ---------- */
+function demo(lg){
+  const T = {
+    soccer_epl:[['Arsenal','Chelsea'],['Liverpool','Brighton'],['Manchester City','Aston Villa'],['Newcastle','Tottenham'],['Brentford','West Ham'],['Everton','Fulham']],
+    soccer_spain_la_liga:[['Real Madrid','Sevilla'],['Barcelona','Real Sociedad'],['Atlético Madrid','Villarreal'],['Betis','Valencia'],['Girona','Osasuna']],
+    soccer_germany_bundesliga:[['Bayern','Leverkusen'],['Dortmund','Freiburg'],['Leipzig','Stuttgart'],['Frankfurt','Wolfsburg'],['Mainz','Union Berlin']],
+    soccer_italy_serie_a:[['Inter','Juventus'],['Milan','Roma'],['Napoli','Lazio'],['Atalanta','Fiorentina'],['Bologna','Torino']],
+    soccer_france_ligue_one:[['PSG','Marseille'],['Monaco','Lille'],['Lyon','Nice'],['Lens','Rennes']],
+    soccer_uefa_champs_league:[['Real Madrid','Bayern'],['Arsenal','Inter'],['Barcelona','PSG'],['Liverpool','Atlético Madrid']],
+    soccer_uefa_europa_league:[['Tottenham','Roma'],['Porto','Lazio'],['Ajax','Frankfurt'],['Fenerbahçe','Lyon']]
+  }[lg] || [];
+  const BK = ['Pinnacle','bet365','Unibet','William Hill','Betfair','1xBet','Marathon Bet','Betsson'];
+  let seed = lg.length * 97; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  const now = new Date(); now.setMinutes(0, 0, 0);
+  return T.map(([h, a], i) => {
+    const ph = .25 + rnd() * .45, pd = .2 + rnd() * .1, pa = Math.max(.08, 1 - ph - pd);
+    const t = new Date(now); t.setDate(t.getDate() + 1 + Math.floor(i / 2)); t.setHours(15 + Math.floor(rnd() * 6), rnd() < .5 ? 0 : 30);
+    const ov = rnd() < .5 ? Math.floor(rnd() * 3) : -1, ob = Math.floor(rnd() * 5);
+    return {id:lg + i, commence_time:t.toISOString(), home_team:h, away_team:a,
+      bookmakers: BK.slice(0, 5 + Math.floor(rnd() * 3)).map((b, bi) => {
+        const mg = 1.03 + rnd() * .05, jj = () => 1 + (rnd() - .5) * .06; let oi = 0; const j = () => { const k = oi++; return jj() * (bi === ob && k === ov ? 1.13 : 1); };
+        return {key:b, title:b, markets:[{key:'h2h', outcomes:[
+          {name:h, price:+(1 / (ph * mg) * j()).toFixed(2)},{name:'Draw', price:+(1 / (pd * mg) * j()).toFixed(2)},{name:a, price:+(1 / (pa * mg) * j()).toFixed(2)}]}]};
+      })};
+  });
+}
+
+/* ---------- Načítanie ---------- */
+async function load(force){
+  const ck = KEY + '-c-' + S.reg + '-' + S.lg;
+  if (!S.key) return {ev:demo(S.lg), demo:true};
+  let c = null; try { c = JSON.parse(localStorage.getItem(ck) || 'null'); } catch(e){}
+  if (c && !force && Date.now() - c.t < S.ttl * 60e3) return {ev:c.ev, t:c.t};
+  const u = `https://api.the-odds-api.com/v4/sports/${S.lg}/odds?apiKey=${encodeURIComponent(S.key)}&regions=${S.reg}&markets=h2h&oddsFormat=decimal`;
+  const r = await fetch(u);
+  const rem = r.headers.get('x-requests-remaining'); if (rem !== null){ S.quota = {rem:+rem, used:+(r.headers.get('x-requests-used') || 0)}; save(); }
+  if (r.status === 401) throw new Error('Kľúč nie je platný. Skontroluj ho v nastaveniach.');
+  if (r.status === 429) throw new Error('Minul sa mesačný limit dopytov alebo príliš veľa naraz.');
+  if (!r.ok) throw new Error('Kurzy sa nepodarilo načítať (' + r.status + ').');
+  const ev = await r.json();
+  try { localStorage.setItem(ck, JSON.stringify({t:Date.now(), ev})); } catch(e){}
+  return {ev, t:Date.now()};
+}
+
+/* ---------- Výpočet: najlepší kurz, férová pravdepodobnosť, value ---------- */
+function analyze(e){
+  const names = [e.home_team, 'Draw', e.away_team];
+  const best = names.map(() => ({p:0, bk:''})), fair = [0, 0, 0], rows = [];
+  let n = 0;
+  for (const b of e.bookmakers || []){
+    const m = (b.markets || []).find(x => x.key === 'h2h'); if (!m) continue;
+    const pr = names.map(nm => { const o = m.outcomes.find(x => x.name === nm); return o ? o.price : 0; });
+    if (pr.some(p => !p)) continue;
+    const inv = pr.map(p => 1 / p), s = inv[0] + inv[1] + inv[2];
+    inv.forEach((v, i) => fair[i] += v / s); n++;
+    pr.forEach((p, i) => { if (p > best[i].p) best[i] = {p, bk:b.title}; });
+    rows.push({bk:b.title, pr});
+  }
+  if (!n) return null;
+  const prob = fair.map(v => v / n);
+  const edge = best.map((b, i) => b.p * prob[i] - 1);
+  let vi = edge.indexOf(Math.max(...edge));
+  const fav = prob.indexOf(Math.max(...prob));
+  return {names, best, prob, edge, vi, fav, rows, n};
+}
+
+const LBL = ['1 domáci', 'X remíza', '2 hostia'];
+function card(e, a){
+  const isVal = a.edge[a.vi] * 100 >= S.edge;
+  const t = new Date(e.commence_time);
+  const tm = t.toLocaleTimeString('sk-SK', {hour:'2-digit', minute:'2-digit'});
+  const pick = i => i === 0 ? e.home_team : i === 2 ? e.away_team : 'remíza';
+  let h = `<div class="m ${isVal ? 'val' : ''}"><div class="mh"><div class="teams">${esc(e.home_team)} – ${esc(e.away_team)}<small>${tm} · ${a.n} kancelárií</small></div>${isVal ? `<span class="badge">VALUE +${Math.round(a.edge[a.vi] * 100)} %</span>` : `<span class="badge n">bez value</span>`}</div>`;
+  h += '<div class="odds">' + [0, 1, 2].map(i => `<div class="o ${isVal && i === a.vi ? 'best' : ''}"><div class="l">${LBL[i]}</div><b>${f2(a.best[i].p)}</b><div class="bk">${esc(a.best[i].bk)}</div><div class="p">${pc(a.prob[i])}</div></div>`).join('') + '</div>';
+  h += isVal
+    ? `<div class="tip">Tip: <b>${esc(pick(a.vi))} @ ${f2(a.best[a.vi].p)}</b> v ${esc(a.best[a.vi].bk)}. Trh dáva šancu ${pc(a.prob[a.vi])}, férový kurz je ${f2(1 / a.prob[a.vi])}.</div>`
+    : `<div class="tip" style="background:var(--card2)">Favorit: <b style="color:var(--t)">${esc(pick(a.fav))}</b> (šanca ${pc(a.prob[a.fav])}). Žiadny kurz nie je výrazne nad férovým.</div>`;
+  h += `<button class="more" data-act="more" data-id="${esc(e.id)}">${open[e.id] ? 'Skryť kancelárie ▲' : 'Všetky kancelárie ▼'}</button>`;
+  if (open[e.id]) h += '<table><tr><th>Kancelária</th><th>1</th><th>X</th><th>2</th></tr>' + a.rows.sort((x, y) => x.bk.localeCompare(y.bk)).map(r => `<tr><td>${esc(r.bk)}</td>${r.pr.map((p, i) => `<td class="${p === a.best[i].p ? 'hi' : ''}">${f2(p)}</td>`).join('')}</tr>`).join('') + '</table>';
+  return h + '</div>';
+}
+
+let last = null;
+async function render(force){
+  $('#leagues').innerHTML = LEAGUES.map(([k, n]) => `<button class="chip ${S.lg === k ? 'on' : ''}" data-act="lg" data-k="${k}">${n}</button>`).join('');
+  $('#sw').classList.toggle('on', S.val);
+  const m = $('#main');
+  if (!last || force || last.lg !== S.lg){
+    m.innerHTML = '<div class="spin"></div>';
+    try { last = Object.assign(await load(force), {lg:S.lg}); }
+    catch(err){ m.innerHTML = `<div class="empty">${esc(err.message)}<br><br><button class="chip on" data-act="settings">Nastavenia</button></div>`; $('#info').textContent = ''; return; }
+  }
+  let h = last.demo ? `<div class="banner">Ukážkové dáta, nie skutočné kurzy. Pre živé kurzy zadaj bezplatný kľúč v <button data-act="settings">nastaveniach</button>.</div>` : '';
+  const now = Date.now();
+  let list = last.ev.filter(e => new Date(e.commence_time).getTime() > now - 2 * 3600e3).map(e => ({e, a:analyze(e)})).filter(x => x.a)
+    .sort((x, y) => new Date(x.e.commence_time) - new Date(y.e.commence_time));
+  const nVal = list.filter(x => x.a.edge[x.a.vi] * 100 >= S.edge).length;
+  if (S.val) list = list.filter(x => x.a.edge[x.a.vi] * 100 >= S.edge);
+  $('#info').textContent = `${list.length} zápasov · ${nVal} value` + (last.t ? ' · ' + new Date(last.t).toLocaleTimeString('sk-SK', {hour:'2-digit', minute:'2-digit'}) : '');
+  if (!list.length) h += `<div class="empty">${S.val ? 'Teraz tu nie je žiadny value tip.' : 'V tejto súťaži teraz nie sú vypísané zápasy.'}</div>`;
+  let d = '';
+  for (const x of list){
+    const t = new Date(x.e.commence_time);
+    const dk = t.toLocaleDateString('sk-SK', {weekday:'long', day:'numeric', month:'numeric'});
+    if (dk !== d){ d = dk; h += `<div class="day">${esc(dk)}</div>`; }
+    h += card(x.e, x.a);
+  }
+  m.innerHTML = h;
+}
+
+function openSettings(){
+  $('#key').value = S.key; $('#reg').value = S.reg; $('#ttl').value = S.ttl; $('#edge').value = S.edge;
+  $('#quota').textContent = S.quota ? `Tento mesiac zostáva ${S.quota.rem} dopytov (minuté ${S.quota.used}). Každé načítanie súťaže je 1 dopyt.` : 'Každé načítanie súťaže je 1 dopyt. Kurzy sa ukladajú, aby si šetril limit.';
+  $('#modal').classList.add('on');
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (!b){ if (e.target === $('#modal')) $('#modal').classList.remove('on'); return; }
+  const a = b.dataset.act;
+  if (a === 'lg'){ S.lg = b.dataset.k; save(); render(); }
+  else if (a === 'valonly'){ S.val = !S.val; save(); render(); }
+  else if (a === 'more'){ open[b.dataset.id] = !open[b.dataset.id]; render(); }
+  else if (a === 'reload'){ render(true); }
+  else if (a === 'settings'){ openSettings(); }
+  else if (a === 'close'){ $('#modal').classList.remove('on'); }
+  else if (a === 'save'){
+    const k = $('#key').value.trim(), ch = k !== S.key || $('#reg').value !== S.reg;
+    S.key = k; S.reg = $('#reg').value; S.ttl = +$('#ttl').value; S.edge = +$('#edge').value; save();
+    $('#modal').classList.remove('on'); toast('Uložené'); render(ch);
+  }
+});
+render();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
