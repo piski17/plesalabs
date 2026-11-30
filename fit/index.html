@@ -435,7 +435,9 @@ let editFoods = false, foodQ = '', portion = 1;
 function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 1800); }
 
 /* ---------- Tréning ---------- */
-function workoutFor(k){ const l = S.wk[k]; if (l && l.w) return l.w; return DAYMAP[parseKey(k).getDay()] || null; }
+/* 1. týždeň (1.–6. 12. 2026): ľahší štart, len 3 tréningy (Michal) */
+const OVR = {'2026-12-01':'ua','2026-12-02':null,'2026-12-03':'la','2026-12-04':null,'2026-12-05':'ub'};
+function workoutFor(k){ const l = S.wk[k]; if (l && l.w) return l.w; if (k in OVR) return OVR[k]; return DAYMAP[parseKey(k).getDay()] || null; }
 function logFor(k, create){
   if (!S.wk[k] && create) S.wk[k] = {w:workoutFor(k) || 'ua', done:false, s:{}, t:{}, run:{}};
   return S.wk[k];
