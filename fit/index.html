@@ -195,7 +195,7 @@ nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));max-wid
 nav .in{display:flex;gap:4px}
 nav button{flex:1;flex-direction:row;justify-content:center;height:52px;padding:0;gap:0;font-size:0;border-radius:20px;transition:flex .3s ease,background .3s,color .3s}
 nav button svg{width:23px;height:23px}
-nav button.on{flex:2.4;gap:7px;font-size:13.5px;font-weight:800;background:var(--g);color:var(--on)}
+nav button.on{flex:2.6;gap:7px;font-size:13.5px;font-weight:800;background:var(--g);color:var(--on)}
 nav button.on svg{stroke:var(--on)}
 .timer{bottom:calc(84px + env(safe-area-inset-bottom));border-radius:22px}
 main{padding-top:18px}
@@ -269,6 +269,7 @@ h2,.wtitle b{letter-spacing:-.8px}
   <button data-tab="doplnky"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8.5" width="18" height="7" rx="3.5" transform="rotate(-45 12 12)"/><path d="M9.5 9.5l5 5"/></svg>Doplnky</button>
   <button data-tab="pokrok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M5 16l4-5 4 3 6-8"/></svg>Pokrok</button>
   <button data-tab="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Plán</button>
+  <button data-tab="jedalnicek"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18a9 9 0 0 1-18 0z"/><path d="M9 3c1 1 1 2.5 0 4M13 3c1 1 1 2.5 0 4M17 4c1 1 1 2 0 3"/></svg>Jedálniček</button>
 </div></nav>
 
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
@@ -492,8 +493,19 @@ function renderHistory(){
 /* ---------- Plán (obrázky) ---------- */
 const ZZ = 'https://zanzisan.sk/category/blog/fit-recepty/';
 const MEALS = [['Raňajky','ranajky'],['Desiata','desiata'],['Obed','obed'],['Po tréningu','olovrant'],['Večera','vecera']];
-const MEALS_HTML = `<div class="card meals"><b>Čo jesť počas dňa</b><p class="muted small">Ťukni na jedlo a otvoria sa ti fit recepty zadarmo.</p><div class="mgrid">${MEALS.map(([m,u]) => `<a class="chip" href="${ZZ}${u}/" target="_blank" rel="noopener">${m} ↗</a>`).join('')}</div><button class="btn" style="margin-top:12px" data-act="gomeals">Jedálniček na každý deň</button><button class="btn sec" style="margin-top:8px" data-act="settings">Vypočítať, koľko mám jesť</button></div><a href="plan/6b-strava-kontrola.jpg" target="_blank" rel="noopener"><img src="plan/6b-strava-kontrola.jpg" alt="Kontrola a regenerácia" loading="lazy" style="width:100%;display:block;border-radius:16px;border:1px solid var(--line);margin-top:12px"></a>`;
-const PLAN_IMG = [['1-pondelok-upper-a','Pondelok · Upper A'],['2-utorok-lower-a','Utorok · Lower A'],['3-streda-beh','Streda · Beh + chôdza'],['4-stvrtok-upper-b','Štvrtok · Upper B'],['5-piatok-lower-b','Piatok · Lower B'],['6-strava-a-pravidla','Strava a pravidlá']];
+const MEALS_HTML = `<div class="card meals"><b>Ďalšie recepty</b><p class="muted small">Ťukni na jedlo a otvoria sa ti fit recepty zadarmo.</p><div class="mgrid">${MEALS.map(([m,u]) => `<a class="chip" href="${ZZ}${u}/" target="_blank" rel="noopener">${m} ↗</a>`).join('')}</div></div>`;
+function renderJedalnicek(){
+  const G = S.goals, kg = kcalGoal(cur), up = G.target > G.start, dn = G.target < G.start;
+  const tile = (v, l) => `<div><b>${v}</b><small>${l}</small></div>`;
+  let h = `<h2>Strava: z ${fmt(G.start)} kg na ${fmt(G.target)} kg</h2><div class="stats" style="grid-template-columns:repeat(2,1fr)">${tile(fmt(kg), 'kcal na tento deň')}${tile(fmt(G.p) + ' g', 'bielkoviny')}${tile(fmt(G.f) + ' g', 'tuky')}${tile(fmt(G.c) + ' g', 'sacharidy')}</div>
+  <p class="muted small" style="margin:0 0 10px">${up ? 'Tempo +0,3–0,5 kg týždenne. ' : dn ? 'Tempo −0,3–0,5 kg týždenne. ' : ''}Voda ${fmt(G.water/1000,1)} l denne.</p>
+  <button class="btn sec" data-act="settings">Vypočítať, koľko mám jesť</button>`;
+  h += mealPlanHtml();
+  h += MEALS_HTML;
+  h += `<div class="note"><b>Kontrola:</b> váž sa ráno nalačno a sleduj týždenný priemer. ${up ? 'Za 2 týždne menej než +0,5 kg → pridaj 150–200 kcal. Viac než +0,5 kg týždenne → uber 150 kcal.' : dn ? 'Ak 2 týždne váha neklesá → uber 150–200 kcal. Ak klesá viac ako 1 kg týždenne → pridaj 150 kcal.' : 'Ak sa váha mení o viac ako 0,5 kg za 2 týždne, uprav kalórie o 150 kcal.'}</div>`;
+  return h;
+}
+const PLAN_IMG = [['1-pondelok-upper-a','Pondelok · Upper A'],['2-utorok-lower-a','Utorok · Lower A'],['3-streda-beh','Streda · Beh + chôdza'],['4-stvrtok-upper-b','Štvrtok · Upper B'],['5-piatok-lower-b','Piatok · Lower B'],['6-rozcvicka-a-pravidla','Rozcvička a pravidlá']];
 function setActiveChip(f){
   document.querySelectorAll('.pchips .chip').forEach(c => c.classList.toggle('on', c.id === 'c-' + f));
   const c = document.getElementById('c-' + f); if (c){ const bar = c.parentElement; bar.scrollTo({left: c.offsetLeft - bar.clientWidth/2 + c.clientWidth/2, behavior:'smooth'}); }
@@ -503,14 +515,14 @@ window.addEventListener('scroll', () => {
   if (tab !== 'plan') return;
   const lim = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hh')) || 120) + 150;
   let f = PLAN_IMG[0][0];
-  PLAN_IMG.forEach(([k]) => { const el = document.getElementById('p-' + k); if (el && el.getBoundingClientRect().top <= lim) f = k; });
+  PLAN_IMG.forEach(([k]) => { const el = document.getElementById('p-' + k); if (el && el.getBoundingClientRect().top <= lim) f = k; }); if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) f = PLAN_IMG[PLAN_IMG.length-1][0];
   if (f !== spyF){ spyF = f; setActiveChip(f); }
 }, {passive:true});
 function setHH(){ const h = document.querySelector('header'); if (h) document.documentElement.style.setProperty('--hh', h.offsetHeight + 'px'); }
 window.addEventListener('resize', setHH);
 function renderPlan(){
   return '<h2>Tréningový plán</h2><div class="chips pchips pgrid">' + PLAN_IMG.map(([f,t]) => `<button class="chip" data-act="jump" data-f="${f}" id="c-${f}">${t.split(' · ')[1] || t}</button>`).join('') + '</div>' +
-    PLAN_IMG.map(([f,t]) => `<div id="p-${f}" style="scroll-margin-top:calc(var(--hh, 120px) + 130px);margin-bottom:14px"><h3>${t}</h3><a href="plan/${f}.jpg" target="_blank" rel="noopener"><img src="plan/${f}.jpg" alt="${t}" loading="lazy" style="width:100%;display:block;border-radius:16px;border:1px solid var(--line)"></a>${f === '6-strava-a-pravidla' ? MEALS_HTML : ''}</div>`).join('');
+    PLAN_IMG.map(([f,t]) => `<div id="p-${f}" style="scroll-margin-top:calc(var(--hh, 120px) + 130px);margin-bottom:14px"><h3>${t}</h3><a href="plan/${f}.jpg" target="_blank" rel="noopener"><img src="plan/${f}.jpg" alt="${t}" loading="lazy" style="width:100%;display:block;border-radius:16px;border:1px solid var(--line)"></a>${f === '6-rozcvicka-a-pravidla' ? '<button class="btn sec" style="margin-top:12px" data-tab="jedalnicek">Strava a jedálniček →</button>' : ''}</div>`).join('');
 }
 
 
@@ -574,7 +586,6 @@ function renderStrava(){
   const mb = (lbl, v, g) => `<div><b>${fmt(v)} <span class="muted small" style="font-weight:500">/ ${g} g</span></b><div class="bar ${v>g*1.1?'over':''}"><i style="width:${Math.min(100, g ? v/g*100 : 0)}%"></i></div><span class="muted" style="font-size:12px">${lbl}</span></div>`;
   let h = `<div class="card"><div class="row" style="align-items:flex-end;justify-content:space-between"><div style="flex:none"><div class="big">${fmt(t.kcal)}</div><span class="muted small">z ${fmt(kg)} kcal${actKcal(cur)?' (vrátane športu)':baseGoal(cur)!==G.kcal?' (deň behu)':''}</span></div><div style="flex:none;text-align:right"><b style="font-size:18px;color:${left<0?'var(--warn)':'var(--c)'}">${fmt(Math.abs(left))}</b><br><span class="muted small">${left<0?'kcal navyše':'kcal zostáva'}</span></div></div><div class="bar ${t.kcal>kg*1.1?'over':''}" style="margin-top:12px;height:11px"><i style="width:${Math.min(100, t.kcal/kg*100)}%"></i></div><div class="macros">${mb('Bielkoviny', t.p, G.p)}${mb('Tuky', t.f, G.f)}${mb('Sacharidy', t.c, G.c)}</div><div class="muted small" style="margin-top:10px">Vláknina <b style="color:var(--t)">${fmt(t.v)} g</b> / odporúčané 30 g</div></div>`;
   h += `<button class="btn" style="margin-bottom:10px" data-act="scan"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10 8v8M13 8v8M16 8v8"/></svg>Naskenovať čiarový kód</button>`;
-  h += mealPlanHtml();
   const acts = (S.act && S.act[cur]) || [];
   h += `<h2>Šport navyše</h2><div class="card">${acts.length ? '<div class="list" style="margin-bottom:10px">' + acts.map((x, i) => `<div class="it"><div class="tx"><b>${esc(x.s)} · ${fmt(x.min)} min</b><small>+${fmt(x.kcal)} kcal k cieľu</small></div><button class="x" data-act="delact" data-i="${i}" aria-label="Zmazať">${ICON.x}</button></div>`).join('') + '</div>' : '<p class="muted small" style="margin:0 0 10px;line-height:1.5">Hral si futbal alebo si robil iný šport mimo plánu? Zapíš ho a appka ti pripočíta kalórie k dnešnému cieľu.</p>'}
   <div class="row"><select class="f" id="asp" style="flex:2;text-align:left;text-align-last:left">${SPORTS.map((x, i) => `<option value="${i}" ${i==sportSel?'selected':''}>${x[0]}</option>`).join('')}</select><input class="f" id="amin" inputmode="numeric" placeholder="min" style="flex:1"></div>
@@ -1168,7 +1179,7 @@ function render(){
   document.querySelector('[data-act="day"][data-d="-1"]').style.visibility = cur <= minDay() ? 'hidden' : '';
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
   const m = $('#main');
-  spyF = ''; m.innerHTML = tab === 'plan' ? renderPlan() : tab === 'strava' ? renderStrava() : tab === 'doplnky' ? renderDoplnky() : tab === 'pokrok' ? renderPokrok() : renderTrening();
+  spyF = ''; m.innerHTML = tab === 'plan' ? renderPlan() : tab === 'jedalnicek' ? renderJedalnicek() : tab === 'strava' ? renderStrava() : tab === 'doplnky' ? renderDoplnky() : tab === 'pokrok' ? renderPokrok() : renderTrening();
   if (tab === 'plan') setTimeout(() => window.dispatchEvent(new Event('scroll')), 0);
 }
 function rerender(){ const y = window.scrollY; render(); window.scrollTo(0, y); }
@@ -1249,7 +1260,7 @@ document.addEventListener('click', e => {
   else if (a === 'jump'){ const el = document.getElementById('p-' + b.dataset.f); if (el) el.scrollIntoView({behavior:'smooth'}); setActiveChip(b.dataset.f); }
   else if (a === 'settings') openSettings();
   else if (a === 'mealeat'){ const m = mealFor(cur, MEAL_SLOTS[+b.dataset.i]); (S.food[cur] = S.food[cur] || []).push({n: m.lbl + ': ' + m.nm, kcal:m.t.kcal, p:m.t.p, f:m.t.f, c:m.t.c}); save(); rerender(); toast('Pridané do zjedených'); }
-  else if (a === 'gomeals'){ tab = 'strava'; try { localStorage.setItem(KEY + '-tab', tab); } catch(err){} render(); setTimeout(() => { const el = document.getElementById('jedalnicek'); if (el) window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hh')) || 70) - 10); }, 50); }
+  else if (a === 'gomeals'){ tab = 'jedalnicek'; try { localStorage.setItem(KEY + '-tab', tab); } catch(err){} render(); setTimeout(() => { const el = document.getElementById('jedalnicek'); if (el) window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hh')) || 70) - 10); }, 50); }
   else if (a === 'close') closeModal();
   else if (a === 'scan') openScan();
   else if (a === 'pgoal'){ document.querySelectorAll('[data-act="pgoal"]').forEach(x => x.classList.toggle('on', x === b)); calcRender(); }
