@@ -228,6 +228,9 @@ h2,.wtitle b{letter-spacing:-.8px}
 /* Plán: všetky prepínače naraz, 3 v riadku */
 .chips.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;overflow:visible}
 .chips.pgrid .chip{white-space:normal;text-align:center;line-height:1.2;padding:9px 6px;font-size:13.5px;display:flex;align-items:center;justify-content:center;min-height:44px}
+
+.meals{margin-top:12px}.meals>b{font-size:17px}.meals p{margin:4px 0 12px}
+.mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.mgrid .chip{text-decoration:none;text-align:center;white-space:normal;color:var(--c);padding:10px 6px}
 </style>
 </head>
 <body>
@@ -484,6 +487,8 @@ function renderHistory(){
 }
 
 /* ---------- Plán (obrázky) ---------- */
+const MEALS_URL = 'https://nakrmsvaly.sk/clanok/jedalnick-na-budovanie-svalovej-hmoty';
+const MEALS_HTML = `<div class="card meals"><b>Jedálničky na celý týždeň</b><p class="muted small">Ťukni na jedlo a otvorí sa ti stránka zadarmo s týždenným jedálničkom na naberanie svalov.</p><div class="mgrid">${['Raňajky','Desiata','Obed','Po tréningu','Večera'].map(m => `<a class="chip" href="${MEALS_URL}" target="_blank" rel="noopener">${m} ↗</a>`).join('')}</div></div>`;
 const PLAN_IMG = [['1-pondelok-upper-a','Pondelok · Upper A'],['2-utorok-lower-a','Utorok · Lower A'],['3-streda-beh','Streda · Beh + chôdza'],['4-stvrtok-upper-b','Štvrtok · Upper B'],['5-piatok-lower-b','Piatok · Lower B'],['6-strava-a-pravidla','Strava a pravidlá']];
 function setActiveChip(f){
   document.querySelectorAll('.pchips .chip').forEach(c => c.classList.toggle('on', c.id === 'c-' + f));
@@ -501,7 +506,7 @@ function setHH(){ const h = document.querySelector('header'); if (h) document.do
 window.addEventListener('resize', setHH);
 function renderPlan(){
   return '<h2>Tréningový plán</h2><div class="chips pchips pgrid">' + PLAN_IMG.map(([f,t]) => `<button class="chip" data-act="jump" data-f="${f}" id="c-${f}">${t.split(' · ')[1] || t}</button>`).join('') + '</div>' +
-    PLAN_IMG.map(([f,t]) => `<div id="p-${f}" style="scroll-margin-top:calc(var(--hh, 120px) + 130px);margin-bottom:14px"><h3>${t}</h3><a href="plan/${f}.jpg" target="_blank" rel="noopener"><img src="plan/${f}.jpg" alt="${t}" loading="lazy" style="width:100%;display:block;border-radius:16px;border:1px solid var(--line)"></a></div>`).join('');
+    PLAN_IMG.map(([f,t]) => `<div id="p-${f}" style="scroll-margin-top:calc(var(--hh, 120px) + 130px);margin-bottom:14px"><h3>${t}</h3><a href="plan/${f}.jpg" target="_blank" rel="noopener"><img src="plan/${f}.jpg" alt="${t}" loading="lazy" style="width:100%;display:block;border-radius:16px;border:1px solid var(--line)"></a>${f === '6-strava-a-pravidla' ? MEALS_HTML : ''}</div>`).join('');
 }
 
 /* ---------- Strava ---------- */
