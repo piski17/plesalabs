@@ -491,9 +491,9 @@ function renderHistory(){
 }
 
 /* ---------- Plán (obrázky) ---------- */
-const ZZ = 'https://zanzisan.sk/category/blog/fit-recepty/';
-const MEALS = [['Raňajky','ranajky'],['Desiata','desiata'],['Obed','obed'],['Po tréningu','olovrant'],['Večera','vecera']];
-const MEALS_HTML = `<div class="card meals"><b>Ďalšie recepty</b><p class="muted small">Ťukni na jedlo a otvoria sa ti fit recepty zadarmo.</p><div class="mgrid">${MEALS.map(([m,u]) => `<a class="chip" href="${ZZ}${u}/" target="_blank" rel="noopener">${m} ↗</a>`).join('')}</div></div>`;
+const ZZ = 'https://vilgain.sk/recepty/';
+const MEALS = [['Raňajky','ranajky'],['Desiata','desiaty'],['Obed','obedy'],['Po tréningu','napoje'],['Večera','vecere']];
+const MEALS_HTML = `<div class="card meals"><b>Ďalšie recepty</b><p class="muted small">Ťukni na jedlo a otvoria sa ti fit recepty zadarmo.</p><div class="mgrid">${MEALS.map(([m,u]) => `<a class="chip" href="${ZZ}${u}" target="_blank" rel="noopener">${m} ↗</a>`).join('')}</div></div>`;
 function renderJedalnicek(){
   const G = S.goals, kg = kcalGoal(cur), up = G.target > G.start, dn = G.target < G.start;
   const tile = (v, l) => `<div><b>${v}</b><small>${l}</small></div>`;
@@ -545,7 +545,7 @@ const MEAL_DB = {
  po:[['Proteínový shake s banánom',[['protein',30],['mlieko',300],['banan',1]]],['Vajíčka s chlebom',[['vajce',3],['chlieb',80]]],['Tvaroh s ovocím',[['tvaroh',200],['ovocie',150]]]],
  vecera:[['Losos so zemiakmi',[['losos',150],['zemiaky',300],['zelenina',150,1]]],['Hovädzie s ryžou',[['hovadzie',150],['ryza',90],['zelenina',150,1]]],['Kuracie s cestovinami',[['kura',150],['cestoviny',90],['zelenina',150,1],['olej',5]]],['Vajíčka s avokádom a chlebom',[['vajce',3],['chlieb',100],['avokado',70],['zelenina',100,1]]]]
 };
-const MEAL_SLOTS = [['ranajky','Raňajky',.25,0,'ranajky'],['desiata','Desiata',.12,1,'desiata'],['obed','Obed',.28,2,'obed'],['po','Po tréningu',.12,1,'olovrant'],['vecera','Večera',.23,3,'vecera']];
+const MEAL_SLOTS = [['ranajky','Raňajky',.25,0,'ranajky'],['desiata','Desiata',.12,1,'desiaty'],['obed','Obed',.28,2,'obedy'],['po','Po tréningu',.12,1,'napoje'],['vecera','Večera',.23,3,'vecere']];
 function mealFor(k, slot){
   const [id, lbl, share, off] = slot, opts = MEAL_DB[id];
   const d = Math.floor(parseKey(k).getTime() / 864e5), [nm, items] = opts[((d + off) % opts.length + opts.length) % opts.length];
@@ -568,7 +568,7 @@ function mealPlanHtml(){
   ms.forEach(([sl, m], i) => { const nm = m.lbl + ': ' + m.nm, done = list.some(x => x.n === nm);
     h += `<div class="card meal"><div class="row" style="justify-content:space-between;align-items:flex-start"><div style="flex:1;min-width:0"><small class="mlbl">${m.lbl}</small><b style="display:block;font-size:16px">${m.nm}</b></div><span class="pill">${fmt(m.t.kcal)} kcal</span></div>
     <p class="small muted" style="margin:6px 0 4px;line-height:1.5">${m.txt.join(' · ')}</p><p class="small" style="margin:0 0 10px;color:var(--c)">B ${m.t.p} g · T ${m.t.f} g · S ${m.t.c} g</p>
-    <div class="row"><button class="btn sm ${done ? 'ok' : 'sec'}" data-act="mealeat" data-i="${i}" ${done ? 'disabled' : ''}>${done ? '✓ Pridané do zjedených' : 'Zjedol som'}</button><a class="btn sm sec" style="text-decoration:none" href="${ZZ}${sl[4]}/" target="_blank" rel="noopener">Iné recepty ↗</a></div></div>`; });
+    <div class="row"><button class="btn sm ${done ? 'ok' : 'sec'}" data-act="mealeat" data-i="${i}" ${done ? 'disabled' : ''}>${done ? '✓ Pridané do zjedených' : 'Zjedol som'}</button><a class="btn sm sec" style="text-decoration:none" href="${ZZ}${sl[4]}" target="_blank" rel="noopener">Iné recepty ↗</a></div></div>`; });
   return h;
 }
 /* ---------- Strava ---------- */
