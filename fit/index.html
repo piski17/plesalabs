@@ -250,7 +250,7 @@ h2,.wtitle b{font-weight:700;letter-spacing:-.4px}
 .big,.stats b,.grad{font-family:Figtree,sans-serif}
 .modal .sheet{background:#1F242B}
 .dnav .lbl small{color:#7DD3FC}
-.sess{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.sess small{display:block;color:var(--m);font-size:13px;font-weight:600}.sess b{font-size:30px;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums}.sess .btn{width:auto;flex:none;padding-left:18px;padding-right:18px}.sess.on{border-color:rgba(125,211,252,.4)}.sess.on b{color:#7DD3FC}.sess.fin b{color:var(--ok)}.sbtns{display:flex;flex-direction:column;align-items:stretch;gap:6px;flex:none}.sess .lnk{background:none;border:0;color:var(--m);font:inherit;font-size:13px;font-weight:600;text-decoration:underline;padding:2px;cursor:pointer}
+.sess{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.sess small{display:block;color:var(--m);font-size:13px;font-weight:600}.sess b{font-size:30px;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums}.sess .btn{width:auto;flex:none;padding-left:18px;padding-right:18px}.sess.on{border-color:rgba(125,211,252,.4)}.sess.on b{color:#7DD3FC}.sess.fin b{color:var(--ok)}.wsub{display:flex;justify-content:space-between;align-items:center;gap:10px}.lnk{background:none;border:0;color:#7DD3FC;font:inherit;font-size:13px;font-weight:700;text-decoration:underline;padding:2px;cursor:pointer;flex:none}.pick{margin:6px 0 14px}.pick .chip{justify-content:center;text-align:center}.sbtns{display:flex;flex-direction:column;align-items:stretch;gap:6px;flex:none}.sess .lnk{background:none;border:0;color:var(--m);font:inherit;font-size:13px;font-weight:600;text-decoration:underline;padding:2px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -464,17 +464,20 @@ function lastFor(w, id, before){
   if (!ks.length) return null;
   const k = ks[ks.length-1]; return {k, t:S.wk[k].t[id]};
 }
+let wPick = false;
 function renderTrening(){
   const w = workoutFor(cur);
   const log = S.wk[cur];
   const dow = parseKey(cur).getDay();
-  let h = '<div class="chips pchips">' + ORDER.map(id => `<button class="chip ${w===id?'on':''}" data-act="pickw" data-w="${id}">${PLAN[id].n}</button>`).join('') + '</div>';
+  const chooser = (t) => `<div class="pick"><div class="muted small" style="margin-bottom:8px">${t}</div><div class="chips pgrid">` + ORDER.map(id => `<button class="chip ${w===id?'on':''}" data-act="pickw" data-w="${id}">${PLAN[id].n}</button>`).join('') + (w ? '<button class="chip" data-act="pickx">Zrušiť</button>' : '') + '</div></div>';
+  let h = '';
   if (!w){
-    h += `<div class="card"><b style="font-size:20px">${dow===0||dow===6?'Víkend, voľno':'Voľný deň'}</b><p class="muted" style="margin:6px 0 0;line-height:1.5">Oddychuj a regeneruj. Ak chceš cvičiť aj tak, vyber si tréning hore.</p></div>`;
+    h += `<div class="card"><b style="font-size:20px">${dow===0||dow===6?'Víkend, voľno':'Voľný deň'}</b><p class="muted" style="margin:6px 0 0;line-height:1.5">Oddychuj a regeneruj. Ak chceš cvičiť aj tak, vyber si tréning:</p></div>` + chooser('');
     return h;
   }
+  if (wPick) h += chooser('Vyber, čo chceš dnes cvičiť:');
   const P = PLAN[w];
-  h += `<div class="wtitle"><b class="grad">${P.n}</b><span class="pill">${P.run?'25–35 min':'~60 min'}</span></div><div class="muted small" style="margin-bottom:12px">${P.z}</div>`;
+  h += `<div class="wtitle"><b class="grad">${P.n}</b><span class="pill">${P.run?'25–35 min':'~60 min'}</span></div><div class="muted small wsub" style="margin-bottom:12px"><span>${P.z}</span>${wPick ? '' : '<button class="lnk" data-act="pickopen">Zmeniť tréning</button>'}</div>`;
   h += sessCard(log);
   if (P.run){
     h += `<div class="ex"><div class="exh"><div><b>Beh s chôdzou</b><small>ľahké tempo</small></div><div class="exr"><button class="colb infob" data-act="howto" data-w="beh" data-id="run" aria-label="Ako na to">?</button><span class="tg">25–35 min</span></div></div><input class="f fx" data-t="beh_run" value="${esc((S.cur||{}).beh_run||'')}" placeholder="napr. 1 min beh + 2 min chôdza, 30 min"></div>`;
@@ -1222,10 +1225,12 @@ document.addEventListener('click', e => {
   if (tb){ tab = tb.dataset.tab; try { localStorage.setItem(KEY + '-tab', tab); } catch(err){} render(); window.scrollTo(0, 0); return; }
   const b = e.target.closest('[data-act]'); if (!b) return;
   const a = b.dataset.act;
-  if (a === 'day'){ const n = addDays(cur, +b.dataset.d); if (n < minDay()) return; cur = n; render(); window.scrollTo(0, 0); }
+  if (a === 'day'){ const n = addDays(cur, +b.dataset.d); if (n < minDay()) return; cur = n; wPick = false; render(); window.scrollTo(0, 0); }
   else if (a === 'today'){ cur = firstDay(); render(); window.scrollTo(0, 0); }
   else if (a === 'goto'){ cur = b.dataset.k; render(); window.scrollTo(0, 0); }
-  else if (a === 'pickw'){ const l = logFor(cur, true); l.w = b.dataset.w; save(); rerender(); }
+  else if (a === 'pickw'){ const l = logFor(cur, true); l.w = b.dataset.w; wPick = false; save(); render(); window.scrollTo(0, 0); }
+  else if (a === 'pickopen'){ wPick = true; render(); window.scrollTo(0, 0); }
+  else if (a === 'pickx'){ wPick = false; render(); }
   else if (a === 'set'){
     const l = logFor(cur, true); l.d = l.d || {}; const id = b.dataset.id, cnt = +b.dataset.cnt;
     const n = Math.min(cnt, (l.d[id] || 0) + 1); l.d[id] = n; save(); rerender();
