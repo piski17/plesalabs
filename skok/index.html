@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Skok</title>
+<meta name="description" content="Ťukni a prevráť sa medzi podlahou a stropom. Ako ďaleko sa dostaneš?">
+<meta name="theme-color" content="#120F24">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Skok">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#120F24;--t:#F4F1FF;--m:#A9A3CC;--a:#FF5E8A;--b:#FFC23D;--c:#4BE3C1}
+[hidden]{display:none!important}
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--t);font-family:Fredoka,system-ui,sans-serif;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.hud{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 12px);display:flex;justify-content:space-between;align-items:center;padding:0 18px;pointer-events:none;font-weight:700}
+.hud .sc{font-size:44px;line-height:1;text-shadow:0 3px 0 rgba(0,0,0,.25)}
+.hud .co{display:flex;align-items:center;gap:6px;font-size:20px;background:rgba(255,255,255,.08);padding:6px 12px;border-radius:99px}
+.coin{display:inline-block;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#FFE38A,#FFB020 60%,#E08A00);box-shadow:inset 0 -2px 0 rgba(0,0,0,.2)}
+.pause{pointer-events:auto;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.08);border:0;color:var(--t);font-size:16px;font-weight:700}
+.ov{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:radial-gradient(ellipse at 50% 30%,rgba(255,94,138,.18),transparent 60%),rgba(18,15,36,.78);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.ov.on{display:flex}
+h1{margin:0;font-size:72px;line-height:.9;letter-spacing:-1px;background:linear-gradient(135deg,#FF5E8A,#FFC23D);-webkit-background-clip:text;color:transparent}
+.sub{color:var(--m);font-size:18px;font-weight:500;max-width:300px;line-height:1.35}
+.big{font-size:64px;font-weight:700;line-height:1}
+.lbl{color:var(--m);font-size:15px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase}
+.btn{border:0;border-radius:22px;padding:16px 34px;font:inherit;font-size:22px;font-weight:700;background:linear-gradient(135deg,#FF5E8A,#FF8A5B);color:#fff;box-shadow:0 6px 0 #B8355B,0 14px 30px rgba(255,94,138,.35);cursor:pointer}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #B8355B}
+.btn.sec{background:rgba(255,255,255,.1);box-shadow:none;font-size:18px;padding:12px 24px}
+.row{display:flex;gap:10px;align-items:center;justify-content:center}
+.skins{display:flex;align-items:center;gap:14px;margin:6px 0}
+.skins button.ar{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:var(--t);font-size:22px;font-weight:700}
+.skin{width:110px;height:110px;border-radius:28px;background:rgba(255,255,255,.06);display:grid;place-items:center;position:relative}
+.skin canvas{position:static;width:80px;height:80px}
+.skin .lock{position:absolute;inset:0;border-radius:28px;background:rgba(18,15,36,.55);display:grid;place-items:center;font-size:15px;font-weight:700}
+.sname{font-size:17px;font-weight:600;color:var(--m);min-height:22px}
+.new{color:var(--b);font-weight:700;font-size:20px;animation:pop .6s ease}
+@keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+.hint{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 40px);text-align:center;color:var(--m);font-size:18px;font-weight:600;pointer-events:none;transition:opacity .4s}
+.tot{display:flex;align-items:center;gap:6px;font-size:18px;font-weight:600}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="hud" id="hud" style="display:none"><span class="sc" id="sc">0</span><span class="row"><span class="co"><i class="coin"></i><span id="co">0</span></span><button class="pause" id="pz" aria-label="Pauza">II</button></span></div>
+<div class="hint" id="hint" style="opacity:0">Ťukni kdekoľvek a prevráť sa</div>
+
+<div class="ov on" id="menu">
+  <h1>SKOK</h1>
+  <div class="sub">Ťukni a prevráť sa medzi podlahou a stropom. Vyhni sa bodákom, zbieraj mince.</div>
+  <div class="skins"><button class="ar" data-d="-1">‹</button><div class="skin" id="skinBox"><canvas id="sk" width="160" height="160"></canvas><div class="lock" id="lock" hidden></div></div><button class="ar" data-d="1">›</button></div>
+  <div class="sname" id="sname"></div>
+  <div class="row"><button class="btn" id="play">Hrať</button></div>
+  <div class="row" style="gap:18px;color:var(--m);font-weight:600"><span>Rekord <b id="best" style="color:var(--t)">0</b></span><span class="tot"><i class="coin"></i><span id="tot">0</span></span></div>
+</div>
+
+<div class="ov" id="over">
+  <div class="lbl">Skóre</div>
+  <div class="big" id="fsc">0</div>
+  <div id="newb"></div>
+  <div class="row" style="gap:18px;color:var(--m);font-weight:600"><span>Rekord <b id="fbest" style="color:var(--t)">0</b></span><span class="tot"><i class="coin"></i>+<span id="fco">0</span></span></div>
+  <div class="row" style="margin-top:8px"><button class="btn" id="again">Znova</button></div>
+  <div class="row"><button class="btn sec" id="home">Postavičky</button></div>
+</div>
+
+<div class="ov" id="paused">
+  <div class="big">Pauza</div>
+  <div class="row"><button class="btn" id="resume">Pokračovať</button></div>
+  <div class="row"><button class="btn sec" id="quit">Ukončiť hru</button></div>
+</div>
+
+<script>
+/* ---------- Uloženie ---------- */
+const KEY = 'skok-v1';
+let SAVE = {best:0, coins:0, own:[0], skin:0, snd:true};
+try { Object.assign(SAVE, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch(e){}
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(SAVE)); } catch(e){} };
+
+/* ---------- Postavičky ---------- */
+const SKINS = [
+  {n:'Bubo', c1:'#FF5E8A', c2:'#FF8A5B', p:0},
+  {n:'Limo', c1:'#4BE3C1', c2:'#2FB5E8', p:30},
+  {n:'Slnko', c1:'#FFC23D', c2:'#FF8A1F', p:60},
+  {n:'Fialka', c1:'#A78BFA', c2:'#7C5CFF', p:100},
+  {n:'Mäta', c1:'#86EFAC', c2:'#22C55E', p:150},
+  {n:'Noc', c1:'#475569', c2:'#1E293B', p:250, eye:'#FDE68A'}
+];
+
+/* ---------- Zvuk ---------- */
+let AC = null;
+function beep(f, d, type, vol, slide){
+  if (!SAVE.snd) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime;
+    o.type = type || 'sine'; o.frequency.setValueAtTime(f, t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + d);
+    g.gain.setValueAtTime(vol || .15, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+    o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d);
+  } catch(e){}
+}
+const sFlip = () => beep(520, .09, 'triangle', .12, 760);
+const sCoin = () => { beep(990, .07, 'square', .07); setTimeout(() => beep(1320, .1, 'square', .07), 60); };
+const sDie = () => beep(300, .45, 'sawtooth', .14, 60);
+const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch(e){} };
+
+/* ---------- Plátno ---------- */
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+let W, H, DPR, U, TOP, BOT, PX, R;
+function resize(){
+  DPR = Math.min(2, window.devicePixelRatio || 1);
+  W = innerWidth; H = innerHeight;
+  cv.width = W * DPR; cv.height = H * DPR; ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  U = Math.min(W / 320, H / 640);
+  const corr = Math.min(H * .46, 300 * U);
+  TOP = H / 2 - corr / 2; BOT = H / 2 + corr / 2;
+  PX = Math.max(70, W * .24); R = 17 * U;
+}
+addEventListener('resize', resize); resize();
+
+/* ---------- Hra ---------- */
+let G = null, state = 'menu', last = 0, shake = 0;
+const particles = [], stars = [];
+for (let i = 0; i < 60; i++) stars.push({x:Math.random(), y:Math.random(), z:.2 + Math.random() * .8});
+
+function newGame(){
+  G = {t:0, dist:0, speed:250, score:0, coins:0, side:1, y:BOT - R, vy:0, rot:0, flipping:false,
+       obs:[], cs:[], next:500, squash:0, alive:true, combo:0};
+}
+function g(){ return 2600 * U; }
+
+function spawn(){
+  // vzdialenosť potrebná na prevrátenie pri aktuálnej rýchlosti
+  const D = BOT - TOP - 2 * R, tf = Math.sqrt(2 * D / g());
+  const minGap = G.speed * (tf + .22);
+  const lvl = Math.min(1, G.dist / 9000);
+  const x = W / U + 40;
+  const r = Math.random();
+  let side = Math.random() < .5 ? 1 : -1;
+  if (r < .55 - lvl * .2){
+    // jeden bodák
+    const len = 1 + (Math.random() < .3 + lvl * .4 ? 1 : 0) + (Math.random() < lvl * .5 ? 1 : 0);
+    G.obs.push({x, side, len});
+    G.cs.push({x:x + len * 22 / 2, side:-side});
+    G.next = minGap * (1.15 + Math.random() * .9 - lvl * .35) + len * 22;
+  } else if (r < .85){
+    // dvojica na striedačku
+    G.obs.push({x, side, len:1});
+    const x2 = x + minGap * (1.05 + Math.random() * .3);
+    G.obs.push({x:x2, side:-side, len:1 + (Math.random() < lvl ? 1 : 0)});
+    G.cs.push({x:x + 11, side:-side}); G.cs.push({x:x2 + 11, side});
+    G.next = (x2 - x) + minGap * (1.1 + Math.random() * .7 - lvl * .3);
+  } else {
+    // rad mincí bez prekážky
+    for (let i = 0; i < 5; i++) G.cs.push({x:x + i * 34, side});
+    G.next = 5 * 34 + minGap * .6;
+  }
+  G.next = Math.max(G.next, minGap * .95);
+}
+
+function flip(){
+  if (state !== 'play' || !G.alive) return;
+  G.side *= -1; G.flipping = true; sFlip(); buzz(8);
+  hideHint();
+}
+
+function boom(x, y, col, n, sp){
+  for (let i = 0; i < n; i++){ const a = Math.random() * Math.PI * 2, s = (sp || 200) * (.3 + Math.random());
+    particles.push({x, y, vx:Math.cos(a) * s, vy:Math.sin(a) * s, life:.5 + Math.random() * .4, t:0, col, r:2 + Math.random() * 3}); }
+}
+
+function die(){
+  G.alive = false; shake = 14; sDie(); buzz([40, 30, 60]);
+  boom(PX, G.y, SKINS[SAVE.skin].c1, 34, 320);
+  setTimeout(gameOver, 700);
+}
+
+function update(dt){
+  G.t += dt;
+  if (G.alive){
+    G.speed = Math.min(470, 250 + G.t * 4.5);
+    const dx = G.speed * dt * U;
+    G.dist += dx / U;
+    G.score = Math.floor(G.dist / 60);
+    // gravitácia smerom k aktuálnej strane
+    const target = G.side === 1 ? BOT - R : TOP + R;
+    G.vy += g() * G.side * dt;
+    G.y += G.vy * dt;
+    if ((G.side === 1 && G.y >= target) || (G.side === -1 && G.y <= target)){
+      if (G.flipping){ G.squash = 1; boom(PX, target + R * G.side, 'rgba(255,255,255,.6)', 6, 90); }
+      G.y = target; G.vy = 0; G.flipping = false;
+    }
+    G.rot += (G.side === 1 ? 0 : Math.PI) - G.rot > 0 ? Math.min(dt * 14, (G.side === 1 ? 0 : Math.PI) - G.rot) : Math.max(-dt * 14, (G.side === 1 ? 0 : Math.PI) - G.rot);
+    G.squash = Math.max(0, G.squash - dt * 5);
+    // posun sveta
+    const sx = dx / U;
+    G.obs.forEach(o => o.x -= sx); G.cs.forEach(c => c.x -= sx);
+    G.obs = G.obs.filter(o => o.x > -80); G.cs = G.cs.filter(c => c.x > -40 && !c.got);
+    G.next -= sx; if (G.next <= 0) spawn();
+    // kolízie
+    const px = PX / U;
+    for (const o of G.obs){
+      const w = o.len * 22, hh = 26;
+      if (px + R / U * .75 > o.x + 3 && px - R / U * .75 < o.x + w - 3){
+        const edge = o.side === 1 ? BOT : TOP;
+        const dy = Math.abs(G.y - edge) / U;
+        if (dy < hh + R / U * .7){ die(); break; }
+      }
+    }
+    for (const c of G.cs){
+      const cy = c.side === 1 ? BOT - R : TOP + R;
+      if (Math.abs(c.x - px) * U < R * 1.3 && Math.abs(cy - G.y) < R * 1.4){
+        c.got = true; G.coins++; sCoin(); boom(c.x * U, cy, '#FFC23D', 10, 140);
+      }
+    }
+  }
+  particles.forEach(p => { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .96; p.vy *= .96; });
+  for (let i = particles.length - 1; i >= 0; i--) if (particles[i].t > particles[i].life) particles.splice(i, 1);
+  shake = Math.max(0, shake - dt * 40);
+  document.getElementById('sc').textContent = G.score;
+  document.getElementById('co').textContent = G.coins;
+}
+
+/* ---------- Kreslenie ---------- */
+function blob(c, x, y, r, rot, sk, sq, blink){
+  c.save(); c.translate(x, y); c.rotate(rot);
+  const s = sq || 0; c.scale(1 + s * .25, 1 - s * .25);
+  const gr = c.createLinearGradient(-r, -r, r, r); gr.addColorStop(0, sk.c1); gr.addColorStop(1, sk.c2);
+  c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.ellipse(0, r * .95, r * .8, r * .2, 0, 0, Math.PI * 2); c.fill();
+  c.fillStyle = gr; c.beginPath();
+  c.moveTo(-r, r * .9); c.quadraticCurveTo(-r * 1.05, -r * 1.05, 0, -r * 1.02); c.quadraticCurveTo(r * 1.05, -r * 1.05, r, r * .9); c.quadraticCurveTo(0, r * 1.05, -r, r * .9); c.fill();
+  c.fillStyle = 'rgba(255,255,255,.28)'; c.beginPath(); c.ellipse(-r * .4, -r * .5, r * .28, r * .16, -.5, 0, Math.PI * 2); c.fill();
+  const e = sk.eye || '#fff';
+  [[-.32, -.1], [.32, -.1]].forEach(([ex, ey]) => {
+    c.fillStyle = e; c.beginPath(); c.ellipse(r * ex + r * .12, r * ey, r * .2, blink ? r * .04 : r * .24, 0, 0, Math.PI * 2); c.fill();
+    if (!blink){ c.fillStyle = '#1B1533'; c.beginPath(); c.arc(r * ex + r * .2, r * ey + r * .03, r * .1, 0, Math.PI * 2); c.fill(); }
+  });
+  c.fillStyle = 'rgba(255,120,150,.45)'; c.beginPath(); c.ellipse(-r * .55, r * .25, r * .14, r * .08, 0, 0, Math.PI * 2); c.ellipse(r * .75, r * .25, r * .14, r * .08, 0, 0, Math.PI * 2); c.fill();
+  c.restore();
+}
+
+function spikes(x, side, len){
+  const y0 = side === 1 ? BOT : TOP, h = 26 * U, w = 22 * U, dir = side === 1 ? -1 : 1;
+  for (let i = 0; i < len; i++){
+    const bx = (x + i * 22) * U;
+    const gr = ctx.createLinearGradient(0, y0, 0, y0 + h * dir); gr.addColorStop(0, '#FF5E8A'); gr.addColorStop(1, '#FFD0DC');
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.moveTo(bx, y0); ctx.lineTo(bx + w / 2, y0 + h * dir); ctx.lineTo(bx + w, y0); ctx.closePath(); ctx.fill();
+  }
+  ctx.fillStyle = 'rgba(255,94,138,.18)'; ctx.fillRect(x * U - 4, side === 1 ? y0 - 4 : y0, (len * 22) * U + 8, 4);
+}
+
+function draw(){
+  const t = performance.now() / 1000;
+  ctx.save();
+  if (shake) ctx.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake);
+  const bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#1B1538'); bg.addColorStop(.5, '#120F24'); bg.addColorStop(1, '#1A1236');
+  ctx.fillStyle = bg; ctx.fillRect(-20, -20, W + 40, H + 40);
+  const off = G ? G.dist * U : t * 60;
+  stars.forEach(s => { const x = ((s.x * W - off * s.z * .15) % W + W) % W; ctx.fillStyle = `rgba(255,255,255,${.15 + s.z * .35})`; ctx.fillRect(x, s.y * H, s.z * 2, s.z * 2); });
+  // chodba
+  ctx.fillStyle = 'rgba(255,255,255,.03)'; ctx.fillRect(0, TOP, W, BOT - TOP);
+  const lane = (y, dir) => {
+    { const lg = ctx.createLinearGradient(0, y, 0, dir === 1 ? H : 0); lg.addColorStop(0, '#2E2260'); lg.addColorStop(1, '#0E0B1E'); ctx.fillStyle = lg; ctx.fillRect(0, dir === 1 ? y : 0, W, dir === 1 ? H - y : y); }
+    ctx.fillStyle = '#FF5E8A'; ctx.fillRect(0, y - 2, W, 4);
+    ctx.fillStyle = 'rgba(255,255,255,.07)';
+    for (let x = -((off) % 48); x < W; x += 48) ctx.fillRect(x, dir === 1 ? y + 14 : y - 22, 26, 8);
+  };
+  lane(BOT, 1); lane(TOP, -1);
+  if (G){
+    G.obs.forEach(o => spikes(o.x, o.side, o.len));
+    G.cs.forEach(c => { const cy = c.side === 1 ? BOT - R : TOP + R, sx = Math.abs(Math.cos(t * 5 + c.x * .05));
+      ctx.save(); ctx.translate(c.x * U, cy); ctx.scale(Math.max(.25, sx), 1);
+      const gr = ctx.createRadialGradient(-3, -3, 1, 0, 0, 10 * U); gr.addColorStop(0, '#FFE38A'); gr.addColorStop(.6, '#FFB020'); gr.addColorStop(1, '#E08A00');
+      ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(0, 0, 10 * U, 0, Math.PI * 2); ctx.fill(); ctx.restore(); });
+    if (G.alive){
+      // stopa
+      ctx.fillStyle = SKINS[SAVE.skin].c1 + '33';
+      for (let i = 1; i < 5; i++) { ctx.beginPath(); ctx.arc(PX - i * 9 * U, G.y, R * (1 - i * .16), 0, Math.PI * 2); ctx.fill(); }
+      blob(ctx, PX, G.y, R, G.rot, SKINS[SAVE.skin], G.squash, (t % 3.2) < .12);
+    }
+  } else {
+    // menu: postavička beží
+    const y = BOT - R - Math.abs(Math.sin(t * 6)) * 6 * U;
+    blob(ctx, PX, y, R, 0, SKINS[SAVE.skin], 0, (t % 3.2) < .12);
+  }
+  particles.forEach(p => { ctx.globalAlpha = Math.max(0, 1 - p.t / p.life); ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); });
+  ctx.globalAlpha = 1; ctx.restore();
+}
+
+function loop(ts){
+  const dt = Math.min(.033, (ts - (last || ts)) / 1000); last = ts;
+  if (state === 'play') update(dt);
+  else if (particles.length){ particles.forEach(p => { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; }); for (let i = particles.length - 1; i >= 0; i--) if (particles[i].t > particles[i].life) particles.splice(i, 1); }
+  draw();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+/* ---------- Obrazovky ---------- */
+const $ = id => document.getElementById(id);
+const show = id => ['menu', 'over', 'paused'].forEach(x => $(x).classList.toggle('on', x === id));
+let hintT = null;
+function hideHint(){ $('hint').style.opacity = 0; }
+function start(){
+  newGame(); state = 'play'; show(null); $('hud').style.display = 'flex';
+  $('hint').style.opacity = 1; clearTimeout(hintT); hintT = setTimeout(hideHint, 2500);
+}
+function gameOver(){
+  state = 'over'; $('hud').style.display = 'none';
+  const nb = G.score > SAVE.best; if (nb) SAVE.best = G.score;
+  SAVE.coins += G.coins; store();
+  $('fsc').textContent = G.score; $('fbest').textContent = SAVE.best; $('fco').textContent = G.coins;
+  $('newb').innerHTML = nb && G.score > 0 ? '<div class="new">Nový rekord!</div>' : '';
+  show('over');
+}
+let view = SAVE.skin;
+function menu(){
+  state = 'menu'; G = null; $('hud').style.display = 'none'; view = SAVE.skin; drawSkin(); show('menu');
+  $('best').textContent = SAVE.best; $('tot').textContent = SAVE.coins;
+}
+function drawSkin(){
+  const c = $('sk').getContext('2d'); c.clearRect(0, 0, 160, 160);
+  blob(c, 80, 84, 46, 0, SKINS[view], 0, false);
+  const own = SAVE.own.includes(view), sk = SKINS[view];
+  $('lock').hidden = own; $('lock').innerHTML = own ? '' : `<span class="tot"><i class="coin"></i>${sk.p}</span>`;
+  $('sname').textContent = own ? sk.n + (view === SAVE.skin ? ' · vybraná' : '') : sk.n + ' · zamknutá';
+  $('play').textContent = own ? 'Hrať' : SAVE.coins >= sk.p ? `Kúpiť za ${sk.p}` : `Chýba ${sk.p - SAVE.coins} mincí`;
+}
+document.querySelectorAll('.ar').forEach(b => b.onclick = () => { view = (view + +b.dataset.d + SKINS.length) % SKINS.length; if (SAVE.own.includes(view)){ SAVE.skin = view; store(); } drawSkin(); });
+$('play').onclick = e => {
+  e.stopPropagation();
+  if (!SAVE.own.includes(view)){
+    const p = SKINS[view].p; if (SAVE.coins < p) return;
+    SAVE.coins -= p; SAVE.own.push(view); SAVE.skin = view; store(); sCoin(); $('tot').textContent = SAVE.coins; drawSkin(); return;
+  }
+  SAVE.skin = view; store(); start();
+};
+$('again').onclick = e => { e.stopPropagation(); start(); };
+$('home').onclick = e => { e.stopPropagation(); menu(); };
+$('pz').onclick = e => { e.stopPropagation(); if (state === 'play' && G.alive){ state = 'pause'; show('paused'); } };
+$('resume').onclick = e => { e.stopPropagation(); state = 'play'; show(null); last = 0; };
+$('quit').onclick = e => { e.stopPropagation(); menu(); };
+const tap = e => { if (state === 'play'){ e.preventDefault(); flip(); } };
+cv.addEventListener('pointerdown', tap);
+$('hint').addEventListener('pointerdown', tap);
+addEventListener('keydown', e => { if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'ArrowDown'){ e.preventDefault(); if (state === 'play') flip(); else if (state === 'over' || state === 'menu') $(state === 'over' ? 'again' : 'play').click(); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play' && G.alive){ state = 'pause'; show('paused'); } });
+menu();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
