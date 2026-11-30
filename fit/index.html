@@ -231,6 +231,9 @@ h2,.wtitle b{letter-spacing:-.8px}
 
 .meals{margin-top:12px;margin-bottom:0}.meals>b{font-size:17px}.meals p{margin:4px 0 12px}
 .mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.mgrid .chip{text-decoration:none;text-align:center;white-space:normal;color:var(--c);padding:10px 6px}
+
+.meal .mlbl{font-size:11.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#FF8A4C}
+.meal .row>.btn{flex:1}.meal .row>.pill{flex:none}.btn.sec,.btn.ok{box-shadow:none}
 </style>
 </head>
 <body>
@@ -489,7 +492,7 @@ function renderHistory(){
 /* ---------- Plán (obrázky) ---------- */
 const ZZ = 'https://zanzisan.sk/category/blog/fit-recepty/';
 const MEALS = [['Raňajky','ranajky'],['Desiata','desiata'],['Obed','obed'],['Po tréningu','olovrant'],['Večera','vecera']];
-const MEALS_HTML = `<div class="card meals"><b>Čo jesť počas dňa</b><p class="muted small">Ťukni na jedlo a otvoria sa ti fit recepty zadarmo.</p><div class="mgrid">${MEALS.map(([m,u]) => `<a class="chip" href="${ZZ}${u}/" target="_blank" rel="noopener">${m} ↗</a>`).join('')}</div><button class="btn" style="margin-top:12px" data-act="settings">Vypočítať, koľko mám jesť</button></div><a href="plan/6b-strava-kontrola.jpg" target="_blank" rel="noopener"><img src="plan/6b-strava-kontrola.jpg" alt="Kontrola a regenerácia" loading="lazy" style="width:100%;display:block;border-radius:16px;border:1px solid var(--line);margin-top:12px"></a>`;
+const MEALS_HTML = `<div class="card meals"><b>Čo jesť počas dňa</b><p class="muted small">Ťukni na jedlo a otvoria sa ti fit recepty zadarmo.</p><div class="mgrid">${MEALS.map(([m,u]) => `<a class="chip" href="${ZZ}${u}/" target="_blank" rel="noopener">${m} ↗</a>`).join('')}</div><button class="btn" style="margin-top:12px" data-act="gomeals">Jedálniček na každý deň</button><button class="btn sec" style="margin-top:8px" data-act="settings">Vypočítať, koľko mám jesť</button></div><a href="plan/6b-strava-kontrola.jpg" target="_blank" rel="noopener"><img src="plan/6b-strava-kontrola.jpg" alt="Kontrola a regenerácia" loading="lazy" style="width:100%;display:block;border-radius:16px;border:1px solid var(--line);margin-top:12px"></a>`;
 const PLAN_IMG = [['1-pondelok-upper-a','Pondelok · Upper A'],['2-utorok-lower-a','Utorok · Lower A'],['3-streda-beh','Streda · Beh + chôdza'],['4-stvrtok-upper-b','Štvrtok · Upper B'],['5-piatok-lower-b','Piatok · Lower B'],['6-strava-a-pravidla','Strava a pravidlá']];
 function setActiveChip(f){
   document.querySelectorAll('.pchips .chip').forEach(c => c.classList.toggle('on', c.id === 'c-' + f));
@@ -510,6 +513,52 @@ function renderPlan(){
     PLAN_IMG.map(([f,t]) => `<div id="p-${f}" style="scroll-margin-top:calc(var(--hh, 120px) + 130px);margin-bottom:14px"><h3>${t}</h3><a href="plan/${f}.jpg" target="_blank" rel="noopener"><img src="plan/${f}.jpg" alt="${t}" loading="lazy" style="width:100%;display:block;border-radius:16px;border:1px solid var(--line)"></a>${f === '6-strava-a-pravidla' ? MEALS_HTML : ''}</div>`).join('');
 }
 
+
+/* ---------- Jedálniček na deň (podľa cieľa kcal) ---------- */
+// na 100 g: [kcal, B, T, S], ks = gramy na kus, u = jednotka
+const ING = {
+ vlocky:['ovsené vločky',370,13,7,60], mlieko:['mlieko 1,5 %',46,3.4,1.5,4.8,0,'ml'], banan:['banán',89,1.1,.3,23,120], arasid:['arašidové maslo',600,25,50,15],
+ tvaroh:['polotučný tvaroh',120,13,5,4], jogurt:['grécky jogurt',95,9,5,3.5], orechy:['vlašské orechy',650,15,65,7], kura:['kuracie prsia',110,23,1.5,0],
+ ryza:['ryža (suchá)',350,7,.6,78], zemiaky:['zemiaky',77,2,.1,17], hovadzie:['hovädzie mäso',150,22,7,0], losos:['losos',200,20,13,0],
+ vajce:['vajce',140,12.5,10,.7,55], chlieb:['celozrnný chlieb',240,9,3,42], protein:['srvátkový proteín',380,75,6,8], cestoviny:['cestoviny (suché)',355,12,1.5,72],
+ tuniak:['tuniak vo vlastnej šťave',110,25,1,0], syr:['syr eidam 30 %',260,27,16,0], sunka:['šunka',110,19,3,1], jablko:['jablko',52,.3,.2,14,180],
+ zelenina:['zelenina',30,1.5,.2,5], olej:['olivový olej',884,0,100,0,0,'ml'], med:['med',304,.3,0,82], ovocie:['lesné ovocie',50,1,.3,12],
+ morka:['morčacie prsia',105,23,1,0], avokado:['avokádo',160,2,15,9], tortilla:['celozrnná tortilla',300,9,7,50,60]
+};
+// [názov, [[ingrediencia, množstvo, fixné?]]]  – pri kusoch je množstvo počet kusov
+const MEAL_DB = {
+ ranajky:[['Ovsená kaša s banánom',[['vlocky',80],['mlieko',300],['banan',1],['arasid',15]]],['Praženica s chlebom',[['vajce',3],['chlieb',100],['sunka',50],['zelenina',100,1]]],['Grécky jogurt s vločkami a ovocím',[['jogurt',250],['vlocky',50],['ovocie',100],['med',15]]],['Tortilla s vajíčkami a syrom',[['tortilla',2],['vajce',3],['syr',30],['zelenina',100,1]]]],
+ desiata:[['Tvaroh s orechmi',[['tvaroh',250],['orechy',20]]],['Jablko s arašidovým maslom',[['jablko',1],['arasid',20]]],['Chlieb so šunkou a syrom',[['chlieb',60],['sunka',50],['syr',20]]],['Jogurt s medom a orechmi',[['jogurt',200],['med',10],['orechy',15]]]],
+ obed:[['Kuracie prsia s ryžou a zeleninou',[['kura',150],['ryza',100],['zelenina',150,1],['olej',10]]],['Hovädzie so zemiakmi',[['hovadzie',150],['zemiaky',300],['zelenina',150,1],['olej',5]]],['Cestoviny s tuniakom',[['cestoviny',100],['tuniak',120],['zelenina',150,1],['olej',10]]],['Morčacie s ryžou',[['morka',150],['ryza',90],['zelenina',150,1],['olej',10]]]],
+ po:[['Proteínový shake s banánom',[['protein',30],['mlieko',300],['banan',1]]],['Vajíčka s chlebom',[['vajce',3],['chlieb',80]]],['Tvaroh s ovocím',[['tvaroh',200],['ovocie',150]]]],
+ vecera:[['Losos so zemiakmi',[['losos',150],['zemiaky',300],['zelenina',150,1]]],['Hovädzie s ryžou',[['hovadzie',150],['ryza',90],['zelenina',150,1]]],['Kuracie s cestovinami',[['kura',150],['cestoviny',90],['zelenina',150,1],['olej',5]]],['Vajíčka s avokádom a chlebom',[['vajce',3],['chlieb',100],['avokado',70],['zelenina',100,1]]]]
+};
+const MEAL_SLOTS = [['ranajky','Raňajky',.25,0,'ranajky'],['desiata','Desiata',.12,1,'desiata'],['obed','Obed',.28,2,'obed'],['po','Po tréningu',.12,1,'olovrant'],['vecera','Večera',.23,3,'vecera']];
+function mealFor(k, slot){
+  const [id, lbl, share, off] = slot, opts = MEAL_DB[id];
+  const d = Math.floor(parseKey(k).getTime() / 864e5), [nm, items] = opts[((d + off) % opts.length + opts.length) % opts.length];
+  const base = it => { const I = ING[it[0]], g = I[5] ? it[1] * I[5] : it[1]; return g * I[1] / 100; };
+  const target = kcalGoal(k) * share, fix = items.filter(i => i[2]).reduce((a, i) => a + base(i), 0), sc = items.filter(i => !i[2]).reduce((a, i) => a + base(i), 0);
+  const f = Math.max(.5, Math.min(2.5, (target - fix) / sc));
+  const t = {kcal:0, p:0, f:0, c:0}, txt = [];
+  items.forEach(([key, q, fixed]) => { const I = ING[key];
+    let amt = fixed ? q : q * f, g;
+    if (I[5]){ amt = Math.max(1, Math.round(amt)); g = amt * I[5]; txt.push(amt + '× ' + I[0]); }
+    else { amt = Math.max(5, Math.round(amt / 5) * 5); g = amt; txt.push(amt + ' ' + (I[6] || 'g') + ' ' + I[0]); }
+    t.kcal += g*I[1]/100; t.p += g*I[2]/100; t.f += g*I[3]/100; t.c += g*I[4]/100; });
+  Object.keys(t).forEach(x => t[x] = Math.round(t[x]));
+  return {lbl: (id === 'po' && workoutFor(k) == null) ? 'Olovrant' : lbl, nm, txt, t};
+}
+function mealPlanHtml(){
+  const ms = MEAL_SLOTS.map(sl => [sl, mealFor(cur, sl)]), list = S.food[cur] || [];
+  const sum = ms.reduce((a, [, m]) => a + m.t.kcal, 0), sp = ms.reduce((a, [, m]) => a + m.t.p, 0);
+  let h = `<h2 id="jedalnicek">Jedálniček na tento deň</h2><p class="muted small" style="margin:-4px 0 10px">Podľa tvojho cieľa ${fmt(kcalGoal(cur))} kcal. Spolu ≈ ${fmt(sum)} kcal a ${fmt(sp)} g bielkovín. Každý deň je iné menu, deň prepneš šípkami hore.</p>`;
+  ms.forEach(([sl, m], i) => { const nm = m.lbl + ': ' + m.nm, done = list.some(x => x.n === nm);
+    h += `<div class="card meal"><div class="row" style="justify-content:space-between;align-items:flex-start"><div style="flex:1;min-width:0"><small class="mlbl">${m.lbl}</small><b style="display:block;font-size:16px">${m.nm}</b></div><span class="pill">${fmt(m.t.kcal)} kcal</span></div>
+    <p class="small muted" style="margin:6px 0 4px;line-height:1.5">${m.txt.join(' · ')}</p><p class="small" style="margin:0 0 10px;color:var(--c)">B ${m.t.p} g · T ${m.t.f} g · S ${m.t.c} g</p>
+    <div class="row"><button class="btn sm ${done ? 'ok' : 'sec'}" data-act="mealeat" data-i="${i}" ${done ? 'disabled' : ''}>${done ? '✓ Pridané do zjedených' : 'Zjedol som'}</button><a class="btn sm sec" style="text-decoration:none" href="${ZZ}${sl[4]}/" target="_blank" rel="noopener">Iné recepty ↗</a></div></div>`; });
+  return h;
+}
 /* ---------- Strava ---------- */
 const SPORTS = [['Futbal',7],['Beh (ľahký)',8],['Beh (rýchly)',10],['Chôdza svižná',4.3],['Turistika',6],['Bicykel',6.8],['Plávanie',6],['Basketbal',6.5],['Tenis',7.3],['Volejbal',4],['Hokej / korčuľovanie',7],['Bedminton',5.5],['Squash',7.3],['Stolný tenis',4],['Lyžovanie',7],['Posilňovanie navyše',5],['Iný šport (stredná záťaž)',5],['Iný šport (vysoká záťaž)',8]];
 let sportSel = 0;
@@ -525,6 +574,7 @@ function renderStrava(){
   const mb = (lbl, v, g) => `<div><b>${fmt(v)} <span class="muted small" style="font-weight:500">/ ${g} g</span></b><div class="bar ${v>g*1.1?'over':''}"><i style="width:${Math.min(100, g ? v/g*100 : 0)}%"></i></div><span class="muted" style="font-size:12px">${lbl}</span></div>`;
   let h = `<div class="card"><div class="row" style="align-items:flex-end;justify-content:space-between"><div style="flex:none"><div class="big">${fmt(t.kcal)}</div><span class="muted small">z ${fmt(kg)} kcal${actKcal(cur)?' (vrátane športu)':baseGoal(cur)!==G.kcal?' (deň behu)':''}</span></div><div style="flex:none;text-align:right"><b style="font-size:18px;color:${left<0?'var(--warn)':'var(--c)'}">${fmt(Math.abs(left))}</b><br><span class="muted small">${left<0?'kcal navyše':'kcal zostáva'}</span></div></div><div class="bar ${t.kcal>kg*1.1?'over':''}" style="margin-top:12px;height:11px"><i style="width:${Math.min(100, t.kcal/kg*100)}%"></i></div><div class="macros">${mb('Bielkoviny', t.p, G.p)}${mb('Tuky', t.f, G.f)}${mb('Sacharidy', t.c, G.c)}</div><div class="muted small" style="margin-top:10px">Vláknina <b style="color:var(--t)">${fmt(t.v)} g</b> / odporúčané 30 g</div></div>`;
   h += `<button class="btn" style="margin-bottom:10px" data-act="scan"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10 8v8M13 8v8M16 8v8"/></svg>Naskenovať čiarový kód</button>`;
+  h += mealPlanHtml();
   const acts = (S.act && S.act[cur]) || [];
   h += `<h2>Šport navyše</h2><div class="card">${acts.length ? '<div class="list" style="margin-bottom:10px">' + acts.map((x, i) => `<div class="it"><div class="tx"><b>${esc(x.s)} · ${fmt(x.min)} min</b><small>+${fmt(x.kcal)} kcal k cieľu</small></div><button class="x" data-act="delact" data-i="${i}" aria-label="Zmazať">${ICON.x}</button></div>`).join('') + '</div>' : '<p class="muted small" style="margin:0 0 10px;line-height:1.5">Hral si futbal alebo si robil iný šport mimo plánu? Zapíš ho a appka ti pripočíta kalórie k dnešnému cieľu.</p>'}
   <div class="row"><select class="f" id="asp" style="flex:2;text-align:left;text-align-last:left">${SPORTS.map((x, i) => `<option value="${i}" ${i==sportSel?'selected':''}>${x[0]}</option>`).join('')}</select><input class="f" id="amin" inputmode="numeric" placeholder="min" style="flex:1"></div>
@@ -1198,6 +1248,8 @@ document.addEventListener('click', e => {
   else if (a === 'delweight'){ delete S.weight[b.dataset.k]; save(); rerender(); }
   else if (a === 'jump'){ const el = document.getElementById('p-' + b.dataset.f); if (el) el.scrollIntoView({behavior:'smooth'}); setActiveChip(b.dataset.f); }
   else if (a === 'settings') openSettings();
+  else if (a === 'mealeat'){ const m = mealFor(cur, MEAL_SLOTS[+b.dataset.i]); (S.food[cur] = S.food[cur] || []).push({n: m.lbl + ': ' + m.nm, kcal:m.t.kcal, p:m.t.p, f:m.t.f, c:m.t.c}); save(); rerender(); toast('Pridané do zjedených'); }
+  else if (a === 'gomeals'){ tab = 'strava'; try { localStorage.setItem(KEY + '-tab', tab); } catch(err){} render(); setTimeout(() => { const el = document.getElementById('jedalnicek'); if (el) window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hh')) || 70) - 10); }, 50); }
   else if (a === 'close') closeModal();
   else if (a === 'scan') openScan();
   else if (a === 'pgoal'){ document.querySelectorAll('[data-act="pgoal"]').forEach(x => x.classList.toggle('on', x === b)); calcRender(); }
