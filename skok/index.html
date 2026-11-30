@@ -65,6 +65,7 @@ h1{margin:0;font-size:72px;line-height:.9;letter-spacing:-1px;background:linear-
   <div class="big" id="fsc">0</div>
   <div id="newb"></div>
   <div class="row" style="gap:18px;color:var(--m);font-weight:600"><span>Rekord <b id="fbest" style="color:var(--t)">0</b></span><span class="tot"><i class="coin"></i>+<span id="fco">0</span></span></div>
+  <div class="row" id="revRow" hidden><button class="btn" id="revive" style="background:linear-gradient(135deg,#FFC23D,#FF8A1F);box-shadow:0 6px 0 #B8650F">Pokračovať · <i class="coin"></i> 50</button></div>
   <div class="row" style="margin-top:8px"><button class="btn" id="again">Znova</button></div>
   <div class="row"><button class="btn sec" id="home">Postavičky</button></div>
 </div>
@@ -131,7 +132,8 @@ for (let i = 0; i < 60; i++) stars.push({x:Math.random(), y:Math.random(), z:.2 
 
 function newGame(){
   G = {t:0, dist:0, speed:250, score:0, coins:0, side:1, y:BOT - R, vy:0, rot:0, flipping:false,
-       obs:[], cs:[], next:500, squash:0, alive:true, combo:0};
+       obs:[], cs:[], pw:[], txt:[], next:500, squash:0, alive:true, bonus:0, banked:0, revived:false,
+       shield:false, magnet:0, inv:0, lastFlip:-9, zone:0};
 }
 function g(){ return 2600 * U; }
 
@@ -147,7 +149,8 @@ function spawn(){
     // jeden bodák
     const len = 1 + (Math.random() < .3 + lvl * .4 ? 1 : 0) + (Math.random() < lvl * .5 ? 1 : 0);
     G.obs.push({x, side, len});
-    G.cs.push({x:x + len * 22 / 2, side:-side});
+    if (Math.random() < .14 && G.t > 6) G.pw.push({x:x + len * 11, side:-side, k:Math.random() < .5 ? 'shield' : 'magnet'});
+    else G.cs.push({x:x + len * 22 / 2, side:-side});
     G.next = minGap * (1.15 + Math.random() * .9 - lvl * .35) + len * 22;
   } else if (r < .85){
     // dvojica na striedačku
@@ -159,6 +162,7 @@ function spawn(){
   } else {
     // rad mincí bez prekážky
     for (let i = 0; i < 5; i++) G.cs.push({x:x + i * 34, side});
+    if (Math.random() < .35) G.pw.push({x:x + 5 * 34 + 10, side, k:Math.random() < .5 ? 'shield' : 'magnet'});
     G.next = 5 * 34 + minGap * .6;
   }
   G.next = Math.max(G.next, minGap * .95);
@@ -166,7 +170,7 @@ function spawn(){
 
 function flip(){
   if (state !== 'play' || !G.alive) return;
-  G.side *= -1; G.flipping = true; sFlip(); buzz(8);
+  G.side *= -1; G.flipping = true; G.lastFlip = G.t; sFlip(); buzz(8);
   hideHint();
 }
 
@@ -175,6 +179,15 @@ function boom(x, y, col, n, sp){
     particles.push({x, y, vx:Math.cos(a) * s, vy:Math.sin(a) * s, life:.5 + Math.random() * .4, t:0, col, r:2 + Math.random() * 3}); }
 }
 
+const ZONES = [
+  {n:'Neón', line:'#FF5E8A', lane:'#2E2260', sp1:'#FF5E8A', sp2:'#FFD0DC'},
+  {n:'Oceán', line:'#38BDF8', lane:'#123A5C', sp1:'#38BDF8', sp2:'#D6F1FF'},
+  {n:'Láva', line:'#FF7A1A', lane:'#4A1A12', sp1:'#FF7A1A', sp2:'#FFE0B8'},
+  {n:'Džungľa', line:'#4ADE80', lane:'#123D2A', sp1:'#4ADE80', sp2:'#DCFCE7'},
+  {n:'Vesmír', line:'#C084FC', lane:'#2B1550', sp1:'#C084FC', sp2:'#F3E8FF'}
+];
+const Z = () => ZONES[(G ? G.zone : 0) % ZONES.length];
+function say(s, col, big){ G.txt.push({s, col:col || '#fff', t:0, big}); }
 function die(){
   G.alive = false; shake = 14; sDie(); buzz([40, 30, 60]);
   boom(PX, G.y, SKINS[SAVE.skin].c1, 34, 320);
@@ -187,7 +200,7 @@ function update(dt){
     G.speed = Math.min(470, 250 + G.t * 4.5);
     const dx = G.speed * dt * U;
     G.dist += dx / U;
-    G.score = Math.floor(G.dist / 60);
+    G.score = Math.floor(G.dist / 60) + G.bonus;
     // gravitácia smerom k aktuálnej strane
     const target = G.side === 1 ? BOT - R : TOP + R;
     G.vy += g() * G.side * dt;
@@ -201,7 +214,8 @@ function update(dt){
     // posun sveta
     const sx = dx / U;
     G.obs.forEach(o => o.x -= sx); G.cs.forEach(c => c.x -= sx);
-    G.obs = G.obs.filter(o => o.x > -80); G.cs = G.cs.filter(c => c.x > -40 && !c.got);
+    G.pw.forEach(p => p.x -= sx); G.pw = G.pw.filter(p => p.x > -40 && !p.got);
+    G.obs = G.obs.filter(o => o.x > -80 && !o.dead); G.cs = G.cs.filter(c => c.x > -40 && !c.got);
     G.next -= sx; if (G.next <= 0) spawn();
     // kolízie
     const px = PX / U;
@@ -210,18 +224,43 @@ function update(dt){
       if (px + R / U * .75 > o.x + 3 && px - R / U * .75 < o.x + w - 3){
         const edge = o.side === 1 ? BOT : TOP;
         const dy = Math.abs(G.y - edge) / U;
-        if (dy < hh + R / U * .7){ die(); break; }
+        if (dy < hh + R / U * .7 && G.inv <= 0){
+          if (G.shield){ G.shield = false; G.inv = .8; o.dead = true; shake = 6; buzz(30); boom(PX, G.y, '#4BE3C1', 22, 260); beep(200, .2, 'square', .1, 600); say('Štít ťa zachránil', '#4BE3C1'); }
+          else { die(); break; }
+        }
       }
     }
     for (const c of G.cs){
       const cy = c.side === 1 ? BOT - R : TOP + R;
-      if (Math.abs(c.x - px) * U < R * 1.3 && Math.abs(cy - G.y) < R * 1.4){
-        c.got = true; G.coins++; sCoin(); boom(c.x * U, cy, '#FFC23D', 10, 140);
+      if (G.magnet > 0 && c.x - px < 120 && c.x > px - 10){ c.x -= (c.x - px) * Math.min(1, dt * 9); c.mag = (c.mag || 0) + dt * 6; }
+      const my = G.magnet > 0 ? G.y + (cy - G.y) * Math.max(0, 1 - (c.mag || 0)) : cy;
+      c.dy = my - cy;
+      if (Math.abs(c.x - px) * U < R * 1.3 && Math.abs(my - G.y) < R * 1.4){
+        c.got = true; G.coins++; sCoin(); boom(c.x * U, my, '#FFC23D', 10, 140);
       }
     }
+    for (const p of G.pw){
+      const py = p.side === 1 ? BOT - R : TOP + R;
+      if (Math.abs(p.x - px) * U < R * 1.5 && Math.abs(py - G.y) < R * 1.5){
+        p.got = true; beep(660, .12, 'triangle', .14, 1320); buzz(20);
+        if (p.k === 'shield'){ G.shield = true; say('Štít', '#4BE3C1'); boom(PX, G.y, '#4BE3C1', 16, 180); }
+        else { G.magnet = 8; say('Magnet 8 s', '#FF6B6B'); boom(PX, G.y, '#FF6B6B', 16, 180); }
+      }
+    }
+    for (const o of G.obs){
+      if (!o.passed && o.x + o.len * 22 < px - R / U){
+        o.passed = true;
+        if (o.side !== G.side && G.t - G.lastFlip < .22){ G.bonus += 5; G.combo = (G.combo || 0) + 1; say(G.combo > 1 ? `Tesne! ×${G.combo} +5` : 'Tesne! +5', '#FFC23D'); beep(880, .08, 'triangle', .1); }
+        else G.combo = 0;
+      }
+    }
+    G.magnet = Math.max(0, G.magnet - dt); G.inv = Math.max(0, G.inv - dt);
+    const z = Math.floor(G.score / 150);
+    if (z > G.zone){ G.zone = z; say('Zóna ' + (z + 1) + ' · ' + Z().n, Z().line, true); beep(440, .15, 'triangle', .12, 880); setTimeout(() => beep(660, .2, 'triangle', .12, 1320), 120); }
   }
   particles.forEach(p => { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .96; p.vy *= .96; });
   for (let i = particles.length - 1; i >= 0; i--) if (particles[i].t > particles[i].life) particles.splice(i, 1);
+  G.txt.forEach(x => x.t += dt); G.txt = G.txt.filter(x => x.t < 1.4);
   shake = Math.max(0, shake - dt * 40);
   document.getElementById('sc').textContent = G.score;
   document.getElementById('co').textContent = G.coins;
@@ -249,10 +288,10 @@ function spikes(x, side, len){
   const y0 = side === 1 ? BOT : TOP, h = 26 * U, w = 22 * U, dir = side === 1 ? -1 : 1;
   for (let i = 0; i < len; i++){
     const bx = (x + i * 22) * U;
-    const gr = ctx.createLinearGradient(0, y0, 0, y0 + h * dir); gr.addColorStop(0, '#FF5E8A'); gr.addColorStop(1, '#FFD0DC');
+    const gr = ctx.createLinearGradient(0, y0, 0, y0 + h * dir); gr.addColorStop(0, Z().sp1); gr.addColorStop(1, Z().sp2);
     ctx.fillStyle = gr; ctx.beginPath(); ctx.moveTo(bx, y0); ctx.lineTo(bx + w / 2, y0 + h * dir); ctx.lineTo(bx + w, y0); ctx.closePath(); ctx.fill();
   }
-  ctx.fillStyle = 'rgba(255,94,138,.18)'; ctx.fillRect(x * U - 4, side === 1 ? y0 - 4 : y0, (len * 22) * U + 8, 4);
+  ctx.globalAlpha = .2; ctx.fillStyle = Z().sp1; ctx.fillRect(x * U - 4, side === 1 ? y0 - 4 : y0, (len * 22) * U + 8, 4); ctx.globalAlpha = 1;
 }
 
 function draw(){
@@ -266,8 +305,8 @@ function draw(){
   // chodba
   ctx.fillStyle = 'rgba(255,255,255,.03)'; ctx.fillRect(0, TOP, W, BOT - TOP);
   const lane = (y, dir) => {
-    { const lg = ctx.createLinearGradient(0, y, 0, dir === 1 ? H : 0); lg.addColorStop(0, '#2E2260'); lg.addColorStop(1, '#0E0B1E'); ctx.fillStyle = lg; ctx.fillRect(0, dir === 1 ? y : 0, W, dir === 1 ? H - y : y); }
-    ctx.fillStyle = '#FF5E8A'; ctx.fillRect(0, y - 2, W, 4);
+    { const lg = ctx.createLinearGradient(0, y, 0, dir === 1 ? H : 0); lg.addColorStop(0, Z().lane); lg.addColorStop(1, '#0E0B1E'); ctx.fillStyle = lg; ctx.fillRect(0, dir === 1 ? y : 0, W, dir === 1 ? H - y : y); }
+    ctx.fillStyle = Z().line; ctx.fillRect(0, y - 2, W, 4);
     ctx.fillStyle = 'rgba(255,255,255,.07)';
     for (let x = -((off) % 48); x < W; x += 48) ctx.fillRect(x, dir === 1 ? y + 14 : y - 22, 26, 8);
   };
@@ -275,10 +314,20 @@ function draw(){
   if (G){
     G.obs.forEach(o => spikes(o.x, o.side, o.len));
     G.cs.forEach(c => { const cy = c.side === 1 ? BOT - R : TOP + R, sx = Math.abs(Math.cos(t * 5 + c.x * .05));
-      ctx.save(); ctx.translate(c.x * U, cy); ctx.scale(Math.max(.25, sx), 1);
+      ctx.save(); ctx.translate(c.x * U, cy + (c.dy || 0)); ctx.scale(Math.max(.25, sx), 1);
       const gr = ctx.createRadialGradient(-3, -3, 1, 0, 0, 10 * U); gr.addColorStop(0, '#FFE38A'); gr.addColorStop(.6, '#FFB020'); gr.addColorStop(1, '#E08A00');
       ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(0, 0, 10 * U, 0, Math.PI * 2); ctx.fill(); ctx.restore(); });
+    G.pw.forEach(p => { const py = (p.side === 1 ? BOT - R : TOP + R) + Math.sin(t * 4 + p.x) * 3 * U, r = 13 * U;
+      ctx.save(); ctx.translate(p.x * U, py);
+      ctx.fillStyle = p.k === 'shield' ? 'rgba(75,227,193,.22)' : 'rgba(255,107,107,.22)'; ctx.beginPath(); ctx.arc(0, 0, r * 1.5 + Math.sin(t * 6) * 2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = p.k === 'shield' ? '#4BE3C1' : '#FF6B6B'; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#120F24'; ctx.lineWidth = 3 * U; ctx.lineCap = 'round'; ctx.beginPath();
+      if (p.k === 'shield'){ ctx.moveTo(0, -r * .55); ctx.lineTo(r * .5, -r * .3); ctx.lineTo(r * .4, r * .2); ctx.lineTo(0, r * .55); ctx.lineTo(-r * .4, r * .2); ctx.lineTo(-r * .5, -r * .3); ctx.closePath(); }
+      else { ctx.arc(0, -r * .05, r * .42, Math.PI, 0, true); ctx.moveTo(-r * .42, -r * .05); ctx.lineTo(-r * .42, -r * .45); ctx.moveTo(r * .42, -r * .05); ctx.lineTo(r * .42, -r * .45); }
+      ctx.stroke(); ctx.restore(); });
     if (G.alive){
+      if (G.shield || G.inv > 0){ ctx.strokeStyle = G.inv > 0 ? `rgba(75,227,193,${.3 + .3 * Math.sin(t * 30)})` : 'rgba(75,227,193,.75)'; ctx.lineWidth = 3 * U; ctx.beginPath(); ctx.arc(PX, G.y, R * 1.45, 0, Math.PI * 2); ctx.stroke(); }
+      if (G.magnet > 0){ ctx.strokeStyle = `rgba(255,107,107,${.25 + .2 * Math.sin(t * 10)})`; ctx.lineWidth = 2 * U; ctx.setLineDash([4 * U, 6 * U]); ctx.beginPath(); ctx.arc(PX, G.y, R * 2.2, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); }
       // stopa
       ctx.fillStyle = SKINS[SAVE.skin].c1 + '33';
       for (let i = 1; i < 5; i++) { ctx.beginPath(); ctx.arc(PX - i * 9 * U, G.y, R * (1 - i * .16), 0, Math.PI * 2); ctx.fill(); }
@@ -289,6 +338,11 @@ function draw(){
     const y = BOT - R - Math.abs(Math.sin(t * 6)) * 6 * U;
     blob(ctx, PX, y, R, 0, SKINS[SAVE.skin], 0, (t % 3.2) < .12);
   }
+  let si = 0;
+  if (G) G.txt.forEach((x) => { const i = x.big ? 0 : si++; const a = Math.min(1, (1.4 - x.t) * 2.5), sc = Math.min(1, x.t * 8);
+    ctx.globalAlpha = a; ctx.fillStyle = x.col; ctx.textAlign = 'center';
+    ctx.font = `700 ${(x.big ? 34 : 22) * U * (0.6 + .4 * sc)}px Fredoka, sans-serif`;
+    ctx.fillText(x.s, W / 2, (x.big ? H / 2 : (TOP + BOT) / 2 + 40 * U) - x.t * 30 * U + i * 30 * U); ctx.globalAlpha = 1; });
   particles.forEach(p => { ctx.globalAlpha = Math.max(0, 1 - p.t / p.life); ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); });
   ctx.globalAlpha = 1; ctx.restore();
 }
@@ -314,7 +368,9 @@ function start(){
 function gameOver(){
   state = 'over'; $('hud').style.display = 'none';
   const nb = G.score > SAVE.best; if (nb) SAVE.best = G.score;
-  SAVE.coins += G.coins; store();
+  SAVE.coins += G.coins - G.banked; G.banked = G.coins; store();
+  $('revRow').hidden = G.revived || SAVE.coins < 50;
+  $('again').className = $('revRow').hidden ? 'btn' : 'btn sec';
   $('fsc').textContent = G.score; $('fbest').textContent = SAVE.best; $('fco').textContent = G.coins;
   $('newb').innerHTML = nb && G.score > 0 ? '<div class="new">Nový rekord!</div>' : '';
   show('over');
@@ -340,6 +396,13 @@ $('play').onclick = e => {
     SAVE.coins -= p; SAVE.own.push(view); SAVE.skin = view; store(); sCoin(); $('tot').textContent = SAVE.coins; drawSkin(); return;
   }
   SAVE.skin = view; store(); start();
+};
+$('revive').onclick = e => { e.stopPropagation();
+  if (SAVE.coins < 50 || G.revived) return;
+  SAVE.coins -= 50; store(); G.revived = true; G.alive = true; G.inv = 2;
+  const px = PX / U; G.obs = G.obs.filter(o => o.x > px + 160 || o.x + o.len * 22 < px - 20);
+  G.y = G.side === 1 ? BOT - R : TOP + R; G.vy = 0; G.flipping = false;
+  state = 'play'; show(null); $('hud').style.display = 'flex'; last = 0; say('Ideme ďalej!', '#FFC23D');
 };
 $('again').onclick = e => { e.stopPropagation(); start(); };
 $('home').onclick = e => { e.stopPropagation(); menu(); };
