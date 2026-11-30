@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Fitio</title>
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#F3F6FA">
+<meta name="theme-color" content="#D5DEE8">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -16,13 +16,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#F3F6FA;--card:#FFFFFF;--card2:#EDF2F7;--line:#DCE4ED;--t:#132232;--m:#5E7085;--v:#0284C7;--c:#0284C7;--ok:#16A34A;--warn:#FBBF24;--bad:#F87171;--on:#2A0C03;--g:linear-gradient(135deg,#FF6B4A,#FFA552);--gt:linear-gradient(135deg,#0284C7,#0EA5E9)}
+:root{--bg:#D5DEE8;--card:#E6ECF2;--card2:#DAE2EB;--line:#C2CEDB;--t:#132232;--m:#5E7085;--v:#0284C7;--c:#0284C7;--ok:#16A34A;--warn:#FBBF24;--bad:#F87171;--on:#2A0C03;--g:linear-gradient(135deg,#FF6B4A,#FFA552);--gt:linear-gradient(135deg,#0284C7,#0EA5E9)}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--t);font-family:Quicksand,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent;overflow-x:clip}
 body{background:radial-gradient(ellipse at 10% -10%,rgba(14,165,233,.16),transparent 50%),radial-gradient(ellipse at 100% 0%,rgba(125,211,252,.09),transparent 45%),var(--bg);background-attachment:fixed;min-height:100vh}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
-header{position:sticky;top:0;z-index:20;background:rgba(243,246,250,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top) + 10px) 16px 10px}
+header{position:sticky;top:0;z-index:20;background:rgba(213,222,232,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top) + 10px) 16px 10px}
 .hrow{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:640px;margin:0 auto}
 .brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:17px;letter-spacing:-.3px}
 .brand svg{width:30px;height:30px;flex:none}
@@ -34,7 +34,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(243,246,250,.88);backdro
 .dnav .lbl small{display:block;color:var(--m);font-weight:500;font-size:12px}
 .today{font-size:12px;font-weight:700;color:var(--c);padding:4px 10px;border:1px solid rgba(125,211,252,.4);border-radius:99px;margin-left:6px;vertical-align:middle}
 main{max-width:640px;margin:0 auto;padding:16px 16px calc(150px + env(safe-area-inset-bottom))}
-nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(230,236,242,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
 nav .in{display:grid;grid-template-columns:repeat(5,1fr);max-width:640px;margin:0 auto}
 nav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0;font-size:11.5px;font-weight:600;color:var(--m);border-radius:12px}
 nav button svg{width:23px;height:23px}
@@ -47,7 +47,7 @@ h3{font-size:15px;margin:18px 0 8px;color:var(--m);font-weight:600;text-transfor
 .muted{color:var(--m)}.small{font-size:13px}
 .chips{display:flex;gap:7px;overflow-x:auto;padding-bottom:4px;margin:0 -16px 8px;padding-left:16px;padding-right:16px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
-.pchips{position:sticky;top:var(--hh, 120px);z-index:15;background:rgba(243,246,250,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding-top:8px;padding-bottom:8px;margin-top:-4px;border-bottom:1px solid var(--line)}
+.pchips{position:sticky;top:var(--hh, 120px);z-index:15;background:rgba(213,222,232,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding-top:8px;padding-bottom:8px;margin-top:-4px;border-bottom:1px solid var(--line)}
 .chip{flex:none;padding:8px 13px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-size:14px;font-weight:600;color:var(--m);white-space:nowrap}
 .chip.on{background:var(--g);color:var(--on);border-color:transparent}
 .wtitle{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:8px 0 4px}
@@ -97,7 +97,7 @@ input.f::placeholder{color:#94A3B8;font-weight:500}
 .setb svg{width:18px;height:18px;stroke:var(--on)}
 .undo{width:38px;height:38px;border-radius:11px;background:var(--card2);border:1px solid var(--line);color:var(--m);font-size:17px;flex:none}
 .okb.on{background:var(--ok);border-color:var(--ok)}
-.okb.on svg{stroke:#FFFFFF}
+.okb.on svg{stroke:#E6ECF2}
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px;border-radius:14px;background:var(--g);color:var(--on);font-weight:800;font-size:16px;box-shadow:0 8px 22px rgba(255,107,74,.25)}
 .btn.sec{background:var(--card2);border:1px solid var(--line);color:var(--t)}
 .btn.ok{background:rgba(22,163,74,.15);border:1px solid rgba(22,163,74,.5);color:var(--ok)}
@@ -147,7 +147,7 @@ input.f::placeholder{color:#94A3B8;font-weight:500}
 .stats small{display:block;color:var(--m);font-size:12px;margin-bottom:4px}
 .stats b{font-size:20px;letter-spacing:-.5px}
 .chart svg{width:100%;height:auto;display:block}
-.timer{position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:25;max-width:616px;margin:0 auto;background:#FFFFFF;border:1px solid #BFDBEE;border-radius:18px;padding:10px 12px;display:none;align-items:center;gap:10px;box-shadow:0 12px 30px rgba(19,34,50,.15)}
+.timer{position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:25;max-width:616px;margin:0 auto;background:#E6ECF2;border:1px solid #B5CADC;border-radius:18px;padding:10px 12px;display:none;align-items:center;gap:10px;box-shadow:0 12px 30px rgba(19,34,50,.15)}
 .timer.show{display:flex}
 .timer .tt{flex:1}
 .timer .tt small{display:block;font-size:12px;color:#0369A1;font-weight:600}
@@ -170,7 +170,7 @@ body.lock{position:fixed;left:0;right:0;overflow:hidden}
 .hist .it b{font-size:14.5px}
 
 /* Fitio – zelený vzhľad */
-.card,.ex,.stats div{background:linear-gradient(180deg,#FFFFFF,#FFFFFF);box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 6px 18px rgba(19,34,50,.06)}
+.card,.ex,.stats div{background:linear-gradient(180deg,#E9EEF4,#E3E9F0);box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 6px 18px rgba(19,34,50,.06)}
 .ex.core{background:linear-gradient(180deg,#F0F7FD,#EAF4FC)}
 nav button{transition:color .2s,background .2s}
 nav button.on{background:rgba(14,165,233,.12)}
@@ -182,7 +182,7 @@ h2{font-weight:800}
 .bar i{box-shadow:0 0 10px rgba(255,140,80,.35)}
 
 /* Fitio 2 – nové rozloženie */
-header{display:grid;grid-template-columns:42px 38px 1fr 38px 42px;align-items:center;gap:8px;border-bottom:0;background:rgba(243,246,250,.85);padding:calc(env(safe-area-inset-top) + 10px) max(16px,calc((100% - 640px)/2)) 10px}
+header{display:grid;grid-template-columns:42px 38px 1fr 38px 42px;align-items:center;gap:8px;border-bottom:0;background:rgba(213,222,232,.85);padding:calc(env(safe-area-inset-top) + 10px) max(16px,calc((100% - 640px)/2)) 10px}
 .hrow,.dnav{display:contents}
 .brand{order:1}.brand span{display:none}.brand svg{width:40px;height:40px}
 .dnav [data-d="-1"]{order:2}.dnav .lbl{order:3}.dnav [data-d="1"]{order:4}.hrow>.ib{order:5;justify-self:end}
@@ -191,7 +191,7 @@ header .ib{width:38px;height:38px;border-radius:50%;border:0;background:rgba(19,
 .dnav .lbl small{font-size:11.5px;font-weight:600;color:var(--c);text-transform:uppercase;letter-spacing:.9px;margin-top:2px}
 .today{display:inline-block;margin:0 0 0 6px;padding:2px 9px;font-size:11px}
 header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,rgba(125,211,252,.35),transparent)}
-nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;border:1px solid rgba(19,34,50,.08);border-radius:26px;padding:6px;background:rgba(255,255,255,.94);box-shadow:0 14px 40px rgba(19,34,50,.12)}
+nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;border:1px solid rgba(19,34,50,.08);border-radius:26px;padding:6px;background:rgba(230,236,242,.94);box-shadow:0 14px 40px rgba(19,34,50,.12)}
 nav .in{display:flex;gap:4px}
 nav button{flex:1;flex-direction:row;justify-content:center;height:52px;padding:0;gap:0;font-size:0;border-radius:20px;transition:flex .3s ease,background .3s,color .3s}
 nav button svg{width:23px;height:23px}
@@ -214,12 +214,12 @@ h3::before{content:"";width:14px;height:4px;border-radius:9px;background:var(--g
 .pill{border-radius:10px;background:var(--card2);border-color:transparent}
 .stats div{text-align:center;padding:14px 8px}
 .stats b{font-size:22px;background:var(--gt);-webkit-background-clip:text;background-clip:text;color:transparent}
-input.f,select.f,.fld input,.fld select{background:#F3F6FA;border-color:rgba(19,34,50,.08);border-radius:14px}
+input.f,select.f,.fld input,.fld select{background:#D5DEE8;border-color:rgba(19,34,50,.08);border-radius:14px}
 .tick{border-radius:50%}
 .btn{border-radius:18px}
-.bar{height:10px;background:#F3F6FA}
+.bar{height:10px;background:#D5DEE8}
 .note{border-radius:18px}
-.modal .sheet{border-radius:28px 28px 0 0;background:#FFFFFF}
+.modal .sheet{border-radius:28px 28px 0 0;background:#E6ECF2}
 
 /* Fitio – písmo nadpisov */
 h2,h3,.wtitle b,.big,.dnav .lbl,nav button,.stats b,.btn,.chip,.exh b,.setb,.timer .tt b,.sheet h2{font-family:Fredoka,Quicksand,system-ui,sans-serif;font-weight:600}
@@ -241,14 +241,14 @@ h2,.wtitle b{letter-spacing:-.8px}
 .card,.ex,.stats div{box-shadow:0 1px 2px rgba(19,34,50,.04),0 8px 24px rgba(19,34,50,.06)}
 header::after{background:linear-gradient(90deg,transparent,rgba(2,132,199,.25),transparent)}
 nav{border-color:rgba(19,34,50,.06)}
-.chip{background:#fff;border:1px solid var(--line)}
+.chip{background:#E6ECF2;border:1px solid var(--line)}
 .chip.on{border-color:transparent}
-.btn.sec{background:#fff}
+.btn.sec{background:#E6ECF2}
 input.f,select.f,.fld input,.fld select{color:var(--t)}
 body{font-weight:500}
 h2,.wtitle b{font-weight:700;letter-spacing:-.4px}
 .big,.stats b,.grad{font-family:Fredoka,Quicksand,sans-serif}
-.modal .sheet{background:#fff}
+.modal .sheet{background:#E6ECF2}
 .dnav .lbl small{color:#0284C7}
 </style>
 </head>
@@ -1099,7 +1099,7 @@ function chart(){
   const y = v => 10 + (hi - v) / (hi - lo) * (H - 40);
   const pts = ks.map(k => `${x(k).toFixed(1)},${y(S.weight[k]).toFixed(1)}`).join(' ');
   let g = '';
-  for (let v = lo; v <= hi; v += Math.max(1, Math.round((hi - lo) / 4))) g += `<line x1="${P}" x2="${W-10}" y1="${y(v)}" y2="${y(v)}" stroke="#DCE4ED"/><text x="${P-6}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="#5E7085">${v}</text>`;
+  for (let v = lo; v <= hi; v += Math.max(1, Math.round((hi - lo) / 4))) g += `<line x1="${P}" x2="${W-10}" y1="${y(v)}" y2="${y(v)}" stroke="#C2CEDB"/><text x="${P-6}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="#5E7085">${v}</text>`;
   g += `<line x1="${P}" x2="${W-10}" y1="${y(S.goals.target)}" y2="${y(S.goals.target)}" stroke="#16A34A" stroke-dasharray="5 5"/><text x="${W-12}" y="${y(S.goals.target)-6}" text-anchor="end" font-size="12" fill="#16A34A">cieľ ${S.goals.target} kg</text>`;
   g += `<text x="${P}" y="${H-6}" font-size="12" fill="#5E7085">${kShort(ks[0])}</text><text x="${W-10}" y="${H-6}" text-anchor="end" font-size="12" fill="#5E7085">${kShort(ks[ks.length-1])}</text>`;
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Graf váhy">${g}<polyline points="${pts}" fill="none" stroke="url(#gr)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>${ks.map(k => `<circle cx="${x(k)}" cy="${y(S.weight[k])}" r="3.5" fill="#0284C7"/>`).join('')}</svg>`;
