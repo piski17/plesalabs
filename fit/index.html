@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#08111A;--card:#0F1A26;--card2:#152334;--line:#22354B;--t:#F1F6FB;--m:#93A7BC;--v:#0EA5E9;--c:#7DD3FC;--ok:#4ADE80;--warn:#FBBF24;--bad:#F87171;--on:#04263D;--g:linear-gradient(135deg,#0EA5E9,#7DD3FC)}
+:root{--bg:#08111A;--card:#0F1A26;--card2:#152334;--line:#22354B;--t:#F1F6FB;--m:#93A7BC;--v:#0EA5E9;--c:#7DD3FC;--ok:#4ADE80;--warn:#FBBF24;--bad:#F87171;--on:#2A0C03;--g:linear-gradient(135deg,#FF6B4A,#FFA552);--gt:linear-gradient(135deg,#0EA5E9,#7DD3FC)}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--t);font-family:Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent;overflow-x:clip}
 body{background:radial-gradient(ellipse at 10% -10%,rgba(14,165,233,.16),transparent 50%),radial-gradient(ellipse at 100% 0%,rgba(125,211,252,.09),transparent 45%),var(--bg);background-attachment:fixed;min-height:100vh}
@@ -26,7 +26,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(8,17,26,.86);backdrop-fi
 .hrow{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:640px;margin:0 auto}
 .brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:17px;letter-spacing:-.3px}
 .brand svg{width:30px;height:30px;flex:none}
-.grad{background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
+.grad{background:var(--gt);-webkit-background-clip:text;background-clip:text;color:transparent}
 .ib{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--card);border:1px solid var(--line)}
 .ib svg{width:19px;height:19px}
 .dnav{display:flex;align-items:center;justify-content:space-between;max-width:640px;margin:10px auto 0;gap:8px}
@@ -98,7 +98,7 @@ input.f::placeholder{color:#5A6E85;font-weight:500}
 .undo{width:38px;height:38px;border-radius:11px;background:var(--card2);border:1px solid var(--line);color:var(--m);font-size:17px;flex:none}
 .okb.on{background:var(--ok);border-color:var(--ok)}
 .okb.on svg{stroke:#06281C}
-.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px;border-radius:14px;background:var(--g);color:var(--on);font-weight:800;font-size:16px;box-shadow:0 8px 22px rgba(14,165,233,.22)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px;border-radius:14px;background:var(--g);color:var(--on);font-weight:800;font-size:16px;box-shadow:0 8px 22px rgba(255,107,74,.25)}
 .btn.sec{background:var(--card2);border:1px solid var(--line);color:var(--t)}
 .btn.ok{background:rgba(74,222,128,.15);border:1px solid rgba(74,222,128,.5);color:var(--ok)}
 .btn.sm{padding:10px;font-size:14px;width:auto}
@@ -176,10 +176,10 @@ nav button{transition:color .2s,background .2s}
 nav button.on{background:rgba(14,165,233,.12)}
 nav button.on svg{stroke:var(--c)}
 h2{font-weight:800}
-.big{background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
+.big{background:var(--gt);-webkit-background-clip:text;background-clip:text;color:transparent}
 .chip{transition:background .2s,color .2s}
 .ib{background:var(--card2)}
-.bar i{box-shadow:0 0 10px rgba(125,211,252,.35)}
+.bar i{box-shadow:0 0 10px rgba(255,140,80,.35)}
 
 /* Fitio 2 – nové rozloženie */
 header{display:grid;grid-template-columns:42px 38px 1fr 38px 42px;align-items:center;gap:8px;border-bottom:0;background:rgba(8,17,26,.82);padding:calc(env(safe-area-inset-top) + 10px) max(16px,calc((100% - 640px)/2)) 10px}
@@ -204,7 +204,7 @@ h3{display:flex;align-items:center;gap:8px;font-size:12.5px;letter-spacing:1.4px
 h3::before{content:"";width:14px;height:4px;border-radius:9px;background:var(--g);flex:none}
 .pchips{border-bottom:0;padding-top:10px;padding-bottom:10px}
 .chip{padding:9px 15px;border-radius:14px;background:var(--card2);border-color:transparent}
-.chip.on{box-shadow:0 6px 16px rgba(14,165,233,.25)}
+.chip.on{box-shadow:0 6px 16px rgba(255,107,74,.28)}
 .card,.ex,.stats div{border-radius:22px;border:1px solid rgba(255,255,255,.055)}
 .card,.ex{padding:16px}
 .ex{position:relative;overflow:hidden}
@@ -213,7 +213,7 @@ h3::before{content:"";width:14px;height:4px;border-radius:9px;background:var(--g
 .wtitle{margin:14px 0 6px}.wtitle b{font-size:38px;letter-spacing:-1.4px}
 .pill{border-radius:10px;background:var(--card2);border-color:transparent}
 .stats div{text-align:center;padding:14px 8px}
-.stats b{font-size:22px;background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stats b{font-size:22px;background:var(--gt);-webkit-background-clip:text;background-clip:text;color:transparent}
 input.f,select.f,.fld input,.fld select{background:#0B1520;border-color:rgba(255,255,255,.07);border-radius:14px}
 .tick{border-radius:50%}
 .btn{border-radius:18px}
@@ -232,7 +232,7 @@ h2,.wtitle b{letter-spacing:-.8px}
 <header>
   <div class="hrow">
     <div class="brand">
-      <svg viewBox="0 0 56 56" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0EA5E9"/><stop offset="1" stop-color="#7DD3FC"/></linearGradient></defs><rect width="56" height="56" rx="15" fill="url(#lg)"/><path d="M41.86 20A16 16 0 1 1 36 14.14" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M16.5 29h5.5l2.6-6.5 4.6 12 3-7.5h7.3" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <svg viewBox="0 0 56 56" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF6B4A"/><stop offset="1" stop-color="#FFA552"/></linearGradient></defs><rect width="56" height="56" rx="15" fill="url(#lg)"/><path d="M41.86 20A16 16 0 1 1 36 14.14" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M16.5 29h5.5l2.6-6.5 4.6 12 3-7.5h7.3" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <span>Fit<span class="grad">io</span></span>
     </div>
     <button class="ib" data-act="settings" aria-label="Nastavenia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68 1.65 1.65 0 0 0 10 3.17V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
