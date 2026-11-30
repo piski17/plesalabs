@@ -250,6 +250,7 @@ h2,.wtitle b{font-weight:700;letter-spacing:-.4px}
 .big,.stats b,.grad{font-family:Figtree,sans-serif}
 .modal .sheet{background:#1F242B}
 .dnav .lbl small{color:#7DD3FC}
+.sess{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.sess small{display:block;color:var(--m);font-size:13px;font-weight:600}.sess b{font-size:30px;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums}.sess .btn{width:auto;flex:none;padding-left:18px;padding-right:18px}.sess.on{border-color:rgba(125,211,252,.4)}.sess.on b{color:#7DD3FC}.sess.fin b{color:var(--ok)}
 </style>
 </head>
 <body>
@@ -474,6 +475,7 @@ function renderTrening(){
   }
   const P = PLAN[w];
   h += `<div class="wtitle"><b class="grad">${P.n}</b><span class="pill">${P.run?'25–35 min':'~60 min'}</span></div><div class="muted small" style="margin-bottom:12px">${P.z}</div>`;
+  h += sessCard(log);
   if (P.run){
     h += `<div class="ex"><div class="exh"><div><b>Beh s chôdzou</b><small>ľahké tempo</small></div><div class="exr"><button class="colb infob" data-act="howto" data-w="beh" data-id="run" aria-label="Ako na to">?</button><span class="tg">25–35 min</span></div></div><input class="f fx" data-t="beh_run" value="${esc((S.cur||{}).beh_run||'')}" placeholder="napr. 1 min beh + 2 min chôdza, 30 min"></div>`;
     h += `<div class="note">${P.pz}</div>`;
@@ -486,6 +488,17 @@ function renderTrening(){
   }
   return h;
 }
+/* celkový čas tréningu */
+function dur(ms){ const t = Math.max(0, Math.floor(ms / 1000)), hh = Math.floor(t / 3600), mm = Math.floor(t % 3600 / 60), ss = t % 60;
+  return (hh ? hh + ':' + String(mm).padStart(2, '0') : mm) + ':' + String(ss).padStart(2, '0'); }
+function durMin(ms){ const m = Math.round(ms / 60000); return m >= 60 ? Math.floor(m / 60) + ' h ' + (m % 60) + ' min' : m + ' min'; }
+function sessCard(log){
+  const t0 = log && log.t0, t1 = log && log.t1;
+  if (!t0) return `<div class="card sess"><div><small>Celkový čas</small><b>0:00</b></div><button class="btn" data-act="wstart">▶ Začať tréning</button></div>`;
+  if (!t1) return `<div class="card sess on"><div><small>Cvičíš už</small><b id="wclock">${dur(Date.now() - t0)}</b></div><button class="btn sec" data-act="wstop">■ Ukončiť</button></div>`;
+  return `<div class="card sess fin"><div><small>Celkový čas tréningu</small><b>${durMin(t1 - t0)}</b></div><button class="btn sec sm" data-act="wcont">Pokračovať</button></div>`;
+}
+setInterval(() => { const c = document.getElementById('wclock'), l = S.wk[cur]; if (c && l && l.t0 && !l.t1) c.textContent = dur(Date.now() - l.t0); }, 1000);
 function exCard(w, id, n, name, eq, target, rest, log, isCore){
   const v = (S.cur || {})[w + '_' + id] || '';
   const tk = w + '_' + id; target = (S.tgt || {})[tk] || target;
@@ -504,6 +517,7 @@ function renderHistory(){
     let d = '';
     if (P.run) d = [l.run.min && fmt(num(l.run.min),1)+' min', l.run.km && fmt(num(l.run.km),2)+' km'].filter(Boolean).join(' · ');
     else d = Object.values(l.t||{}).filter(Boolean).length + ' cvikov zapísaných';
+    if (l.t0 && l.t1) d = durMin(l.t1 - l.t0) + (d ? ' · ' + d : '');
     return `<button class="it" style="width:100%;text-align:left" data-act="goto" data-k="${k}"><div class="tx"><b>${P.n}</b><small>${DNI[parseKey(k).getDay()]} ${kShort(k)} · ${d}</small></div></button>`;
   }).join('') + '</div>';
 }
@@ -1224,6 +1238,9 @@ document.addEventListener('click', e => {
     l.s[id] = l.s[id] || []; const s = l.s[id][i] = l.s[id][i] || {};
     s.ok = !s.ok; save(); rerender();
   }
+  else if (a === 'wstart'){ const l = logFor(cur, true); l.t0 = Date.now(); delete l.t1; save(); rerender(); toast('Čas beží, nech sa darí'); }
+  else if (a === 'wstop'){ const l = logFor(cur, true); l.t1 = Date.now(); l.done = true; save(); rerender(); toast('Tréning hotový: ' + durMin(l.t1 - l.t0)); }
+  else if (a === 'wcont'){ const l = logFor(cur, true); delete l.t1; save(); rerender(); }
   else if (a === 'done'){ const l = logFor(cur, true); l.done = !l.done; save(); rerender(); if (l.done) toast('Super, tréning zapísaný'); }
   else if (a === 'tadd'){ tEnd += +b.dataset.s * 1000; if (tEnd > Date.now()){ $('#timer').classList.remove('end'); clearInterval(tInt); tInt = setInterval(tick, 250); } tick(); }
   else if (a === 'tstop'){ clearInterval(tInt); $('#timer').classList.remove('show'); }
