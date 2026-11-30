@@ -279,38 +279,6 @@ h2,.wtitle b{letter-spacing:-.8px}
 'use strict';
 /* ---------- Plán ---------- */
 const PLAN = {
-  fa:{n:'Celé telo A',z:'celé telo · sila',ex:[
-    ['Drep s tyčou','stojan, tyč','4 × 5–8','2–3 min'],
-    ['Bench press (tlak na lavičke)','lavička, tyč','4 × 5–8','2–3 min'],
-    ['Zhyby nadhmatom','hrazda','4 × 5–8','2 min'],
-    ['Rumunský mŕtvy ťah (ľahší)','tyč','3 × 10–12','90 s'],
-    ['Bicepsový zdvih s tyčou','tyč','3 × 10–12','60 s']],
-   core:[['Plank','3 × 45–60 s','30 s'],['Prítahy kolien vo vise','3 × 10–15','45 s']],
-   pz:'Drep a bench vždy v stojane s nastavenými záchytnými tyčami.'},
-  fb:{n:'Celé telo B',z:'celé telo · mŕtvy ťah a ramená',ex:[
-    ['Rumunský mŕtvy ťah','tyč','4 × 6–10','2–3 min'],
-    ['Tlak nad hlavu v stoji','tyč zo stojana','4 × 6–8','2 min'],
-    ['Prítah tyče v predklone','tyč','3 × 8–10','90 s'],
-    ['Bulharský drep (noha na lavičke)','lavička, kotúč','3 × 8–12 na nohu','90 s'],
-    ['Dipy','bradlá','3 × 8–12','90 s']],
-   core:[['Bočný plank','3 × 30–45 s / strana','30 s'],['Dead bug','3 × 10 / strana','30 s']]},
-  fc:{n:'Celé telo C',z:'celé telo · objem',ex:[
-    ['Drep s pauzou dole (2 s)','stojan, tyč','3 × 6–8','2 min'],
-    ['Bench press úzkym úchopom','lavička, tyč','3 × 8–12','90 s'],
-    ['Zhyby podhmatom','hrazda','4 × 6–12','90 s'],
-    ['Hip thrust (chrbát o lavičku)','lavička, tyč','3 × 10–12','90 s'],
-    ['Francúzsky tlak s tyčou v ľahu','lavička, tyč','3 × 10–12','60 s'],
-    ['Upažovanie s kotúčmi 5 kg','2 kotúče','3 × 12–15','60 s']],
-   core:[['Ab rollout s tyčou (z kolien)','3 × 6–10','60 s'],['Superman','3 × 15','30 s']],
-   pz:'Zhyby zatiaľ nejdú? Sprav 4 × 3–5 negatívnych zhybov: vyskoč hore a spúšťaj sa 4–5 s.'},
-  fd:{n:'Celé telo D',z:'voliteľný 4. tréning · ľahší',ex:[
-    ['Výpady vzad s tyčou na chrbte','stojan, tyč','3 × 8 na nohu','90 s'],
-    ['Tlak nad hlavu v sede','lavička, tyč','3 × 10–12','90 s'],
-    ['Prítah tyče v predklone podhmatom','tyč','3 × 10–12','90 s'],
-    ['Dipy s predklonom (na hrudník)','bradlá','3 × 10–15','60 s'],
-    ['Výpony na lýtka s tyčou','stojan, tyč','4 × 12–15','60 s']],
-   core:[['Hollow hold','3 × 20–30 s','30 s'],['Horolezec','3 × 30 s','30 s']],
-   pz:'Voliteľný tréning. Ak máš v týždni futbal alebo si unavený, vynechaj ho.'},
   ua:{n:'Upper A',z:'hrudník, chrbát, ramená · sila',ex:[
     ['Bench press (tlak na lavičke)','lavička, tyč','4 × 5–8','2–3 min'],
     ['Zhyby nadhmatom','hrazda','4 × 5–8','2 min'],
@@ -350,9 +318,8 @@ const PLAN = {
    core:[['Hollow hold','3 × 20–30 s','30 s'],['Bočný plank s dvíhaním boku','3 × 10 / strana','30 s'],['Horolezec','3 × 30 s','30 s']],
    pz:'Pri hip thruste daj na tyč uterák alebo penu.'}
 };
-/* 30. 11. 2026: celé telo 3–4× týždenne (pôvodný plán: ORDER ['ua','la','beh','ub','lb'], DAYMAP {1:'ua',2:'la',3:'beh',4:'ub',5:'lb'}) */
-const ORDER = ['fa','fb','fc','fd'];
-const DAYMAP = {1:'fa',3:'fb',5:'fc',6:'fd'};
+const ORDER = ['ua','la','beh','ub','lb'];
+const DAYMAP = {1:'ua',2:'la',3:'beh',4:'ub',5:'lb'};
 const DNI = ['Nedeľa','Pondelok','Utorok','Streda','Štvrtok','Piatok','Sobota'];
 
 const FOODS = [
@@ -538,7 +505,7 @@ function renderJedalnicek(){
   h += `<div class="note"><b>Kontrola:</b> váž sa ráno nalačno a sleduj týždenný priemer. ${up ? 'Za 2 týždne menej než +0,5 kg → pridaj 150–200 kcal. Viac než +0,5 kg týždenne → uber 150 kcal.' : dn ? 'Ak 2 týždne váha neklesá → uber 150–200 kcal. Ak klesá viac ako 1 kg týždenne → pridaj 150 kcal.' : 'Ak sa váha mení o viac ako 0,5 kg za 2 týždne, uprav kalórie o 150 kcal.'}</div>`;
   return h;
 }
-const PLAN_IMG = [['1-pondelok-cele-telo-a','Pondelok · Celé telo A'],['2-streda-cele-telo-b','Streda · Celé telo B'],['3-piatok-cele-telo-c','Piatok · Celé telo C'],['4-sobota-cele-telo-d','Sobota · Celé telo D'],['6-rozcvicka-a-pravidla','Rozcvička a pravidlá']];
+const PLAN_IMG = [['1-pondelok-upper-a','Pondelok · Upper A'],['2-utorok-lower-a','Utorok · Lower A'],['3-streda-beh','Streda · Beh + chôdza'],['4-stvrtok-upper-b','Štvrtok · Upper B'],['5-piatok-lower-b','Piatok · Lower B'],['6-rozcvicka-a-pravidla','Rozcvička a pravidlá']];
 function setActiveChip(f){
   document.querySelectorAll('.pchips .chip').forEach(c => c.classList.toggle('on', c.id === 'c-' + f));
   const c = document.getElementById('c-' + f); if (c){ const bar = c.parentElement; bar.scrollTo({left: c.offsetLeft - bar.clientWidth/2 + c.clientWidth/2, behavior:'smooth'}); }
