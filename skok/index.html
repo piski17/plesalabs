@@ -62,13 +62,13 @@ h1{margin:0;font-size:72px;line-height:.9;letter-spacing:-1px;background:linear-
 
 <div class="ov on" id="menu">
   <h1>FLIPZY</h1>
-  <div class="sub">Ťukni a prevráť sa medzi podlahou a stropom. Vyhni sa bodákom, zbieraj mince.</div>
+  <div class="sub">Ťukni a prevráť sa medzi podlahou a stropom. Vyhni sa bodákom aj príšerkám, zbieraj mince.</div>
   <div class="skins"><button class="ar" data-d="-1">‹</button><div class="skin" id="skinBox"><canvas id="sk" width="160" height="160"></canvas><div class="lock" id="lock" hidden></div></div><button class="ar" data-d="1">›</button></div>
   <div class="sname" id="sname"></div>
   <div class="row"><button class="btn" id="play">Hrať</button></div>
   <div class="row"><button class="btn sec" id="misBtn" style="position:relative">Denné misie<span class="dot" id="misDot" hidden></span></button></div>
   <div class="row" style="gap:18px;color:var(--m);font-weight:600"><span>Rekord <b id="best" style="color:var(--t)">0</b></span><span class="tot"><i class="coin"></i><span id="tot">0</span></span></div>
-  <div style="position:absolute;bottom:calc(env(safe-area-inset-bottom) + 14px);left:0;right:0;text-align:center;color:#6B6590;font-size:13px;font-weight:600">verzia 4</div>
+  <div style="position:absolute;bottom:calc(env(safe-area-inset-bottom) + 14px);left:0;right:0;text-align:center;color:#6B6590;font-size:13px;font-weight:600">verzia 5</div>
 </div>
 
 <div class="ov" id="over">
@@ -150,7 +150,7 @@ for (let i = 0; i < 60; i++) stars.push({x:Math.random(), y:Math.random(), z:.2 
 
 function newGame(){
   G = {t:0, dist:0, speed:250, score:0, coins:0, side:1, y:BOT - R, vy:0, rot:0, flipping:false,
-       obs:[], cs:[], pw:[], txt:[], next:500, squash:0, alive:true, bonus:0, banked:0, revived:false,
+       obs:[], cs:[], pw:[], en:[], txt:[], next:500, squash:0, alive:true, bonus:0, banked:0, revived:false,
        shield:false, magnet:0, inv:0, lastFlip:-9, zone:0, spin:0};
 }
 function g(){ return 2600 * U; }
@@ -163,6 +163,20 @@ function spawn(){
   const x = W / U + 40;
   const r = Math.random();
   let side = Math.random() < .5 ? 1 : -1;
+  const re = Math.random();
+  if (G.t > 8 && re < .16 + lvl * .1){
+    // ježko beží oproti po podlahe alebo strope
+    G.en.push({x, k:'hog', side, vx:45 + lvl * 35, ph:Math.random() * 6});
+    G.cs.push({x:x + 10, side:-side});
+    G.next = minGap * (1.6 + Math.random() * .6);
+    return;
+  }
+  if (G.zone >= 1 && re < .3 + lvl * .1){
+    // bzuk lieta hore-dole cez celú chodbu
+    G.en.push({x, k:'bee', ph:Math.random() * 6, w:2.2 + lvl * 1.2});
+    G.next = minGap * (1.7 + Math.random() * .6);
+    return;
+  }
   if (r < .55 - lvl * .2){
     // jeden bodák
     const len = 1 + (Math.random() < .3 + lvl * .4 ? 1 : 0) + (Math.random() < lvl * .5 ? 1 : 0);
@@ -265,6 +279,7 @@ function update(dt){
     const sx = dx / U;
     G.obs.forEach(o => o.x -= sx); G.cs.forEach(c => c.x -= sx);
     G.pw.forEach(p => p.x -= sx); G.pw = G.pw.filter(p => p.x > -40 && !p.got);
+    G.en.forEach(e => { e.x -= sx + (e.vx || 0) * dt; e.ph += dt; }); G.en = G.en.filter(e => e.x > -60 && !e.dead);
     G.obs = G.obs.filter(o => o.x > -80 && !o.dead); G.cs = G.cs.filter(c => c.x > -40 && !c.got);
     G.next -= sx; if (G.next <= 0) spawn();
     // kolízie
@@ -289,6 +304,15 @@ function update(dt){
         c.got = true; G.coins++; mprog('coins', G.coins); sCoin(); boom(c.x * U, my, '#FFC23D', 10, 140);
       }
     }
+    for (const e of G.en){
+      const ey = enY(e), er = (e.k === 'bee' ? 15 : 17) * U;
+      if (Math.hypot(e.x * U - PX, ey - G.y) < (R + er) * .78 && G.inv <= 0){
+        if (G.shield){ G.shield = false; G.inv = .8; e.dead = true; shake = 6; buzz(30); boom(e.x * U, ey, '#4BE3C1', 22, 260); beep(200, .2, 'square', .1, 600); say('Štít ťa zachránil', '#4BE3C1'); }
+        else { die(); break; }
+      }
+      if (!e.passed && e.x * U < PX - R - er){ e.passed = true; G.bonus += 3; say(e.k === 'bee' ? 'Bzuk prekabátený +3' : 'Ježko prekabátený +3', '#C4B5FD'); }
+    }
+    if (!G.alive) return;
     for (const p of G.pw){
       const py = p.side === 1 ? BOT - R : TOP + R;
       if (Math.abs(p.x - px) * U < R * 1.5 && Math.abs(py - G.y) < R * 1.5){
@@ -348,6 +372,52 @@ function blob(c, x, y, r, rot, sk, sq, blink, run){
   c.restore();
 }
 
+function enY(e){
+  if (e.k === 'hog') return e.side === 1 ? BOT - 15 * U : TOP + 15 * U;
+  const mid = (TOP + BOT) / 2, amp = (BOT - TOP) / 2 - 16 * U;
+  return mid + Math.sin(e.ph * e.w) * amp;
+}
+function drawEnemy(e, t){
+  const x = e.x * U, y = enY(e);
+  ctx.save(); ctx.translate(x, y);
+  if (e.k === 'hog'){
+    const r = 17 * U; if (e.side === -1) ctx.scale(1, -1);
+    // nožičky
+    ctx.fillStyle = '#3B2A63'; const st = Math.sin(e.ph * 16) * 4 * U;
+    ctx.beginPath(); ctx.ellipse(-r * .45 + st, r * .78, r * .22, r * .13, 0, 0, Math.PI * 2); ctx.ellipse(r * .35 - st, r * .78, r * .22, r * .13, 0, 0, Math.PI * 2); ctx.fill();
+    // ostne
+    ctx.fillStyle = '#C4B5FD';
+    for (let i = 0; i < 7; i++){ const a = Math.PI * (1.05 + i * .15), bx = Math.cos(a) * r * .8, by = Math.sin(a) * r * .8 - r * .05;
+      ctx.beginPath(); ctx.moveTo(bx + Math.cos(a + 1.6) * r * .22, by + Math.sin(a + 1.6) * r * .22); ctx.lineTo(Math.cos(a) * r * 1.35, Math.sin(a) * r * 1.35 - r * .05); ctx.lineTo(bx + Math.cos(a - 1.6) * r * .22, by + Math.sin(a - 1.6) * r * .22); ctx.fill(); }
+    // telo
+    const gr = ctx.createLinearGradient(0, -r, 0, r); gr.addColorStop(0, '#8B5CF6'); gr.addColorStop(1, '#5B32B4');
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.ellipse(0, r * .1, r * .95, r * .78, 0, 0, Math.PI * 2); ctx.fill();
+    // ňufák a oko (pozerá doľava – beží k hráčovi)
+    ctx.fillStyle = '#EDE4FF'; ctx.beginPath(); ctx.ellipse(-r * .62, r * .25, r * .38, r * .3, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#1B1533'; ctx.beginPath(); ctx.arc(-r * .95, r * .2, r * .1, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(-r * .3, -r * .15, r * .2, r * .22, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#1B1533'; ctx.beginPath(); ctx.arc(-r * .37, -r * .12, r * .11, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#1B1533'; ctx.lineWidth = r * .1; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-r * .52, -r * .45); ctx.lineTo(-r * .12, -r * .33); ctx.stroke();
+  } else {
+    const r = 15 * U, fl = Math.sin(t * 40) * .5 + .5;
+    // krídla
+    ctx.fillStyle = 'rgba(220,240,255,.75)';
+    ctx.beginPath(); ctx.ellipse(-r * .2, -r * .85, r * .45, r * (.25 + fl * .35), -.4, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(r * .35, -r * .9, r * .4, r * (.22 + fl * .3), .4, 0, Math.PI * 2); ctx.fill();
+    // telo s pruhmi
+    ctx.save(); ctx.beginPath(); ctx.ellipse(0, 0, r * 1.05, r * .85, 0, 0, Math.PI * 2); ctx.clip();
+    ctx.fillStyle = '#FFC23D'; ctx.fillRect(-r * 1.2, -r, r * 2.4, r * 2);
+    ctx.fillStyle = '#2A1F3D'; for (let i = -1; i <= 1; i++) ctx.fillRect(i * r * .55 + r * .05, -r, r * .26, r * 2);
+    ctx.restore();
+    // žihadlo
+    ctx.fillStyle = '#2A1F3D'; ctx.beginPath(); ctx.moveTo(r * 1, -r * .12); ctx.lineTo(r * 1.45, 0); ctx.lineTo(r * 1, r * .12); ctx.fill();
+    // nahnevané oko
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(-r * .55, -r * .12, r * .26, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#E11D48'; ctx.beginPath(); ctx.arc(-r * .62, -r * .08, r * .13, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#2A1F3D'; ctx.lineWidth = r * .12; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-r * .85, -r * .45); ctx.lineTo(-r * .35, -r * .33); ctx.stroke();
+  }
+  ctx.restore();
+}
 function spikeH(o){ return o.pulse == null ? 26 : 26 * (.15 + .85 * (.5 + .5 * Math.sin(G.t * 3.2 + o.pulse))); }
 function spikes(x, side, len, hw){
   const y0 = side === 1 ? BOT : TOP, h = (hw || 26) * U, w = 22 * U, dir = side === 1 ? -1 : 1;
@@ -382,6 +452,7 @@ function draw(){
       ctx.save(); ctx.translate(c.x * U, cy + (c.dy || 0)); ctx.scale(Math.max(.25, sx), 1);
       const gr = ctx.createRadialGradient(-3, -3, 1, 0, 0, 10 * U); gr.addColorStop(0, '#FFE38A'); gr.addColorStop(.6, '#FFB020'); gr.addColorStop(1, '#E08A00');
       ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(0, 0, 10 * U, 0, Math.PI * 2); ctx.fill(); ctx.restore(); });
+    G.en.forEach(e => drawEnemy(e, t));
     G.pw.forEach(p => { const py = (p.side === 1 ? BOT - R : TOP + R) + Math.sin(t * 4 + p.x) * 3 * U, r = 13 * U;
       ctx.save(); ctx.translate(p.x * U, py);
       ctx.fillStyle = p.k === 'shield' ? 'rgba(75,227,193,.22)' : 'rgba(255,107,107,.22)'; ctx.beginPath(); ctx.arc(0, 0, r * 1.5 + Math.sin(t * 6) * 2, 0, Math.PI * 2); ctx.fill();
@@ -467,7 +538,7 @@ $('play').onclick = e => {
 $('revive').onclick = e => { e.stopPropagation();
   if (SAVE.coins < 50 || G.revived) return;
   SAVE.coins -= 50; store(); G.revived = true; G.alive = true; G.inv = 2;
-  const px = PX / U; G.obs = G.obs.filter(o => o.x > px + 160 || o.x + o.len * 22 < px - 20);
+  const px = PX / U; G.obs = G.obs.filter(o => o.x > px + 160 || o.x + o.len * 22 < px - 20); G.en = G.en.filter(e => e.x > px + 220 || e.x < px - 30);
   G.y = G.side === 1 ? BOT - R : TOP + R; G.vy = 0; G.flipping = false;
   state = 'play'; show(null); $('hud').style.display = 'flex'; last = 0; say('Ideme ďalej!', '#FFC23D');
 };
