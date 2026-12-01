@@ -74,11 +74,23 @@ h1{margin:0;font-size:72px;line-height:.9;letter-spacing:-1px;background:linear-
 .days div.now{background:linear-gradient(135deg,#FF5E8A,#FFC23D);color:#fff;transform:scale(1.08)}
 .days b{font-size:14px}
 #revRow{flex-wrap:wrap}
+.lvp{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 66px);width:min(260px,60vw);display:none;align-items:center;gap:8px;font-weight:700;font-size:13px;color:var(--m);pointer-events:none}
+.lvp .xb{flex:1;width:auto;height:10px;margin:0}.lvp .xb i{transition:none;background:linear-gradient(90deg,#FFC23D,#FF5E8A)}
+.wmap{width:100%;max-width:380px;display:flex;flex-direction:column;gap:10px;max-height:62vh;overflow:auto;padding:2px}
+.wrow{background:rgba(255,255,255,.06);border-radius:18px;padding:10px 12px;text-align:left}
+.wrow h3{margin:0 0 8px;font-size:16px;display:flex;justify-content:space-between}.wrow h3 small{color:#FFC23D;font-size:14px}
+.lvs{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.lvs button{border:0;border-radius:12px;aspect-ratio:1;font:inherit;font-weight:700;font-size:17px;color:#fff;background:rgba(255,255,255,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer}
+.lvs button small{font-size:9px;letter-spacing:-1px;color:#FFC23D}
+.lvs button.lock{opacity:.35}.lvs button.cur{box-shadow:0 0 0 2px #FFC23D inset}
+.wst{font-size:46px;letter-spacing:6px;line-height:1}.wst span{color:rgba(255,255,255,.15)}.wst span.on{color:#FFC23D;text-shadow:0 0 16px rgba(255,194,61,.6)}
+#lvOver{color:#FFC23D;font-weight:700;font-size:16px}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <div class="hud" id="hud" style="display:none"><span class="sc" id="sc">0</span><span class="row"><span class="co"><i class="coin"></i><span id="co">0</span></span><button class="pause" id="pz" aria-label="Pauza">II</button></span></div>
+<div class="lvp" id="lvp"><span id="lvpN">1-1</span><div class="xb"><i id="lvpB"></i></div><span id="lvpS">☆☆☆</span></div>
 <div class="hint" id="hint" style="opacity:0">Ťukni kdekoľvek a prevráť sa</div>
 
 <div class="ov on" id="menu">
@@ -89,15 +101,16 @@ h1{margin:0;font-size:72px;line-height:.9;letter-spacing:-1px;background:linear-
   <div class="skins"><button class="ar" data-d="-1">‹</button><div class="skin" id="skinBox"><canvas id="sk" width="160" height="160"></canvas><div class="lock" id="lock" hidden></div></div><button class="ar" data-d="1">›</button></div>
   <div class="sname" id="sname"></div>
   <div class="row"><button class="btn" id="play">Hrať</button></div>
-  <div class="row"><button class="btn sec" id="misBtn" style="position:relative">Denné misie<span class="dot" id="misDot" hidden></span></button></div>
+  <div class="row"><button class="btn sec" id="mapBtn" style="background:linear-gradient(135deg,rgba(255,194,61,.25),rgba(255,94,138,.25))">★ Svety a kolá</button><button class="btn sec" id="misBtn" style="position:relative">Denné misie<span class="dot" id="misDot" hidden></span></button></div>
   <div class="row" style="gap:18px;color:var(--m);font-weight:600"><span>Rekord <b id="best" style="color:var(--t)">0</b></span><span class="tot"><i class="coin"></i><span id="tot">0</span></span></div>
-  <div style="position:absolute;bottom:calc(env(safe-area-inset-bottom) + 14px);left:0;right:0;text-align:center;color:#6B6590;font-size:13px;font-weight:600">verzia 8</div>
+  <div style="position:absolute;bottom:calc(env(safe-area-inset-bottom) + 14px);left:0;right:0;text-align:center;color:#6B6590;font-size:13px;font-weight:600">verzia 9</div>
 </div>
 
 <div class="ov" id="over">
   <div class="lbl">Skóre</div>
   <div class="big" id="fsc">0</div>
   <div id="newb"></div>
+  <div id="lvOver"></div>
   <div class="row" style="gap:18px;color:var(--m);font-weight:600"><span>Rekord <b id="fbest" style="color:var(--t)">0</b></span><span class="tot"><i class="coin"></i>+<span id="fco">0</span></span></div>
   <div class="xpc" id="xpCard"><div class="hd"><span>Úroveň <span id="ol">1</span></span><b id="op">0 %</b></div><div class="xb"><i id="oxb"></i></div><div class="ft"><span id="oxt">0 / 250 XP</span><span id="oxg"></span></div></div>
   <div id="xpGain" class="xpg" style="font-size:14px;min-height:18px"></div>
@@ -112,6 +125,23 @@ h1{margin:0;font-size:72px;line-height:.9;letter-spacing:-1px;background:linear-
   <div class="sub">Každý deň nové. Za každú splnenú dostaneš 40 mincí.</div>
   <div id="misList" class="misl"></div>
   <div class="row"><button class="btn" id="misBack">Späť</button></div>
+</div>
+
+<div class="ov" id="mapOv">
+  <div class="big" style="font-size:40px">Svety</div>
+  <div class="sub" id="mapSub">Prejdi kolo až do cieľa. V každom kole sú schované 3 hviezdy.</div>
+  <div class="wmap" id="wmap"></div>
+  <div class="row"><button class="btn" id="mapBack">Späť</button></div>
+</div>
+
+<div class="ov" id="winOv">
+  <div class="lbl" id="winN">Kolo 1-1</div>
+  <div class="big" style="font-size:46px">Cieľ!</div>
+  <div class="wst" id="winSt"></div>
+  <div class="row" style="gap:18px;color:var(--m);font-weight:600"><span>Body <b id="winSc" style="color:var(--t)">0</b></span><span class="tot"><i class="coin"></i>+<span id="winCo">0</span></span></div>
+  <div class="xpg" id="winBon" style="color:#FFC23D"></div>
+  <div class="row"><button class="btn" id="nextLv">Ďalšie kolo</button></div>
+  <div class="row"><button class="btn sec" id="replayLv">Znova</button><button class="btn sec" id="mapLv">Mapa</button></div>
 </div>
 
 <div class="ov" id="setOv">
@@ -212,54 +242,67 @@ for (let i = 0; i < 60; i++) stars.push({x:Math.random(), y:Math.random(), z:.2 
 function newGame(){
   G = {t:0, dist:0, speed:240, score:0, coins:0, side:1, y:BOT - R, vy:0, rot:0, flipping:false,
        obs:[], cs:[], pw:[], en:[], txt:[], next:500, squash:0, alive:true, bonus:0, banked:0, revived:false,
-       shield:false, magnet:0, inv:0, lastFlip:-9, zone:0, spin:0};
+       shield:false, magnet:0, inv:0, lastFlip:-9, zone:0, spin:0, sp:0, stars:0};
 }
 function g(){ return 2600 * U; }
+/* ---------- Svety a kolá ---------- */
+const WN = ['Neónové mesto', 'Oceánska hlbina', 'Lávová jaskyňa', 'Divoká džungľa', 'Vesmírna stanica'], PER = 6, NLV = WN.length * PER;
+const lvName = i => `${Math.floor(i / PER) + 1}-${i % PER + 1}`;
+const lvDef = i => ({w:Math.floor(i / PER), goal:9000 + i * 600, base:230 + Math.floor(i / PER) * 35 + (i % PER) * 6, diff:Math.min(.95, i / (NLV - 1))});
+function mulberry(a){ return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const rnd = () => G && G.rng ? G.rng() : Math.random();
+const lvStars = () => Object.values(SAVE.lvs || {}).reduce((a, b) => a + b, 0);
+const lvOpen = i => i === 0 || (SAVE.lvs || {})[i - 1] != null;
 
 function spawn(){
   // vzdialenosť potrebná na prevrátenie pri aktuálnej rýchlosti
   const D = BOT - TOP - 2 * R, tf = Math.sqrt(2 * D / g());
   const minGap = G.speed * (tf + .22);
-  const lvl = Math.min(1, G.dist / 9000);
+  const lvl = G.goal ? Math.min(1, G.diff + G.dist / G.goal * .12) : Math.min(1, G.dist / 9000);
   const x = W / U + 40;
-  const r = Math.random();
-  let side = Math.random() < .5 ? 1 : -1;
+  const r = rnd();
+  let side = rnd() < .5 ? 1 : -1;
   if (!SAVE.tut && !G.tutFirst){ G.tutFirst = true; G.obs.push({x, side:G.side, len:1, tut:true}); G.cs.push({x:x + 11, side:-G.side}); G.next = minGap * 2.2; return; }
-  const re = Math.random();
+  const re = rnd();
   if (G.t > 8 && re < .16 + lvl * .1){
     // ježko beží oproti po podlahe alebo strope
-    G.en.push({x, k:'hog', side, vx:45 + lvl * 35, ph:Math.random() * 6});
+    G.en.push({x, k:'hog', side, vx:45 + lvl * 35, ph:rnd() * 6});
     G.cs.push({x:x + 10, side:-side});
-    G.next = minGap * (1.6 + Math.random() * .6);
+    G.next = minGap * (1.6 + rnd() * .6);
     return;
   }
   if (G.zone >= 1 && re < .3 + lvl * .1){
     // bzuk lieta hore-dole cez celú chodbu
-    G.en.push({x, k:'bee', ph:Math.random() * 6, w:2.2 + lvl * 1.2});
-    G.next = minGap * (1.7 + Math.random() * .6);
+    G.en.push({x, k:'bee', ph:rnd() * 6, w:2.2 + lvl * 1.2});
+    G.next = minGap * (1.7 + rnd() * .6);
     return;
   }
   if (r < .55 - lvl * .2){
     // jeden bodák
-    const len = 1 + (Math.random() < .3 + lvl * .4 ? 1 : 0) + (Math.random() < lvl * .5 ? 1 : 0);
-    G.obs.push(G.zone >= 1 && Math.random() < .35 ? {x, side, len, pulse:Math.random() * 6} : {x, side, len});
-    if (Math.random() < .14 && G.t > 6) G.pw.push({x:x + len * 11, side:-side, k:Math.random() < .5 ? 'shield' : 'magnet'});
+    const len = 1 + (rnd() < .3 + lvl * .4 ? 1 : 0) + (rnd() < lvl * .5 ? 1 : 0);
+    G.obs.push(G.zone >= 1 && rnd() < .35 ? {x, side, len, pulse:rnd() * 6} : {x, side, len});
+    if (rnd() < .14 && G.t > 6) G.pw.push({x:x + len * 11, side:-side, k:rnd() < .5 ? 'shield' : 'magnet'});
     else G.cs.push({x:x + len * 22 / 2, side:-side});
-    G.next = minGap * (1.15 + Math.random() * .9 - lvl * .35) + len * 22;
+    G.next = minGap * (1.15 + rnd() * .9 - lvl * .35) + len * 22;
   } else if (r < .85){
     // dvojica na striedačku
     G.obs.push({x, side, len:1});
-    const x2 = x + minGap * (1.05 + Math.random() * .3);
-    G.obs.push({x:x2, side:-side, len:1 + (Math.random() < lvl ? 1 : 0)});
+    const x2 = x + minGap * (1.05 + rnd() * .3);
+    G.obs.push({x:x2, side:-side, len:1 + (rnd() < lvl ? 1 : 0)});
     G.cs.push({x:x + 11, side:-side}); G.cs.push({x:x2 + 11, side});
-    G.next = (x2 - x) + minGap * (1.1 + Math.random() * .7 - lvl * .3);
+    G.next = (x2 - x) + minGap * (1.1 + rnd() * .7 - lvl * .3);
   } else {
     // rad mincí bez prekážky
     for (let i = 0; i < 5; i++) G.cs.push({x:x + i * 34, side});
-    if (Math.random() < .35) G.pw.push({x:x + 5 * 34 + 10, side, k:Math.random() < .5 ? 'shield' : 'magnet'});
+    if (rnd() < .35) G.pw.push({x:x + 5 * 34 + 10, side, k:rnd() < .5 ? 'shield' : 'magnet'});
     G.next = 5 * 34 + minGap * .6;
   }
   G.next = Math.max(G.next, minGap * .95);
+  // hviezdy v kole: premeň mincu na hviezdu
+  if (G.goal && G.sp < 3 && G.dist > G.goal * (.18 + G.sp * .28)){
+    const ci = G.cs.length - 1;
+    if (ci >= 0 && G.cs[ci].x > W / U){ const c = G.cs.splice(ci, 1)[0]; G.pw.push({x:c.x, side:c.side, k:'star'}); G.sp++; }
+  }
 }
 
 function flip(){
@@ -368,7 +411,7 @@ function update(dt){
     G.tutSlow = !!(o && o.side === G.side && o.x - px < 130);
   } else G.tutSlow = false;
   if (G.alive){
-    G.speed = 240 + 230 * (1 - Math.exp(-G.t / 110));
+    G.speed = G.goal ? G.base + 30 * (1 - Math.exp(-G.t / 40)) : 240 + 230 * (1 - Math.exp(-G.t / 110));
     const dx = G.speed * dt * U;
     G.dist += dx / U;
     G.score = Math.floor(G.dist / 60) + G.bonus;
@@ -388,7 +431,7 @@ function update(dt){
     G.pw.forEach(p => p.x -= sx); G.pw = G.pw.filter(p => p.x > -40 && !p.got);
     G.en.forEach(e => { e.x -= sx + (e.vx || 0) * dt; e.ph += dt; }); G.en = G.en.filter(e => e.x > -60 && !e.dead);
     G.obs = G.obs.filter(o => o.x > -80 && !o.dead); G.cs = G.cs.filter(c => c.x > -40 && !c.got);
-    G.next -= sx; if (G.next <= 0) spawn();
+    G.next -= sx; if (G.next <= 0){ if (G.goal && G.dist + W / U + 40 - PX / U > G.goal - 140) G.next = 1e9; else spawn(); }
     // kolízie
     const px = PX / U;
     for (const o of G.obs){
@@ -424,7 +467,8 @@ function update(dt){
       const py = p.side === 1 ? BOT - R : TOP + R;
       if (Math.abs(p.x - px) * U < R * 1.5 && Math.abs(py - G.y) < R * 1.5){
         p.got = true; beep(660, .12, 'triangle', .14, 1320); buzz(20); mprog('pw', 1);
-        if (p.k === 'shield'){ G.shield = true; say('Štít', '#4BE3C1'); boom(PX, G.y, '#4BE3C1', 16, 180); }
+        if (p.k === 'star'){ G.stars++; say('Hviezda ' + G.stars + '/3', '#FFC23D', true); boom(PX, G.y, '#FFC23D', 26, 220); beep(988, .1, 'triangle', .14); setTimeout(() => beep(1319, .2, 'triangle', .14), 90); }
+        else if (p.k === 'shield'){ G.shield = true; say('Štít', '#4BE3C1'); boom(PX, G.y, '#4BE3C1', 16, 180); }
         else { G.magnet = 8; say('Magnet 8 s', '#FF6B6B'); boom(PX, G.y, '#FF6B6B', 16, 180); }
       }
     }
@@ -437,7 +481,8 @@ function update(dt){
     }
     G.magnet = Math.max(0, G.magnet - dt); G.inv = Math.max(0, G.inv - dt);
     const z = Math.floor(G.score / 150);
-    if (z > G.zone){ G.zone = z; say('Zóna ' + (z + 1) + ' · ' + Z().n, Z().line, true); beep(440, .15, 'triangle', .12, 880); setTimeout(() => beep(660, .2, 'triangle', .12, 1320), 120); }
+    if (G.goal){ const pr = Math.min(1, G.dist / G.goal); $('lvpB').style.width = (pr * 100) + '%'; $('lvpS').textContent = '★'.repeat(G.stars) + '☆'.repeat(3 - G.stars); if (pr >= 1){ win(); return; } }
+    else if (z > G.zone){ G.zone = z; say('Zóna ' + (z + 1) + ' · ' + Z().n, Z().line, true); beep(440, .15, 'triangle', .12, 880); setTimeout(() => beep(660, .2, 'triangle', .12, 1320), 120); }
   }
   particles.forEach(p => { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .96; p.vy *= .96; });
   for (let i = particles.length - 1; i >= 0; i--) if (particles[i].t > particles[i].life) particles.splice(i, 1);
@@ -560,8 +605,15 @@ function draw(){
       const gr = ctx.createRadialGradient(-3, -3, 1, 0, 0, 10 * U); gr.addColorStop(0, '#FFE38A'); gr.addColorStop(.6, '#FFB020'); gr.addColorStop(1, '#E08A00');
       ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(0, 0, 10 * U, 0, Math.PI * 2); ctx.fill(); ctx.restore(); });
     G.en.forEach(e => drawEnemy(e, t));
+    if (G.goal){ const gx = (G.goal - G.dist) * U + PX;
+      if (gx < W + 60){ const sq = 14 * U; ctx.save();
+        for (let yy = TOP, k = 0; yy < BOT; yy += sq, k++){ for (let j = 0; j < 2; j++){ ctx.fillStyle = (k + j) % 2 ? '#fff' : '#120F24'; ctx.fillRect(gx + j * sq, yy, sq, Math.min(sq, BOT - yy)); } }
+        ctx.fillStyle = 'rgba(255,194,61,.18)'; ctx.fillRect(gx - 30 * U, TOP, 30 * U, BOT - TOP);
+        ctx.fillStyle = '#FFC23D'; ctx.font = `700 ${18 * U}px Fredoka, sans-serif`; ctx.textAlign = 'center'; ctx.fillText('CIEĽ', gx + sq, TOP - 10 * U); ctx.restore(); } }
     G.pw.forEach(p => { const py = (p.side === 1 ? BOT - R : TOP + R) + Math.sin(t * 4 + p.x) * 3 * U, r = 13 * U;
       ctx.save(); ctx.translate(p.x * U, py);
+      if (p.k === 'star'){ ctx.rotate(Math.sin(t * 3) * .25); const sr = r * 1.35; ctx.fillStyle = 'rgba(255,194,61,.25)'; ctx.beginPath(); ctx.arc(0, 0, sr * 1.4 + Math.sin(t * 6) * 2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#FFC23D'; ctx.strokeStyle = '#B8650F'; ctx.lineWidth = 2 * U; ctx.beginPath(); for (let k = 0; k < 10; k++){ const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? sr * .45 : sr; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); return; }
       ctx.fillStyle = p.k === 'shield' ? 'rgba(75,227,193,.22)' : 'rgba(255,107,107,.22)'; ctx.beginPath(); ctx.arc(0, 0, r * 1.5 + Math.sin(t * 6) * 2, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = p.k === 'shield' ? '#4BE3C1' : '#FF6B6B'; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = '#120F24'; ctx.lineWidth = 3 * U; ctx.lineCap = 'round'; ctx.beginPath();
@@ -603,16 +655,19 @@ requestAnimationFrame(loop);
 
 /* ---------- Obrazovky ---------- */
 const $ = id => document.getElementById(id);
-const show = id => ['menu', 'over', 'paused', 'misOv', 'setOv', 'dayOv'].forEach(x => $(x).classList.toggle('on', x === id));
+const show = id => ['menu', 'over', 'paused', 'misOv', 'setOv', 'dayOv', 'mapOv', 'winOv'].forEach(x => $(x).classList.toggle('on', x === id));
 let hintT = null;
 function hideHint(){ $('hint').style.opacity = 0; }
-function start(){
-  newGame(); state = 'play'; show(null); $('hud').style.display = 'flex';
+function start(li){
+  newGame();
+  if (li != null){ const d = lvDef(li); Object.assign(G, {lv:li, goal:d.goal, base:d.base, speed:d.base, diff:d.diff, zone:d.w, rng:mulberry(li * 7919 + 17)}); $('lvpN').textContent = lvName(li); $('lvpB').style.width = '0%'; $('lvpS').textContent = '☆☆☆'; }
+  $('lvp').style.display = li != null ? 'flex' : 'none';
+  state = 'play'; show(null); $('hud').style.display = 'flex';
   $('hint').style.opacity = 1; clearTimeout(hintT); hintT = setTimeout(hideHint, 2500);
 }
 function gameOver(){
-  state = 'over'; $('hud').style.display = 'none';
-  const nb = G.score > SAVE.best; if (nb) SAVE.best = G.score;
+  state = 'over'; $('hud').style.display = 'none'; $('lvp').style.display = 'none';
+  const nb = !G.goal && G.score > SAVE.best; if (nb) SAVE.best = G.score;
   if (!G.revived || !G.counted){ mprog('games', 1); G.counted = true; }
   mprog('score', G.score);
   SAVE.coins += G.coins - G.banked; G.banked = G.coins; store();
@@ -625,6 +680,7 @@ function gameOver(){
   $('dblRow').hidden = G.coins < 3 || G.doubled;
   $('again').className = $('revRow').hidden ? 'btn' : 'btn sec';
   $('fsc').textContent = G.score; $('fbest').textContent = SAVE.best; $('fco').textContent = G.coins;
+  $('lvOver').textContent = G.goal ? `Kolo ${lvName(G.lv)} · prešiel si ${Math.floor(Math.min(1, G.dist / G.goal) * 100)} %` : '';
   $('newb').innerHTML = nb && G.score > 0 ? '<div class="new">Nový rekord!</div>' : '';
   show('over');
 }
@@ -671,7 +727,39 @@ $('setBack').onclick = e => { e.stopPropagation(); menu(true); };
 function toastMenu(t){ $('sname').textContent = t; }
 $('misBtn').onclick = e => { e.stopPropagation(); renderMis(); show('misOv'); };
 $('misBack').onclick = e => { e.stopPropagation(); menu(); };
-$('again').onclick = e => { e.stopPropagation(); start(); };
+$('again').onclick = e => { e.stopPropagation(); start(G && G.goal ? G.lv : undefined); };
+function win(){
+  state = 'won'; $('hud').style.display = 'none'; $('lvp').style.display = 'none';
+  SAVE.lvs = SAVE.lvs || {}; const i = G.lv, had = SAVE.lvs[i], first = had == null, newSt = Math.max(0, G.stars - (had || 0));
+  const bonus = (first ? 20 + i * 2 : 0) + newSt * 10;
+  SAVE.lvs[i] = Math.max(had || 0, G.stars); SAVE.lvMax = Math.max(SAVE.lvMax || 0, i + 1);
+  SAVE.coins += G.coins - G.banked + bonus; G.banked = G.coins; mprog('games', 1); mprog('score', G.score); store();
+  const xpNew = G.score - (G.xpGiven || 0); G.xpGiven = G.score; const lv = addXp(xpNew);
+  boom(PX, G.y, '#FFC23D', 40, 340); beep(523, .12, 'triangle', .14); setTimeout(() => beep(659, .12, 'triangle', .14), 110); setTimeout(() => beep(784, .3, 'triangle', .14), 220); buzz([20, 40, 20]);
+  $('winN').textContent = 'Kolo ' + lvName(i) + ' · ' + WN[Math.floor(i / PER)];
+  $('winSt').innerHTML = [0, 1, 2].map(k => `<span class="${k < G.stars ? 'on' : ''}">★</span>`).join('');
+  $('winSc').textContent = G.score; $('winCo').textContent = G.coins + bonus;
+  $('winBon').textContent = bonus ? (first ? `Prvé prejdenie +${20 + i * 2}` : '') + (newSt ? `${first ? ' · ' : ''}Nové hviezdy +${newSt * 10}` : '') : (G.stars < 3 ? 'Skús nájsť všetky 3 hviezdy' : '');
+  $('nextLv').hidden = i + 1 >= NLV; $('nextLv').textContent = i + 1 < NLV && (i + 1) % PER === 0 ? 'Ďalší svet' : 'Ďalšie kolo';
+  setTimeout(() => { show('winOv'); if (lv.up){ $('lvN').textContent = lv.l; $('lvR').textContent = lv.reward; setTimeout(() => $('lvOv').classList.add('on'), 400); } }, 700);
+}
+function renderMap(){
+  const lvs = SAVE.lvs || {}; let h = '';
+  for (let w = 0; w < WN.length; w++){
+    let st = 0, row = '';
+    for (let k = 0; k < PER; k++){ const i = w * PER + k, open = lvOpen(i), s = lvs[i];
+      if (s) st += s;
+      row += `<button data-l="${i}" class="${open ? '' : 'lock'}${open && s == null ? ' cur' : ''}">${open ? k + 1 : '🔒'}<small>${s != null ? '★'.repeat(s) + '☆'.repeat(3 - s) : ''}</small></button>`; }
+    h += `<div class="wrow"><h3>${w + 1}. ${WN[w]}<small>★ ${st}/${PER * 3}</small></h3><div class="lvs">${row}</div></div>`;
+  }
+  $('wmap').innerHTML = h; $('mapSub').textContent = `Prejdi kolo až do cieľa. V každom kole sú schované 3 hviezdy. Máš ★ ${lvStars()} z ${NLV * 3}.`;
+  $('wmap').querySelectorAll('button').forEach(b => b.onclick = e => { e.stopPropagation(); const i = +b.dataset.l; if (lvOpen(i)) start(i); });
+}
+$('mapBtn').onclick = e => { e.stopPropagation(); renderMap(); show('mapOv'); };
+$('mapBack').onclick = e => { e.stopPropagation(); menu(true); };
+$('nextLv').onclick = e => { e.stopPropagation(); start(G.lv + 1); };
+$('replayLv').onclick = e => { e.stopPropagation(); start(G.lv); };
+$('mapLv').onclick = e => { e.stopPropagation(); menu(true); renderMap(); show('mapOv'); };
 $('home').onclick = e => { e.stopPropagation(); menu(); };
 $('pz').onclick = e => { e.stopPropagation(); if (state === 'play' && G.alive){ state = 'pause'; show('paused'); } };
 $('resume').onclick = e => { e.stopPropagation(); state = 'play'; show(null); last = 0; };
