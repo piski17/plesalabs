@@ -56,8 +56,13 @@ h1{margin:0;font-size:72px;line-height:.9;letter-spacing:-1px;background:linear-
 .gear{position:absolute;top:calc(env(safe-area-inset-top) + 14px);right:16px;width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:var(--t);font-size:24px}
 .lvl{position:absolute;top:calc(env(safe-area-inset-top) + 18px);left:18px;text-align:left;font-weight:600;color:var(--m);font-size:15px}
 .lvl b{color:var(--t);font-size:20px}
-.xb{width:120px;height:8px;border-radius:9px;background:rgba(255,255,255,.1);margin-top:6px;overflow:hidden}.xb i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4BE3C1,#A78BFA);border-radius:9px;transition:width .6s}
+.xb{width:170px;height:12px;border-radius:9px;background:rgba(255,255,255,.1);margin-top:6px;overflow:hidden}.xb i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4BE3C1,#A78BFA);border-radius:9px;transition:width .6s}
 .xpg{color:#A78BFA;font-weight:700;font-size:17px;min-height:22px}
+.lvt{display:flex;justify-content:space-between;width:170px;font-size:12px;margin-top:4px;color:var(--m)}.lvt b{font-size:12px;color:#A78BFA}
+.xpc{width:min(300px,82vw);background:rgba(255,255,255,.06);border-radius:16px;padding:12px 14px;text-align:left}
+.xpc .hd{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;color:var(--t);font-size:16px}.xpc .hd b{color:#A78BFA;font-size:20px}
+.xpc .xb{width:100%;height:14px;margin:8px 0 6px}.xpc .xb i{transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.xpc .ft{display:flex;justify-content:space-between;font-size:13px;color:var(--m);font-weight:600}
 .tgl{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;border-radius:18px;padding:16px 18px;background:rgba(255,255,255,.07);color:var(--t);font:inherit;font-size:18px;font-weight:600}
 .tgl i{width:50px;height:28px;border-radius:99px;background:rgba(255,255,255,.18);position:relative;transition:.2s}
 .tgl i:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
@@ -78,7 +83,7 @@ h1{margin:0;font-size:72px;line-height:.9;letter-spacing:-1px;background:linear-
 
 <div class="ov on" id="menu">
   <button class="gear" id="setBtn" aria-label="Nastavenia">⚙</button>
-  <div class="lvl" id="lvlBox"><span>Úroveň <b id="lvl">1</b></span><div class="xb"><i id="xpb"></i></div></div>
+  <div class="lvl" id="lvlBox"><span>Úroveň <b id="lvl">1</b></span><div class="xb"><i id="xpb"></i></div><div class="lvt"><span id="xpt">0 / 250</span><b id="xpp">0 %</b></div></div>
   <h1>FLIPZY</h1>
   <div class="sub">Ťukni a prevráť sa medzi podlahou a stropom. Vyhni sa bodákom aj príšerkám, zbieraj mince.</div>
   <div class="skins"><button class="ar" data-d="-1">‹</button><div class="skin" id="skinBox"><canvas id="sk" width="160" height="160"></canvas><div class="lock" id="lock" hidden></div></div><button class="ar" data-d="1">›</button></div>
@@ -86,7 +91,7 @@ h1{margin:0;font-size:72px;line-height:.9;letter-spacing:-1px;background:linear-
   <div class="row"><button class="btn" id="play">Hrať</button></div>
   <div class="row"><button class="btn sec" id="misBtn" style="position:relative">Denné misie<span class="dot" id="misDot" hidden></span></button></div>
   <div class="row" style="gap:18px;color:var(--m);font-weight:600"><span>Rekord <b id="best" style="color:var(--t)">0</b></span><span class="tot"><i class="coin"></i><span id="tot">0</span></span></div>
-  <div style="position:absolute;bottom:calc(env(safe-area-inset-bottom) + 14px);left:0;right:0;text-align:center;color:#6B6590;font-size:13px;font-weight:600">verzia 6</div>
+  <div style="position:absolute;bottom:calc(env(safe-area-inset-bottom) + 14px);left:0;right:0;text-align:center;color:#6B6590;font-size:13px;font-weight:600">verzia 7</div>
 </div>
 
 <div class="ov" id="over">
@@ -94,7 +99,8 @@ h1{margin:0;font-size:72px;line-height:.9;letter-spacing:-1px;background:linear-
   <div class="big" id="fsc">0</div>
   <div id="newb"></div>
   <div class="row" style="gap:18px;color:var(--m);font-weight:600"><span>Rekord <b id="fbest" style="color:var(--t)">0</b></span><span class="tot"><i class="coin"></i>+<span id="fco">0</span></span></div>
-  <div id="xpGain" class="xpg"></div>
+  <div class="xpc" id="xpCard"><div class="hd"><span>Úroveň <span id="ol">1</span></span><b id="op">0 %</b></div><div class="xb"><i id="oxb"></i></div><div class="ft"><span id="oxt">0 / 250 XP</span><span id="oxg"></span></div></div>
+  <div id="xpGain" class="xpg" style="font-size:14px;min-height:18px"></div>
   <div class="row" id="revRow" hidden><button class="btn" id="revive" style="background:linear-gradient(135deg,#FFC23D,#FF8A1F);box-shadow:0 6px 0 #B8650F">Pokračovať · <i class="coin"></i> 50</button><button class="btn sec" id="reviveAd">▶ Pokračovať zadarmo</button></div>
   <div class="row" id="dblRow" hidden><button class="btn sec" id="dbl">▶ Zdvojnásobiť mince</button></div>
   <div class="row" style="margin-top:8px"><button class="btn" id="again">Znova</button></div>
@@ -318,7 +324,16 @@ function addXp(n){
   if (reward){ SAVE.coins += reward; }
   store(); return {up:after > before, l:after, reward};
 }
-function lvBar(){ const v = lvInfo(); $('lvl').textContent = v.l; $('xpb').style.width = Math.round(v.x / v.need * 100) + '%'; }
+const pct = v => Math.floor(v.x / v.need * 100);
+function lvBar(){ const v = lvInfo(); $('lvl').textContent = v.l; $('xpb').style.width = pct(v) + '%'; $('xpt').textContent = `${v.x} / ${v.need}`; $('xpp').textContent = pct(v) + ' %'; }
+function xpCard(prev, gain){
+  const v = lvInfo(), b = $('oxb');
+  b.style.transition = 'none'; b.style.width = (v.l > prev.l ? 0 : pct(prev)) + '%'; void b.offsetWidth; b.style.transition = '';
+  $('ol').textContent = v.l; $('op').textContent = pct(v) + ' %'; $('oxt').textContent = `${v.x} / ${v.need} XP`;
+  $('oxg').textContent = gain > 0 ? `+${gain} XP` : '';
+  $('xpGain').textContent = `Do úrovne ${v.l + 1} ti chýba ${v.need - v.x} bodov`;
+  setTimeout(() => b.style.width = pct(v) + '%', 250);
+}
 
 /* ---------- Denný bonus ---------- */
 const DAY_R = [20, 30, 40, 60, 80, 100, 150];
@@ -602,8 +617,8 @@ function gameOver(){
   mprog('score', G.score);
   SAVE.coins += G.coins - G.banked; G.banked = G.coins; store();
   const xpNew = G.score - (G.xpGiven || 0); G.xpGiven = G.score;
-  const lv = addXp(xpNew);
-  $('xpGain').textContent = xpNew > 0 ? `+${xpNew} XP · úroveň ${lv.l}` : '';
+  const prevLv = lvInfo(); const lv = addXp(xpNew);
+  xpCard(prevLv, xpNew);
   if (lv.up){ $('lvN').textContent = lv.l; $('lvR').textContent = lv.reward; setTimeout(() => { $('lvOv').classList.add('on'); beep(523, .15, 'triangle', .12); setTimeout(() => beep(784, .25, 'triangle', .12), 150); }, 500); }
   $('revRow').hidden = G.revived;
   $('revive').hidden = SAVE.coins < 50;
