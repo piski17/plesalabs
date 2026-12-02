@@ -74,6 +74,9 @@ h1{margin:0;font-size:72px;line-height:.9;letter-spacing:-1px;background:linear-
 .days div.now{background:linear-gradient(135deg,#FF5E8A,#FFC23D);color:#fff;transform:scale(1.08)}
 .days b{font-size:14px}
 #revRow{flex-wrap:wrap}
+.tbm{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 120px);width:min(200px,52vw);display:none;align-items:center;gap:8px;font-weight:700;font-size:13px;color:var(--m);pointer-events:none;letter-spacing:1px}
+.tbm .xb{flex:1;width:auto;height:10px;margin:0}.tbm .xb i{transition:width .2s;background:linear-gradient(90deg,#4BE3C1,#38BDF8,#C084FC,#FF5E8A)}
+.tbm.on{color:#FFC23D}
 .lvp{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 66px);width:min(260px,60vw);display:none;align-items:center;gap:8px;font-weight:700;font-size:13px;color:var(--m);pointer-events:none}
 .lvp .xb{flex:1;width:auto;height:10px;margin:0}.lvp .xb i{transition:none;background:linear-gradient(90deg,#FFC23D,#FF5E8A)}
 .wmap{width:100%;max-width:380px;display:flex;flex-direction:column;gap:10px;max-height:62vh;overflow:auto;padding:2px}
@@ -91,6 +94,7 @@ h1{margin:0;font-size:72px;line-height:.9;letter-spacing:-1px;background:linear-
 <canvas id="c"></canvas>
 <div class="hud" id="hud" style="display:none"><span class="sc" id="sc">0</span><span class="row"><span class="co"><i class="coin"></i><span id="co">0</span></span><button class="pause" id="pz" aria-label="Pauza">II</button></span></div>
 <div class="lvp" id="lvp"><span id="lvpN">1-1</span><div class="xb"><i id="lvpB"></i></div><span id="lvpS">☆☆☆</span></div>
+<div class="tbm" id="tbm"><span id="tbL">TURBO</span><div class="xb"><i id="tbB"></i></div></div>
 <div class="hint" id="hint" style="opacity:0">Ťukni kdekoľvek a prevráť sa</div>
 
 <div class="ov on" id="menu">
@@ -103,7 +107,7 @@ h1{margin:0;font-size:72px;line-height:.9;letter-spacing:-1px;background:linear-
   <div class="row"><button class="btn" id="play">Hrať</button></div>
   <div class="row"><button class="btn sec" id="mapBtn" style="background:linear-gradient(135deg,rgba(255,194,61,.25),rgba(255,94,138,.25))">★ Svety a kolá</button><button class="btn sec" id="misBtn" style="position:relative">Denné misie<span class="dot" id="misDot" hidden></span></button></div>
   <div class="row" style="gap:18px;color:var(--m);font-weight:600"><span>Rekord <b id="best" style="color:var(--t)">0</b></span><span class="tot"><i class="coin"></i><span id="tot">0</span></span></div>
-  <div style="position:absolute;bottom:calc(env(safe-area-inset-bottom) + 14px);left:0;right:0;text-align:center;color:#6B6590;font-size:13px;font-weight:600">verzia 10</div>
+  <div style="position:absolute;bottom:calc(env(safe-area-inset-bottom) + 14px);left:0;right:0;text-align:center;color:#6B6590;font-size:13px;font-weight:600">verzia 11</div>
 </div>
 
 <div class="ov" id="over">
@@ -242,9 +246,12 @@ for (let i = 0; i < 60; i++) stars.push({x:Math.random(), y:Math.random(), z:.2 
 function newGame(){
   G = {t:0, dist:0, speed:240, score:0, coins:0, side:1, y:BOT - R, vy:0, rot:0, flipping:false,
        obs:[], cs:[], pw:[], en:[], txt:[], next:500, squash:0, alive:true, bonus:0, banked:0, revived:false,
-       shield:false, magnet:0, inv:0, lastFlip:-9, zone:0, spin:0, sp:0, stars:0};
+       shield:false, magnet:0, inv:0, lastFlip:-9, zone:0, spin:0, sp:0, stars:0, lz:[], chain:0, turbo:0};
 }
 function g(){ return 2600 * U; }
+const TURBO_N = 12;
+const cY = c => c.yf != null ? TOP + (BOT - TOP) * c.yf : (c.side === 1 ? BOT - R : TOP + R);
+const lzSide = l => { const v = Math.sin(G.t * 2.4 + l.ph); return {side:v > 0 ? 1 : -1, hot:Math.abs(v) > .22}; };
 /* ---------- Svety a kolá ---------- */
 const WN = ['Neónové mesto', 'Oceánska hlbina', 'Lávová jaskyňa', 'Divoká džungľa', 'Vesmírna stanica'], PER = 6, NLV = WN.length * PER;
 const lvName = i => `${Math.floor(i / PER) + 1}-${i % PER + 1}`;
@@ -277,11 +284,26 @@ function spawn(){
     G.next = minGap * (1.7 + rnd() * .6);
     return;
   }
+  const rl = rnd();
+  if (G.t > 10 && rl < .1 + lvl * .08){
+    // blikajúci laser: striedavo dolná a horná polovica
+    G.lz.push({x, ph:rnd() * 6});
+    G.cs.push({x:x - 60, side:1, yf:.5}); G.cs.push({x:x + 60, side:1, yf:.5});
+    G.next = minGap * 1.9;
+    return;
+  }
+  if (rl > .9){
+    // oblúk mincí cez celú chodbu: chytíš ich počas prevrátenia
+    const fs = rnd() < .5 ? 1 : -1, n = 7, span = minGap * .9;
+    for (let i = 0; i < n; i++){ const f = i / (n - 1), yf = fs === 1 ? .84 - f * .68 : .16 + f * .68; G.cs.push({x:x + f * span, side:fs, yf}); }
+    G.next = span + minGap * 1.1;
+    return;
+  }
   if (r < .55 - lvl * .2){
     // jeden bodák
     const len = 1 + (rnd() < .3 + lvl * .4 ? 1 : 0) + (rnd() < lvl * .5 ? 1 : 0);
     G.obs.push(G.zone >= 1 && rnd() < .35 ? {x, side, len, pulse:rnd() * 6} : {x, side, len});
-    if (rnd() < .14 && G.t > 6) G.pw.push({x:x + len * 11, side:-side, k:rnd() < .5 ? 'shield' : 'magnet'});
+    if (rnd() < .14 && G.t > 6) G.pw.push({x:x + len * 11, side:-side, k:(q => q < .4 ? 'shield' : q < .8 ? 'magnet' : 'chest')(rnd())});
     else G.cs.push({x:x + len * 22 / 2, side:-side});
     G.next = minGap * (1.15 + rnd() * .9 - lvl * .35) + len * 22;
   } else if (r < .85){
@@ -294,7 +316,7 @@ function spawn(){
   } else {
     // rad mincí bez prekážky
     for (let i = 0; i < 5; i++) G.cs.push({x:x + i * 34, side});
-    if (rnd() < .35) G.pw.push({x:x + 5 * 34 + 10, side, k:rnd() < .5 ? 'shield' : 'magnet'});
+    if (rnd() < .35) G.pw.push({x:x + 5 * 34 + 10, side, k:(q => q < .4 ? 'shield' : q < .8 ? 'magnet' : 'chest')(rnd())});
     G.next = 5 * 34 + minGap * .6;
   }
   G.next = Math.max(G.next, minGap * .95);
@@ -413,7 +435,7 @@ function update(dt){
   if (G.alive){
     G.speed = G.goal ? G.base + 90 * Math.min(1, G.dist / G.goal) : Math.min(520, 240 + G.t * 2.2);
     { const st = G.goal ? Math.floor(G.dist / G.goal * 3) : Math.floor(G.t / 20); if (st > (G.spd || 0) && (G.goal ? st < 3 : G.speed < 520)){ G.spd = st; say('Rýchlejšie!', '#FF8A5B'); beep(520, .1, 'triangle', .1, 900); } }
-    const dx = G.speed * dt * U;
+    const dx = G.speed * (G.turbo > 0 ? 1.4 : 1) * dt * U;
     G.dist += dx / U;
     G.score = Math.floor(G.dist / 60) + G.bonus;
     // gravitácia smerom k aktuálnej strane
@@ -428,7 +450,8 @@ function update(dt){
     G.squash = Math.max(0, G.squash - dt * 5); G.spin = Math.max(0, G.spin - dt * 20);
     // posun sveta
     const sx = dx / U;
-    G.obs.forEach(o => o.x -= sx); G.cs.forEach(c => c.x -= sx);
+    G.obs.forEach(o => o.x -= sx); G.cs.forEach(c => c.x -= sx); G.lz.forEach(l => l.x -= sx); G.lz = G.lz.filter(l => l.x > -40 && !l.dead);
+    { const pxx = PX / U; for (const c of G.cs) if (!c.got && !c.miss && c.x < pxx - 30){ c.miss = true; if (G.turbo <= 0 && G.chain > 0){ G.chain = 0; } } }
     G.pw.forEach(p => p.x -= sx); G.pw = G.pw.filter(p => p.x > -40 && !p.got);
     G.en.forEach(e => { e.x -= sx + (e.vx || 0) * dt; e.ph += dt; }); G.en = G.en.filter(e => e.x > -60 && !e.dead);
     G.obs = G.obs.filter(o => o.x > -80 && !o.dead); G.cs = G.cs.filter(c => c.x > -40 && !c.got);
@@ -441,28 +464,42 @@ function update(dt){
         const edge = o.side === 1 ? BOT : TOP;
         const dy = Math.abs(G.y - edge) / U;
         if (dy < hh + R / U * .7 && G.inv <= 0){
-          if (G.shield){ G.shield = false; G.inv = .8; o.dead = true; shake = 6; buzz(30); boom(PX, G.y, '#4BE3C1', 22, 260); beep(200, .2, 'square', .1, 600); say('Štít ťa zachránil', '#4BE3C1'); }
+          if (G.turbo > 0){ o.dead = true; G.bonus += 2; shake = 5; boom(o.x * U, edge, Z().sp1, 18, 260); beep(160, .12, 'square', .08, 90); }
+          else if (G.shield){ G.shield = false; G.inv = .8; o.dead = true; shake = 6; buzz(30); boom(PX, G.y, '#4BE3C1', 22, 260); beep(200, .2, 'square', .1, 600); say('Štít ťa zachránil', '#4BE3C1'); }
           else { die(); break; }
         }
       }
     }
     for (const c of G.cs){
-      const cy = c.side === 1 ? BOT - R : TOP + R;
+      const cy = cY(c);
       if (G.magnet > 0 && c.x - px < 120 && c.x > px - 10){ c.x -= (c.x - px) * Math.min(1, dt * 9); c.mag = (c.mag || 0) + dt * 6; }
       const my = G.magnet > 0 ? G.y + (cy - G.y) * Math.max(0, 1 - (c.mag || 0)) : cy;
       c.dy = my - cy;
       if (Math.abs(c.x - px) * U < R * 1.3 && Math.abs(my - G.y) < R * 1.4){
-        c.got = true; G.coins++; mprog('coins', G.coins); sCoin(); boom(c.x * U, my, '#FFC23D', 10, 140);
+        c.got = true; G.coins += G.turbo > 0 ? 2 : 1; mprog('coins', G.coins); if (G.turbo <= 0 && ++G.chain >= TURBO_N){ G.chain = 0; G.turbo = 5; say('TURBO!', '#FFC23D', true); shake = 6; buzz([20, 30, 20]); beep(440, .1, 'sawtooth', .08, 880); setTimeout(() => beep(660, .2, 'sawtooth', .08, 1320), 100); } sCoin(); boom(c.x * U, my, '#FFC23D', 10, 140);
       }
     }
     for (const e of G.en){
       const ey = enY(e), er = (e.k === 'bee' ? 15 : 17) * U;
       if (Math.hypot(e.x * U - PX, ey - G.y) < (R + er) * .78 && G.inv <= 0){
-        if (G.shield){ G.shield = false; G.inv = .8; e.dead = true; shake = 6; buzz(30); boom(e.x * U, ey, '#4BE3C1', 22, 260); beep(200, .2, 'square', .1, 600); say('Štít ťa zachránil', '#4BE3C1'); }
+        if (G.turbo > 0){ e.dead = true; G.bonus += 3; shake = 5; boom(e.x * U, ey, '#C4B5FD', 22, 260); beep(160, .12, 'square', .08, 90); }
+        else if (G.shield){ G.shield = false; G.inv = .8; e.dead = true; shake = 6; buzz(30); boom(e.x * U, ey, '#4BE3C1', 22, 260); beep(200, .2, 'square', .1, 600); say('Štít ťa zachránil', '#4BE3C1'); }
         else { die(); break; }
       }
       if (!e.passed && e.x * U < PX - R - er){ e.passed = true; G.bonus += 3; say(e.k === 'bee' ? 'Bzuk prekabátený +3' : 'Ježko prekabátený +3', '#C4B5FD'); }
     }
+    const mid = (TOP + BOT) / 2;
+    for (const l of G.lz){
+      const st = lzSide(l);
+      if (Math.abs(l.x - px) < 7 + R / U * .6 && st.hot && (st.side === 1 ? G.y > mid : G.y < mid) && G.inv <= 0){
+        if (G.turbo > 0){ l.dead = true; G.bonus += 2; boom(l.x * U, G.y, '#FF3B5C', 18, 220); }
+        else if (G.shield){ G.shield = false; G.inv = .8; l.dead = true; shake = 6; buzz(30); boom(PX, G.y, '#4BE3C1', 22, 260); say('Štít ťa zachránil', '#4BE3C1'); }
+        else { die(); break; }
+      }
+      if (!l.passed && l.x < px - 20){ l.passed = true; G.bonus += 3; say('Laser prekabátený +3', '#FF8A9F'); }
+    }
+    if (G.turbo > 0){ G.turbo -= dt; if (G.turbo <= 0){ G.turbo = 0; G.inv = 1; say('Turbo skončilo', '#A9A3CC'); } }
+    { const m = $('tbm'); m.classList.toggle('on', G.turbo > 0); $('tbB').style.width = (G.turbo > 0 ? G.turbo / 5 * 100 : G.chain / TURBO_N * 100) + '%'; $('tbL').textContent = G.turbo > 0 ? 'TURBO ×2' : 'TURBO'; }
     if (!G.alive) return;
     for (const p of G.pw){
       const py = p.side === 1 ? BOT - R : TOP + R;
@@ -470,6 +507,7 @@ function update(dt){
         p.got = true; beep(660, .12, 'triangle', .14, 1320); buzz(20); mprog('pw', 1);
         if (p.k === 'star'){ G.stars++; say('Hviezda ' + G.stars + '/3', '#FFC23D', true); boom(PX, G.y, '#FFC23D', 26, 220); beep(988, .1, 'triangle', .14); setTimeout(() => beep(1319, .2, 'triangle', .14), 90); }
         else if (p.k === 'shield'){ G.shield = true; say('Štít', '#4BE3C1'); boom(PX, G.y, '#4BE3C1', 16, 180); }
+        else if (p.k === 'chest'){ const n = 15 + Math.floor(Math.random() * 16); G.coins += n; say('Truhlica +' + n + ' mincí', '#FFC23D'); boom(PX, G.y, '#FFC23D', 30, 240); sCoin(); }
         else { G.magnet = 8; say('Magnet 8 s', '#FF6B6B'); boom(PX, G.y, '#FF6B6B', 16, 180); }
       }
     }
@@ -601,7 +639,15 @@ function draw(){
   lane(BOT, 1); lane(TOP, -1);
   if (G){
     G.obs.forEach(o => spikes(o.x, o.side, o.len, spikeH(o)));
-    G.cs.forEach(c => { const cy = c.side === 1 ? BOT - R : TOP + R, sx = Math.abs(Math.cos(t * 5 + c.x * .05));
+    G.lz.forEach(l => { const st = lzSide(l), x = l.x * U, mid = (TOP + BOT) / 2;
+      ctx.fillStyle = '#3A3355'; ctx.fillRect(x - 9 * U, TOP, 18 * U, 8 * U); ctx.fillRect(x - 9 * U, BOT - 8 * U, 18 * U, 8 * U);
+      ctx.fillStyle = '#FF3B5C'; ctx.fillRect(x - 4 * U, TOP + 6 * U, 8 * U, 4 * U); ctx.fillRect(x - 4 * U, BOT - 10 * U, 8 * U, 4 * U);
+      const y0 = st.side === 1 ? mid : TOP + 8 * U, y1 = st.side === 1 ? BOT - 8 * U : mid;
+      if (st.hot){ ctx.fillStyle = 'rgba(255,59,92,.25)'; ctx.fillRect(x - 10 * U, y0, 20 * U, y1 - y0); ctx.fillStyle = '#FF3B5C'; ctx.fillRect(x - 3.5 * U, y0, 7 * U, y1 - y0); ctx.fillStyle = '#FFD0D8'; ctx.fillRect(x - 1.2 * U, y0, 2.4 * U, y1 - y0); }
+      else { ctx.strokeStyle = 'rgba(255,59,92,.45)'; ctx.lineWidth = 2 * U; ctx.setLineDash([5 * U, 6 * U]); ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y1); ctx.stroke(); ctx.setLineDash([]); }
+      const oy0 = st.side === 1 ? TOP + 8 * U : mid, oy1 = st.side === 1 ? mid : BOT - 8 * U;
+      ctx.strokeStyle = 'rgba(255,59,92,.15)'; ctx.lineWidth = 2 * U; ctx.setLineDash([3 * U, 8 * U]); ctx.beginPath(); ctx.moveTo(x, oy0); ctx.lineTo(x, oy1); ctx.stroke(); ctx.setLineDash([]); });
+    G.cs.forEach(c => { const cy = cY(c), sx = Math.abs(Math.cos(t * 5 + c.x * .05));
       ctx.save(); ctx.translate(c.x * U, cy + (c.dy || 0)); ctx.scale(Math.max(.25, sx), 1);
       const gr = ctx.createRadialGradient(-3, -3, 1, 0, 0, 10 * U); gr.addColorStop(0, '#FFE38A'); gr.addColorStop(.6, '#FFB020'); gr.addColorStop(1, '#E08A00');
       ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(0, 0, 10 * U, 0, Math.PI * 2); ctx.fill(); ctx.restore(); });
@@ -615,6 +661,9 @@ function draw(){
       ctx.save(); ctx.translate(p.x * U, py);
       if (p.k === 'star'){ ctx.rotate(Math.sin(t * 3) * .25); const sr = r * 1.35; ctx.fillStyle = 'rgba(255,194,61,.25)'; ctx.beginPath(); ctx.arc(0, 0, sr * 1.4 + Math.sin(t * 6) * 2, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#FFC23D'; ctx.strokeStyle = '#B8650F'; ctx.lineWidth = 2 * U; ctx.beginPath(); for (let k = 0; k < 10; k++){ const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? sr * .45 : sr; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); return; }
+      if (p.k === 'chest'){ const w = r * 2, h = r * 1.5; ctx.fillStyle = 'rgba(255,194,61,.2)'; ctx.beginPath(); ctx.arc(0, 0, r * 1.6 + Math.sin(t * 6) * 2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#9A5B2B'; ctx.fillRect(-w / 2, -h / 2 + 3 * U, w, h); ctx.fillStyle = '#B9733A'; ctx.beginPath(); ctx.ellipse(0, -h / 2 + 3 * U, w / 2, h * .42, 0, Math.PI, 0); ctx.fill();
+        ctx.fillStyle = '#FFC23D'; ctx.fillRect(-w / 2, -h / 2 + 2 * U, w, 3 * U); ctx.fillRect(-3 * U, -h / 2 + 4 * U, 6 * U, 8 * U); ctx.restore(); return; }
       ctx.fillStyle = p.k === 'shield' ? 'rgba(75,227,193,.22)' : 'rgba(255,107,107,.22)'; ctx.beginPath(); ctx.arc(0, 0, r * 1.5 + Math.sin(t * 6) * 2, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = p.k === 'shield' ? '#4BE3C1' : '#FF6B6B'; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = '#120F24'; ctx.lineWidth = 3 * U; ctx.lineCap = 'round'; ctx.beginPath();
@@ -625,6 +674,8 @@ function draw(){
       if (G.shield || G.inv > 0){ ctx.strokeStyle = G.inv > 0 ? `rgba(75,227,193,${.3 + .3 * Math.sin(t * 30)})` : 'rgba(75,227,193,.75)'; ctx.lineWidth = 3 * U; ctx.beginPath(); ctx.arc(PX, G.y, R * 1.45, 0, Math.PI * 2); ctx.stroke(); }
       if (G.magnet > 0){ ctx.strokeStyle = `rgba(255,107,107,${.25 + .2 * Math.sin(t * 10)})`; ctx.lineWidth = 2 * U; ctx.setLineDash([4 * U, 6 * U]); ctx.beginPath(); ctx.arc(PX, G.y, R * 2.2, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); }
       // stopa
+      if (G.turbo > 0){ const cols = ['#FF5E8A', '#FFC23D', '#4BE3C1', '#38BDF8', '#C084FC']; for (let i = 1; i < 9; i++){ ctx.fillStyle = cols[i % 5] + '99'; ctx.beginPath(); ctx.arc(PX - i * 11 * U, G.y + Math.sin(t * 20 + i) * 3 * U, R * (1 - i * .09), 0, Math.PI * 2); ctx.fill(); }
+        ctx.strokeStyle = `rgba(255,194,61,${.5 + .3 * Math.sin(t * 25)})`; ctx.lineWidth = 3 * U; ctx.beginPath(); ctx.arc(PX, G.y, R * 1.5, 0, Math.PI * 2); ctx.stroke(); }
       ctx.fillStyle = SKINS[SAVE.skin].c1 + '33';
       for (let i = 1; i < 5; i++) { ctx.beginPath(); ctx.arc(PX - i * 9 * U, G.y, R * (1 - i * .16), 0, Math.PI * 2); ctx.fill(); }
       blob(ctx, PX, G.y, R, G.rot + G.spin * (G.side === -1 ? 1 : -1), SKINS[SAVE.skin], G.squash, (t % 3.2) < .12, G.flipping ? 0 : G.dist * .09);
@@ -662,12 +713,12 @@ function hideHint(){ $('hint').style.opacity = 0; }
 function start(li){
   newGame();
   if (li != null){ const d = lvDef(li); Object.assign(G, {lv:li, goal:d.goal, base:d.base, speed:d.base, diff:d.diff, zone:d.w, rng:mulberry(li * 7919 + 17)}); $('lvpN').textContent = lvName(li); $('lvpB').style.width = '0%'; $('lvpS').textContent = '☆☆☆'; }
-  $('lvp').style.display = li != null ? 'flex' : 'none';
+  $('lvp').style.display = li != null ? 'flex' : 'none'; $('tbm').style.display = 'flex';
   state = 'play'; show(null); $('hud').style.display = 'flex';
   $('hint').style.opacity = 1; clearTimeout(hintT); hintT = setTimeout(hideHint, 2500);
 }
 function gameOver(){
-  state = 'over'; $('hud').style.display = 'none'; $('lvp').style.display = 'none';
+  state = 'over'; $('hud').style.display = 'none'; $('lvp').style.display = 'none'; $('tbm').style.display = 'none';
   const nb = !G.goal && G.score > SAVE.best; if (nb) SAVE.best = G.score;
   if (!G.revived || !G.counted){ mprog('games', 1); G.counted = true; }
   mprog('score', G.score);
@@ -686,7 +737,7 @@ function gameOver(){
   show('over');
 }
 let view = SAVE.skin;
-function menu(){
+function menu(){ $('tbm').style.display = 'none';
   state = 'menu'; G = null; $('hud').style.display = 'none'; view = SAVE.skin; drawSkin(); show('menu');
   $('best').textContent = SAVE.best; $('tot').textContent = SAVE.coins; misBadge(); lvBar();
   if (!arguments[0]) dailyCheck();
@@ -712,9 +763,9 @@ $('play').onclick = e => {
 $('revive').onclick = e => { e.stopPropagation();
   if (SAVE.coins < 50 || G.revived) return;
   SAVE.coins -= 50; store(); G.revived = true; G.alive = true; G.inv = 2;
-  const px = PX / U; G.obs = G.obs.filter(o => o.x > px + 160 || o.x + o.len * 22 < px - 20); G.en = G.en.filter(e => e.x > px + 220 || e.x < px - 30);
+  const px = PX / U; G.obs = G.obs.filter(o => o.x > px + 160 || o.x + o.len * 22 < px - 20); G.en = G.en.filter(e => e.x > px + 220 || e.x < px - 30); G.lz = G.lz.filter(l => l.x > px + 200 || l.x < px - 30);
   G.y = G.side === 1 ? BOT - R : TOP + R; G.vy = 0; G.flipping = false;
-  state = 'play'; show(null); $('hud').style.display = 'flex'; last = 0; say('Ideme ďalej!', '#FFC23D');
+  state = 'play'; show(null); $('hud').style.display = 'flex'; $('tbm').style.display = 'flex'; last = 0; say('Ideme ďalej!', '#FFC23D');
 };
 $('reviveAd').onclick = e => { e.stopPropagation(); if (G.revived) return; fakeAd(() => { SAVE.coins += 50; store(); $('revive').hidden = false; $('revive').click(); }); };
 $('dbl').onclick = e => { e.stopPropagation(); if (G.doubled) return; fakeAd(() => { G.doubled = true; SAVE.coins += G.coins; store(); $('fco').textContent = G.coins * 2; $('dblRow').hidden = true; sCoin(); }); };
@@ -730,7 +781,7 @@ $('misBtn').onclick = e => { e.stopPropagation(); renderMis(); show('misOv'); };
 $('misBack').onclick = e => { e.stopPropagation(); menu(); };
 $('again').onclick = e => { e.stopPropagation(); start(G && G.goal ? G.lv : undefined); };
 function win(){
-  state = 'won'; $('hud').style.display = 'none'; $('lvp').style.display = 'none';
+  state = 'won'; $('hud').style.display = 'none'; $('lvp').style.display = 'none'; $('tbm').style.display = 'none';
   SAVE.lvs = SAVE.lvs || {}; const i = G.lv, had = SAVE.lvs[i], first = had == null, newSt = Math.max(0, G.stars - (had || 0));
   const bonus = (first ? 20 + i * 2 : 0) + newSt * 10;
   SAVE.lvs[i] = Math.max(had || 0, G.stars); SAVE.lvMax = Math.max(SAVE.lvMax || 0, i + 1);
