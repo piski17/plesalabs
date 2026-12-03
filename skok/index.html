@@ -106,8 +106,9 @@ h1{margin:0;font-size:72px;line-height:.9;letter-spacing:-1px;background:linear-
   <div class="sname" id="sname"></div>
   <div class="row"><button class="btn" id="play">Hrať</button></div>
   <div class="row"><button class="btn sec" id="mapBtn" style="background:linear-gradient(135deg,rgba(255,194,61,.25),rgba(255,94,138,.25))">★ Svety a kolá</button><button class="btn sec" id="misBtn" style="position:relative">Denné misie<span class="dot" id="misDot" hidden></span></button></div>
+  <div class="row"><button class="btn sec" id="upBtn">⚡ Vylepšenia</button><button class="btn sec" id="achBtn" style="position:relative">🏆 Úspechy<span class="dot" id="achDot" hidden></span></button></div>
   <div class="row" style="gap:18px;color:var(--m);font-weight:600"><span>Rekord <b id="best" style="color:var(--t)">0</b></span><span class="tot"><i class="coin"></i><span id="tot">0</span></span></div>
-  <div style="position:absolute;bottom:calc(env(safe-area-inset-bottom) + 14px);left:0;right:0;text-align:center;color:#6B6590;font-size:13px;font-weight:600">verzia 13</div>
+  <div style="position:absolute;bottom:calc(env(safe-area-inset-bottom) + 14px);left:0;right:0;text-align:center;color:#6B6590;font-size:13px;font-weight:600">verzia 14</div>
 </div>
 
 <div class="ov" id="over">
@@ -146,6 +147,20 @@ h1{margin:0;font-size:72px;line-height:.9;letter-spacing:-1px;background:linear-
   <div class="xpg" id="winBon" style="color:#FFC23D"></div>
   <div class="row"><button class="btn" id="nextLv">Ďalšie kolo</button></div>
   <div class="row"><button class="btn sec" id="replayLv">Znova</button><button class="btn sec" id="mapLv">Mapa</button></div>
+</div>
+
+<div class="ov" id="upOv">
+  <div class="big" style="font-size:40px">Vylepšenia</div>
+  <div class="sub">Máš <b id="upCoins" style="color:#FFC23D">0</b> mincí. Každé vylepšenie má 5 stupňov.</div>
+  <div id="upList" class="misl"></div>
+  <div class="row"><button class="btn" id="upBack">Späť</button></div>
+</div>
+
+<div class="ov" id="achOv">
+  <div class="big" style="font-size:40px">Úspechy</div>
+  <div class="sub">Získané <b id="achN">0</b>. Za každý dostaneš mince.</div>
+  <div id="achList" class="misl" style="max-height:60vh;overflow:auto"></div>
+  <div class="row"><button class="btn" id="achBack">Späť</button></div>
 </div>
 
 <div class="ov" id="setOv">
@@ -247,7 +262,7 @@ for (let i = 0; i < 60; i++) stars.push({x:Math.random(), y:Math.random(), z:.2 
 function newGame(){
   G = {t:0, dist:0, speed:240, score:0, coins:0, side:1, y:BOT - R, vy:0, rot:0, flipping:false,
        obs:[], cs:[], pw:[], en:[], txt:[], next:500, squash:0, alive:true, bonus:0, banked:0, revived:false,
-       shield:false, magnet:0, inv:0, lastFlip:-9, zone:0, spin:0, sp:0, stars:0, lz:[], chain:0, turbo:0, sq:0, sqT:0};
+       shield:0, magnet:0, inv:0, lastFlip:-9, zone:0, spin:0, sp:0, stars:0, lz:[], chain:0, turbo:0, sq:0, sqT:0};
   TOP = TOP0; BOT = BOT0;
 }
 function g(){ return 2600 * U; }
@@ -386,6 +401,7 @@ function missions(){
   return SAVE.mis.list;
 }
 function mprog(k, v){
+  ach(k, v);
   const L = missions(); const def = MIS.find(m => m.k === k);
   for (const m of L) if (m.k === k && m.p < m.g){
     m.p = def.max ? Math.max(m.p, v) : m.p + v;
@@ -400,6 +416,53 @@ function renderMis(){
   $('misList').querySelectorAll('.claim').forEach(b => b.onclick = e => { e.stopPropagation(); const m = L[+b.dataset.i]; if (m.c || m.p < m.g) return; m.c = true; SAVE.coins += 40; store(); sCoin(); renderMis(); $('tot').textContent = SAVE.coins; misBadge(); drawSkin(); });
 }
 function misBadge(){ const n = missions().filter(m => m.p >= m.g && !m.c).length; $('misDot').hidden = !n; $('misDot').textContent = n; }
+/* ---------- Vylepšenia ---------- */
+const UPS = [
+  {k:'mag', n:'Magnet', lb:'Vydrží', v:l => `${8 + l * 2} s`},
+  {k:'shd', n:'Štít na štart', lb:'Šanca na štít', v:l => `${l * 20} %`},
+  {k:'tur', n:'Turbo', lb:'Trvá', v:l => `${5 + l} s`},
+  {k:'chest', n:'Truhlica', lb:'Mincí navyše', v:l => `${l * 25} %`}
+];
+const UP_COST = [100, 200, 350, 550, 800];
+const upL = k => (SAVE.up || {})[k] || 0;
+const mgN = () => 8 + upL('mag') * 2, shN = () => 1, tuN = () => 5 + upL('tur');
+function renderUp(){
+  $('upCoins').textContent = SAVE.coins;
+  $('upList').innerHTML = UPS.map(u => { const l = upL(u.k), c = UP_COST[l];
+    return `<div class="mi"><div class="mt">${u.n} <span style="color:#FFC23D">${'●'.repeat(l)}${'○'.repeat(5 - l)}</span></div><div class="mr"><span>${u.lb}: ${u.v(l)}${l < 5 ? ' → <b style="color:#4BE3C1">' + u.v(l + 1) + '</b>' : ''}</span>${l >= 5 ? '<b class="ok">MAX</b>' : `<button class="claim" data-k="${u.k}" ${SAVE.coins < c ? 'disabled style="opacity:.4"' : ''}><i class="coin"></i> ${c}</button>`}</div></div>`; }).join('');
+  $('upList').querySelectorAll('.claim').forEach(b => b.onclick = e => { e.stopPropagation(); const k = b.dataset.k, l = upL(k), c = UP_COST[l]; if (l >= 5 || SAVE.coins < c) return;
+    SAVE.coins -= c; SAVE.up = SAVE.up || {}; SAVE.up[k] = l + 1; store(); sCoin(); renderUp(); });
+}
+/* ---------- Úspechy ---------- */
+const ACH = [
+  {id:'g10', n:'Prvé kroky', t:'Odohraj 10 hier', k:'games', g:10, r:50},
+  {id:'g100', n:'Maratónec', t:'Odohraj 100 hier', k:'games', g:100, r:300},
+  {id:'c50', n:'Zberateľ', t:'Zober 50 mincí v jednej hre', k:'coins', g:50, r:100, max:1},
+  {id:'c150', n:'Boháč', t:'Zober 150 mincí v jednej hre', k:'coins', g:150, r:300, max:1},
+  {id:'s500', n:'Rekordman', t:'Dosiahni 500 bodov v jednej hre', k:'score', g:500, r:150, max:1},
+  {id:'s1500', n:'Legenda', t:'Dosiahni 1500 bodov v jednej hre', k:'score', g:1500, r:500, max:1},
+  {id:'lz', n:'Laserový majster', t:'Prejdi 25 laserov', k:'laser', g:25, r:150},
+  {id:'tb', n:'Turbo jazdec', t:'Spusti turbo 10×', k:'turbo', g:10, r:150},
+  {id:'sm', n:'Drvič', t:'V turbe rozbi 30 prekážok', k:'smash', g:30, r:200},
+  {id:'nr', n:'Odvážlivec', t:'Daj 50× Tesne!', k:'near', g:50, r:200},
+  {id:'fl', n:'Akrobat', t:'Prevráť sa 1000×', k:'flips', g:1000, r:200},
+  {id:'ch', n:'Hľadač pokladov', t:'Otvor 10 truhlíc', k:'chest', g:10, r:150},
+  {id:'st', n:'Hviezdny lovec', t:'Získaj 30 hviezd v kolách', k:'stars', g:30, r:300, max:1},
+  {id:'bs', n:'Premožiteľ šéfov', t:'Poraz 3 šéfov svetov', k:'boss', g:3, r:500}
+];
+function ach(k, v){
+  SAVE.st = SAVE.st || {}; const mx = ACH.some(a => a.k === k && a.max);
+  const before = SAVE.st[k] || 0; SAVE.st[k] = mx ? Math.max(before, v) : before + v;
+  for (const a of ACH) if (a.k === k && before < a.g && SAVE.st[k] >= a.g && G && state === 'play') say('Úspech: ' + a.n, '#C4B5FD', true);
+}
+function renderAch(){
+  ach('stars', lvStars()); const st = SAVE.st || {}, got = SAVE.ach || {};
+  $('achN').textContent = `${Object.keys(got).length} / ${ACH.length}`;
+  $('achList').innerHTML = ACH.map(a => { const p = Math.min(a.g, st[a.k] || 0), done = p >= a.g;
+    return `<div class="mi"><div class="mt">${got[a.id] ? '🏆 ' : ''}${a.n}<div style="font-size:13px;color:var(--m);font-weight:600">${a.t}</div></div><div class="mb"><i style="width:${Math.round(p / a.g * 100)}%"></i></div><div class="mr"><span>${p} / ${a.g}</span>${got[a.id] ? '<b class="ok">✓ Získané</b>' : done ? `<button class="claim" data-id="${a.id}"><i class="coin"></i> +${a.r}</button>` : `<span class="rw"><i class="coin"></i> ${a.r}</span>`}</div></div>`; }).join('');
+  $('achList').querySelectorAll('.claim').forEach(b => b.onclick = e => { e.stopPropagation(); const a = ACH.find(x => x.id === b.dataset.id); SAVE.ach = SAVE.ach || {}; if (SAVE.ach[a.id]) return; SAVE.ach[a.id] = 1; SAVE.coins += a.r; store(); sCoin(); renderAch(); achBadge(); });
+}
+function achBadge(){ const st = SAVE.st || {}, got = SAVE.ach || {}; const n = ACH.filter(a => !got[a.id] && (a.k === 'stars' ? lvStars() : st[a.k] || 0) >= a.g).length; $('achDot').hidden = !n; $('achDot').textContent = n; }
 /* ---------- Úroveň hráča ---------- */
 const xpNeed = l => 150 + l * 100;
 function lvInfo(){ let l = 1, x = SAVE.xp || 0; while (x >= xpNeed(l)){ x -= xpNeed(l); l++; } return {l, x, need:xpNeed(l)}; }
@@ -487,8 +550,8 @@ function update(dt){
         const edge = o.side === 1 ? BOT : TOP;
         const dy = Math.abs(G.y - edge) / U;
         if (dy < hh + R / U * .7 && G.inv <= 0){
-          if (G.turbo > 0){ o.dead = true; G.bonus += 2; shake = 5; boom(o.x * U, edge, Z().sp1, 18, 260); beep(160, .12, 'square', .08, 90); }
-          else if (G.shield){ G.shield = false; G.inv = .8; o.dead = true; shake = 6; buzz(30); boom(PX, G.y, '#4BE3C1', 22, 260); beep(200, .2, 'square', .1, 600); say('Štít ťa zachránil', '#4BE3C1'); }
+          if (G.turbo > 0){ o.dead = true; ach('smash', 1); G.bonus += 2; shake = 5; boom(o.x * U, edge, Z().sp1, 18, 260); beep(160, .12, 'square', .08, 90); }
+          else if (G.shield){ G.shield--; G.inv = .8; o.dead = true; shake = 6; buzz(30); boom(PX, G.y, '#4BE3C1', 22, 260); beep(200, .2, 'square', .1, 600); say('Štít ťa zachránil', '#4BE3C1'); }
           else { die(); break; }
         }
       }
@@ -499,15 +562,15 @@ function update(dt){
       const my = G.magnet > 0 ? G.y + (cy - G.y) * Math.max(0, 1 - (c.mag || 0)) : cy;
       c.dy = my - cy;
       if (Math.abs(c.x - px) * U < R * 1.3 && Math.abs(my - G.y) < R * 1.4){
-        c.got = true; G.happy = .35; ring(c.x * U, my, '#FFC23D', 26); G.coins += G.turbo > 0 ? 2 : 1; mprog('coins', G.coins); if (G.turbo <= 0 && ++G.chain >= TURBO_N){ G.chain = 0; G.turbo = 5; say('TURBO!', '#FFC23D', true); shake = 6; buzz([20, 30, 20]); beep(440, .1, 'sawtooth', .08, 880); setTimeout(() => beep(660, .2, 'sawtooth', .08, 1320), 100); } sCoin(); boom(c.x * U, my, '#FFC23D', 10, 140);
+        c.got = true; G.happy = .35; ring(c.x * U, my, '#FFC23D', 26); G.coins += G.turbo > 0 ? 2 : 1; mprog('coins', G.coins); if (G.turbo <= 0 && ++G.chain >= TURBO_N){ G.chain = 0; G.turbo = tuN(); G.turboMax = G.turbo; ach('turbo', 1); say('TURBO!', '#FFC23D', true); shake = 6; buzz([20, 30, 20]); beep(440, .1, 'sawtooth', .08, 880); setTimeout(() => beep(660, .2, 'sawtooth', .08, 1320), 100); } sCoin(); boom(c.x * U, my, '#FFC23D', 10, 140);
       }
     }
     for (const e of G.en){
       if (e.k === 'rock'){ if (!e.fall && e.x - px < G.speed * 1.05){ e.fall = true; beep(140, .25, 'sawtooth', .06, 60); } if (e.fall && e.yf < 1){ e.v += 3.4 * dt; e.yf = Math.min(1, e.yf + e.v * dt); if (e.yf >= 1){ shake = 6; boom(e.x * U, BOT - 6 * U, '#A8A29E', 16, 160); } } }
       const ex = enX(e) * U, ey = enY(e), er = (e.k === 'bee' ? 15 : e.k === 'saw' ? 20 : 17) * U;
       if (Math.hypot(ex - PX, ey - G.y) < (R + er) * .78 && G.inv <= 0){
-        if (G.turbo > 0){ e.dead = true; G.bonus += 3; shake = 5; boom(ex, ey, '#C4B5FD', 22, 260); beep(160, .12, 'square', .08, 90); }
-        else if (G.shield){ G.shield = false; G.inv = .8; e.dead = true; shake = 6; buzz(30); boom(ex, ey, '#4BE3C1', 22, 260); beep(200, .2, 'square', .1, 600); say('Štít ťa zachránil', '#4BE3C1'); }
+        if (G.turbo > 0){ e.dead = true; ach('smash', 1); G.bonus += 3; shake = 5; boom(ex, ey, '#C4B5FD', 22, 260); beep(160, .12, 'square', .08, 90); }
+        else if (G.shield){ G.shield--; G.inv = .8; e.dead = true; shake = 6; buzz(30); boom(ex, ey, '#4BE3C1', 22, 260); beep(200, .2, 'square', .1, 600); say('Štít ťa zachránil', '#4BE3C1'); }
         else { die(); break; }
       }
       if (!e.passed && ex < PX - R - er - 40 * U){ e.passed = true; G.bonus += 3; say({bee:'Bzuk prekabátený +3', hog:'Ježko prekabátený +3', saw:'Píla prekabátená +3', rock:'Kameň prekabátený +3'}[e.k], '#C4B5FD'); }
@@ -516,23 +579,23 @@ function update(dt){
     for (const l of G.lz){
       const st = lzSide(l);
       if (Math.abs(l.x - px) < 7 + R / U * .6 && st.hot && (st.side === 1 ? G.y > mid : G.y < mid) && G.inv <= 0){
-        if (G.turbo > 0){ l.dead = true; G.bonus += 2; boom(l.x * U, G.y, '#FF3B5C', 18, 220); }
-        else if (G.shield){ G.shield = false; G.inv = .8; l.dead = true; shake = 6; buzz(30); boom(PX, G.y, '#4BE3C1', 22, 260); say('Štít ťa zachránil', '#4BE3C1'); }
+        if (G.turbo > 0){ l.dead = true; ach('smash', 1); G.bonus += 2; boom(l.x * U, G.y, '#FF3B5C', 18, 220); }
+        else if (G.shield){ G.shield--; G.inv = .8; l.dead = true; shake = 6; buzz(30); boom(PX, G.y, '#4BE3C1', 22, 260); say('Štít ťa zachránil', '#4BE3C1'); }
         else { die(); break; }
       }
-      if (!l.passed && l.x < px - 20){ l.passed = true; G.bonus += 3; say('Laser prekabátený +3', '#FF8A9F'); }
+      if (!l.passed && l.x < px - 20){ l.passed = true; ach('laser', 1); G.bonus += 3; say('Laser prekabátený +3', '#FF8A9F'); }
     }
     if (G.turbo > 0){ G.turbo -= dt; if (G.turbo <= 0){ G.turbo = 0; G.inv = 1; say('Turbo skončilo', '#A9A3CC'); } }
-    { const m = $('tbm'); m.classList.toggle('on', G.turbo > 0); $('tbB').style.width = (G.turbo > 0 ? G.turbo / 5 * 100 : G.chain / TURBO_N * 100) + '%'; $('tbL').textContent = G.turbo > 0 ? 'TURBO ×2' : 'TURBO'; }
+    { const m = $('tbm'); m.classList.toggle('on', G.turbo > 0); $('tbB').style.width = (G.turbo > 0 ? G.turbo / (G.turboMax || 5) * 100 : G.chain / TURBO_N * 100) + '%'; $('tbL').textContent = G.turbo > 0 ? 'TURBO ×2' : 'TURBO'; }
     if (!G.alive) return;
     for (const p of G.pw){
       const py = p.side === 1 ? BOT - R : TOP + R;
       if (Math.abs(p.x - px) * U < R * 1.5 && Math.abs(py - G.y) < R * 1.5){
         p.got = true; beep(660, .12, 'triangle', .14, 1320); buzz(20); mprog('pw', 1);
         if (p.k === 'star'){ G.stars++; ring(PX, G.y, '#FFC23D', 50); G.happy = 1; say('Hviezda ' + G.stars + '/3', '#FFC23D', true); boom(PX, G.y, '#FFC23D', 26, 220); beep(988, .1, 'triangle', .14); setTimeout(() => beep(1319, .2, 'triangle', .14), 90); }
-        else if (p.k === 'shield'){ G.shield = true; say('Štít', '#4BE3C1'); boom(PX, G.y, '#4BE3C1', 16, 180); }
-        else if (p.k === 'chest'){ ring(PX, G.y, '#FFC23D', 50); G.happy = 1; const n = 15 + Math.floor(Math.random() * 16); G.coins += n; say('Truhlica +' + n + ' mincí', '#FFC23D'); boom(PX, G.y, '#FFC23D', 30, 240); sCoin(); }
-        else { G.magnet = 8; say('Magnet 8 s', '#FF6B6B'); boom(PX, G.y, '#FF6B6B', 16, 180); }
+        else if (p.k === 'shield'){ G.shield = Math.max(G.shield || 0, shN()); say(shN() > 1 ? `Štít ×${shN()}` : 'Štít', '#4BE3C1'); boom(PX, G.y, '#4BE3C1', 16, 180); }
+        else if (p.k === 'chest'){ ring(PX, G.y, '#FFC23D', 50); G.happy = 1; const n = Math.round((15 + Math.floor(Math.random() * 16)) * (1 + upL('chest') * .25)); ach('chest', 1); G.coins += n; say('Truhlica +' + n + ' mincí', '#FFC23D'); boom(PX, G.y, '#FFC23D', 30, 240); sCoin(); }
+        else { G.magnet = mgN(); say(`Magnet ${mgN()} s`, '#FF6B6B'); boom(PX, G.y, '#FF6B6B', 16, 180); }
       }
     }
     for (const o of G.obs){
@@ -814,7 +877,7 @@ requestAnimationFrame(loop);
 
 /* ---------- Obrazovky ---------- */
 const $ = id => document.getElementById(id);
-const show = id => ['menu', 'over', 'paused', 'misOv', 'setOv', 'dayOv', 'mapOv', 'winOv'].forEach(x => $(x).classList.toggle('on', x === id));
+const show = id => ['menu', 'over', 'paused', 'misOv', 'setOv', 'dayOv', 'mapOv', 'winOv', 'upOv', 'achOv'].forEach(x => $(x).classList.toggle('on', x === id));
 let hintT = null;
 function hideHint(){ $('hint').style.opacity = 0; }
 function start(li){
@@ -822,6 +885,7 @@ function start(li){
   if (li != null){ const d = lvDef(li); Object.assign(G, {lv:li, goal:d.goal, base:d.base, speed:d.base, diff:d.diff, zone:d.w, rng:mulberry(li * 7919 + 17)}); $('lvpN').textContent = lvName(li); $('lvpB').style.width = '0%'; $('lvpS').textContent = '☆☆☆'; }
   $('lvp').style.display = li != null ? 'flex' : 'none'; $('tbm').style.display = 'flex';
   state = 'play'; show(null); $('hud').style.display = 'flex';
+  if (Math.random() < upL('shd') * .2){ G.shield = 1; setTimeout(() => G && say('Štít na štart', '#4BE3C1'), 300); }
   $('hint').style.opacity = 1; clearTimeout(hintT); hintT = setTimeout(hideHint, 2500);
 }
 function gameOver(){
@@ -846,7 +910,7 @@ function gameOver(){
 let view = SAVE.skin;
 function menu(){ $('tbm').style.display = 'none'; TOP = TOP0; BOT = BOT0;
   state = 'menu'; G = null; $('hud').style.display = 'none'; view = SAVE.skin; drawSkin(); show('menu');
-  $('best').textContent = SAVE.best; $('tot').textContent = SAVE.coins; misBadge(); lvBar();
+  $('best').textContent = SAVE.best; $('tot').textContent = SAVE.coins; misBadge(); achBadge(); lvBar();
   if (!arguments[0]) dailyCheck();
 }
 function drawSkin(){
@@ -884,6 +948,10 @@ $('tVib').onclick = e => { e.stopPropagation(); SAVE.vib = SAVE.vib === false; s
 $('tTut').onclick = e => { e.stopPropagation(); SAVE.tut = false; store(); menu(true); toastMenu('Návod sa ukáže v ďalšej hre'); };
 $('setBack').onclick = e => { e.stopPropagation(); menu(true); };
 function toastMenu(t){ $('sname').textContent = t; }
+$('upBtn').onclick = e => { e.stopPropagation(); renderUp(); show('upOv'); };
+$('upBack').onclick = e => { e.stopPropagation(); menu(true); };
+$('achBtn').onclick = e => { e.stopPropagation(); renderAch(); show('achOv'); };
+$('achBack').onclick = e => { e.stopPropagation(); menu(true); };
 $('misBtn').onclick = e => { e.stopPropagation(); renderMis(); show('misOv'); };
 $('misBack').onclick = e => { e.stopPropagation(); menu(); };
 $('again').onclick = e => { e.stopPropagation(); start(G && G.goal ? G.lv : undefined); };
