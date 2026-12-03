@@ -108,7 +108,7 @@ h1{margin:0;font-size:72px;line-height:.9;letter-spacing:-1px;background:linear-
   <div class="row"><button class="btn sec" id="mapBtn" style="background:linear-gradient(135deg,rgba(255,194,61,.25),rgba(255,94,138,.25))">★ Svety a kolá</button><button class="btn sec" id="misBtn" style="position:relative">Denné misie<span class="dot" id="misDot" hidden></span></button></div>
   <div class="row"><button class="btn sec" id="upBtn">⚡ Vylepšenia</button><button class="btn sec" id="achBtn" style="position:relative">🏆 Úspechy<span class="dot" id="achDot" hidden></span></button></div>
   <div class="row" style="gap:18px;color:var(--m);font-weight:600"><span>Rekord <b id="best" style="color:var(--t)">0</b></span><span class="tot"><i class="coin"></i><span id="tot">0</span></span></div>
-  <div style="position:absolute;bottom:calc(env(safe-area-inset-bottom) + 14px);left:0;right:0;text-align:center;color:#6B6590;font-size:13px;font-weight:600">verzia 15</div>
+  <div style="position:absolute;bottom:calc(env(safe-area-inset-bottom) + 14px);left:0;right:0;text-align:center;color:#6B6590;font-size:13px;font-weight:600">verzia 16</div>
 </div>
 
 <div class="ov" id="over">
@@ -308,6 +308,8 @@ const lzSide = l => { const v = Math.sin(G.t * 2.4 + l.ph); return {side:v > 0 ?
 /* ---------- Svety a kolá ---------- */
 const WN = ['Neónové mesto', 'Oceánska hlbina', 'Lávová jaskyňa', 'Divoká džungľa', 'Vesmírna stanica'], PER = 6, NLV = WN.length * PER;
 const lvName = i => `${Math.floor(i / PER) + 1}-${i % PER + 1}`;
+const BOSSN = ['Neónový robot Volt', 'Chobotnica Bublina', 'Lávový drak Žeravec', 'Gorila Bum', 'Mimozemšťan Zorg'];
+const isBoss = i => i % PER === PER - 1;
 const lvDef = i => ({w:Math.floor(i / PER), goal:9000 + i * 600, base:230 + Math.floor(i / PER) * 35 + (i % PER) * 6, diff:Math.min(.95, i / (NLV - 1))});
 function mulberry(a){ return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const rnd = () => G && G.rng ? G.rng() : Math.random();
@@ -574,7 +576,7 @@ function update(dt){
     const sx = dx / U;
     G.obs.forEach(o => o.x -= sx); G.cs.forEach(c => c.x -= sx); G.lz.forEach(l => l.x -= sx); G.lz = G.lz.filter(l => l.x > -40 && !l.dead);
     { const pxx = PX / U; for (const c of G.cs) if (!c.got && !c.miss && c.x < pxx - 30){ c.miss = true; if (G.turbo <= 0 && G.chain > 0){ G.chain = 0; } } }
-    G.pw.forEach(p => p.x -= sx); G.pw = G.pw.filter(p => p.x > -40 && !p.got);
+    G.pw.forEach(p => { p.x -= sx; if (p.k === 'bomb' && !p.got && !p.miss && p.x < PX / U - 30){ p.miss = true; G.missOrb++; } }); G.pw = G.pw.filter(p => p.x > -40 && !p.got);
     G.en.forEach(e => { e.x -= sx + (e.vx || 0) * dt; e.ph += dt; }); G.en = G.en.filter(e => e.x > -60 && !e.dead);
     G.obs = G.obs.filter(o => o.x > -80 && !o.dead); G.cs = G.cs.filter(c => c.x > -40 && !c.got);
     G.next -= sx; if (G.next <= 0){ if (G.goal && G.dist + W / U + 40 - PX / U > G.goal - 140) G.next = 1e9; else spawn(); }
@@ -628,7 +630,8 @@ function update(dt){
       const py = p.side === 1 ? BOT - R : TOP + R;
       if (Math.abs(p.x - px) * U < R * 1.5 && Math.abs(py - G.y) < R * 1.5){
         p.got = true; beep(660, .12, 'triangle', .14, 1320); buzz(20); mprog('pw', 1);
-        if (p.k === 'star'){ G.stars++; ring(PX, G.y, '#FFC23D', 50); G.happy = 1; say('Hviezda ' + G.stars + '/3', '#FFC23D', true); boom(PX, G.y, '#FFC23D', 26, 220); beep(988, .1, 'triangle', .14); setTimeout(() => beep(1319, .2, 'triangle', .14), 90); }
+        if (p.k === 'bomb'){ G.shots.push({x:PX, y:G.y, t:0}); say('Pal!', '#FF8A5B'); beep(300, .15, 'sawtooth', .1, 900); }
+        else if (p.k === 'star'){ G.stars++; ring(PX, G.y, '#FFC23D', 50); G.happy = 1; say('Hviezda ' + G.stars + '/3', '#FFC23D', true); boom(PX, G.y, '#FFC23D', 26, 220); beep(988, .1, 'triangle', .14); setTimeout(() => beep(1319, .2, 'triangle', .14), 90); }
         else if (p.k === 'shield'){ G.shield = Math.max(G.shield || 0, shN()); say(shN() > 1 ? `Štít ×${shN()}` : 'Štít', '#4BE3C1'); boom(PX, G.y, '#4BE3C1', 16, 180); }
         else if (p.k === 'chest'){ ring(PX, G.y, '#FFC23D', 50); G.happy = 1; const n = Math.round((15 + Math.floor(Math.random() * 16)) * (1 + upL('chest') * .25)); ach('chest', 1); G.coins += n; say('Truhlica +' + n + ' mincí', '#FFC23D'); boom(PX, G.y, '#FFC23D', 30, 240); sCoin(); }
         else { G.magnet = mgN(); say(`Magnet ${mgN()} s`, '#FF6B6B'); boom(PX, G.y, '#FF6B6B', 16, 180); }
@@ -643,7 +646,8 @@ function update(dt){
     }
     G.magnet = Math.max(0, G.magnet - dt); G.inv = Math.max(0, G.inv - dt);
     const z = Math.floor(G.score / 150);
-    if (G.goal){ const pr = Math.min(1, G.dist / G.goal); $('lvpB').style.width = (pr * 100) + '%'; $('lvpS').textContent = '★'.repeat(G.stars) + '☆'.repeat(3 - G.stars); if (pr >= 1){ win(); return; } }
+    if (G.bossLv){ bossUpdate(dt); if (state !== 'play') return; }
+    else if (G.goal){ const pr = Math.min(1, G.dist / G.goal); $('lvpB').style.width = (pr * 100) + '%'; $('lvpS').textContent = '★'.repeat(G.stars) + '☆'.repeat(3 - G.stars); if (pr >= 1){ win(); return; } }
     else if (z > G.zone){ G.zone = z; say('Zóna ' + (z + 1) + ' · ' + Z().n, Z().line, true); beep(440, .15, 'triangle', .12, 880); setTimeout(() => beep(660, .2, 'triangle', .12, 1320), 120); }
   }
   particles.forEach(p => { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .96; p.vy *= .96; });
@@ -654,6 +658,52 @@ function update(dt){
   document.getElementById('co').textContent = G.coins;
 }
 
+/* ---------- Šéf sveta ---------- */
+function bossUpdate(dt){
+  const w = G.zone % 5, mid = (TOP + BOT) / 2;
+  if (!G.boss){
+    if (G.dist > 600) G.next = 1e9;
+    if (G.dist > 1500 && !G.obs.length && !G.en.length && !G.lz.length){ G.boss = {hp:5 + w, max:5 + w, x:W / U - 62, by:mid, ph:0, atk:2, orb:3.2, hit:0, dead:0, enter:1};
+      say(BOSSN[w] + '!', '#FF5E8A', true); shake = 10; beep(110, .5, 'sawtooth', .12, 55); $('lvpN').textContent = 'ŠÉF'; $('lvpS').textContent = ''; }
+    $('lvpB').style.width = Math.min(100, G.dist / 1500 * 100) + '%';
+    return;
+  }
+  const B = G.boss; B.ph += dt; B.enter = Math.max(0, B.enter - dt * 1.2); B.hit = Math.max(0, B.hit - dt * 3);
+  B.by = mid + Math.sin(B.ph * 1.3) * (BOT - TOP) * .22;
+  $('lvpB').style.width = (B.hp / B.max * 100) + '%';
+  if (B.dead){ B.dead += dt; if (B.dead > 1.3){ G.stars = G.missOrb === 0 ? 3 : G.missOrb <= 2 ? 2 : 1; ach('boss', 1); win(); } return; }
+  B.atk -= dt; B.orb -= dt;
+  if (B.atk <= 0 && !B.enter){ B.atk = Math.max(.75, 1.5 - w * .15) + Math.random() * .5; const side = Math.random() < .5 ? 1 : -1;
+    G.en.push({x:B.x - 20, k:'fb', side, vx:120 + w * 25, ph:0, passed:true}); beep(180, .12, 'square', .06, 90);
+    if (w >= 2 && Math.random() < .3) G.en.push({x:B.x + 40, k:'fb', side:-side, vx:120 + w * 25, ph:0, passed:true}); }
+  if (B.orb <= 0 && !B.enter){ B.orb = 2.4 + Math.random() * .8; G.pw.push({x:B.x - 30, side:Math.random() < .5 ? 1 : -1, k:'bomb'}); }
+  for (const sh of G.shots){ sh.t += dt * 2.2; if (sh.t >= 1 && !sh.done){ sh.done = true; B.hp--; B.hit = 1; shake = 8; buzz(40); boom(B.x * U, B.by, '#FFC23D', 30, 300); ring(B.x * U, B.by, '#fff', 70); beep(90, .3, 'square', .14, 40);
+      if (B.hp <= 0){ B.dead = .01; G.en = G.en.filter(e => e.k !== 'fb'); G.pw = G.pw.filter(p => p.k !== 'bomb'); say('Šéf porazený!', '#FFC23D', true); G.bonus += 50; for (let k = 0; k < 4; k++) setTimeout(() => boom(B.x * U + (Math.random() - .5) * 60, B.by + (Math.random() - .5) * 60, ['#FFC23D', '#FF5E8A', '#fff'][k % 3], 40, 380), k * 220); } } }
+  G.shots = G.shots.filter(sh => !sh.done);
+}
+function drawBoss(t){
+  const B = G.boss; if (!B) return; const w = G.zone % 5, z = ZONES[w], r = 46 * U, x = (B.x + B.enter * 140) * U, y = B.by;
+  ctx.save(); ctx.translate(x + (B.hit ? Math.sin(t * 80) * 4 * U : 0), y);
+  if (B.dead){ ctx.globalAlpha = Math.max(0, 1 - B.dead); ctx.scale(1 + B.dead * .5, 1 + B.dead * .5); }
+  ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(0, r * 1.05, r * .8, r * .14, 0, 0, Math.PI * 2); ctx.fill();
+  // rohy / tykadlá podľa sveta
+  ctx.fillStyle = z.sp2; ctx.strokeStyle = z.line; ctx.lineWidth = 6 * U; ctx.lineCap = 'round';
+  if (w === 1){ for (let k = 0; k < 5; k++){ ctx.beginPath(); ctx.moveTo((-.6 + k * .3) * r, r * .6); ctx.quadraticCurveTo((-.7 + k * .3) * r + Math.sin(t * 4 + k) * 10 * U, r * 1.1, (-.6 + k * .3) * r + Math.sin(t * 3 + k) * 14 * U, r * 1.35); ctx.stroke(); } }
+  else if (w === 4){ ctx.beginPath(); ctx.moveTo(-r * .3, -r * .8); ctx.lineTo(-r * .45, -r * 1.35); ctx.moveTo(r * .3, -r * .8); ctx.lineTo(r * .45, -r * 1.35); ctx.stroke(); ctx.fillStyle = z.line; ctx.beginPath(); ctx.arc(-r * .45, -r * 1.4, 7 * U, 0, Math.PI * 2); ctx.arc(r * .45, -r * 1.4, 7 * U, 0, Math.PI * 2); ctx.fill(); }
+  else { for (const sgn of [-1, 1]){ ctx.fillStyle = w === 3 ? '#57534E' : z.sp2; ctx.beginPath(); ctx.moveTo(sgn * r * .25, -r * .75); ctx.lineTo(sgn * r * (w === 0 ? .55 : .75), -r * 1.35); ctx.lineTo(sgn * r * .7, -r * .55); ctx.fill(); } }
+  const gr = ctx.createRadialGradient(-r * .3, -r * .3, r * .1, 0, 0, r); gr.addColorStop(0, B.hit ? '#fff' : z.sp2); gr.addColorStop(1, B.hit ? '#FFD0D8' : z.line);
+  ctx.fillStyle = gr; ctx.beginPath(); if (w === 0){ ctx.roundRect ? ctx.roundRect(-r, -r * .9, r * 2, r * 1.8, r * .35) : ctx.rect(-r, -r * .9, r * 2, r * 1.8); } else ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+  // nahnevané oči
+  for (const sgn of [-1, 1]){ ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(sgn * r * .36 - r * .1, -r * .12, r * .2, r * .24, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#1B1533'; ctx.beginPath(); ctx.arc(sgn * r * .36 - r * .16, -r * .06, r * .1, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#1B1533'; ctx.lineWidth = 5 * U; ctx.beginPath(); ctx.moveTo(sgn * r * .6 - r * .1, -r * .46); ctx.lineTo(sgn * r * .14 - r * .1, -r * .3); ctx.stroke(); }
+  ctx.fillStyle = '#1B1533'; ctx.beginPath(); ctx.ellipse(-r * .12, r * .4, r * .32, r * (B.atk < .3 ? .2 : .1), 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#fff'; for (let k = 0; k < 4; k++){ ctx.beginPath(); ctx.moveTo(-r * .38 + k * r * .17, r * .32); ctx.lineTo(-r * .3 + k * r * .17, r * .44); ctx.lineTo(-r * .22 + k * r * .17, r * .32); ctx.fill(); }
+  ctx.restore();
+  // strely Flipzyho
+  G.shots.forEach(sh => { const k = sh.t, sx = sh.x + (x - sh.x) * k, sy = sh.y + (y - sh.y) * k - Math.sin(k * Math.PI) * 60 * U;
+    ctx.fillStyle = '#FFC23D'; ctx.beginPath(); ctx.arc(sx, sy, 9 * U, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = 'rgba(255,194,61,.3)'; ctx.beginPath(); ctx.arc(sx, sy, 16 * U, 0, Math.PI * 2); ctx.fill(); });
+}
 /* ---------- Kreslenie ---------- */
 function blob(c, x, y, r, rot, sk, sq, blink, run, mood){
   /* Flipzy: guľatý tvor s kučerou na hlave a nožičkami */
@@ -694,12 +744,15 @@ const enX = e => e.k === 'saw' ? e.x + Math.sin(e.ph * 2.2) * 38 : e.x;
 function enY(e){
   if (e.k === 'saw') return e.side === 1 ? BOT - 4 * U : TOP + 4 * U;
   if (e.k === 'rock') return TOP + 17 * U + e.yf * (BOT - TOP - 34 * U);
-  if (e.k === 'hog') return e.side === 1 ? BOT - 15 * U : TOP + 15 * U;
+  if (e.k === 'hog' || e.k === 'fb') return e.side === 1 ? BOT - 15 * U : TOP + 15 * U;
   const mid = (TOP + BOT) / 2, amp = (BOT - TOP) / 2 - 16 * U;
   return mid + Math.sin(e.ph * e.w) * amp;
 }
 function drawEnemy(e, t){
   const x = enX(e) * U, y = enY(e);
+  if (e.k === 'fb'){ const r = 14 * U, col = ZONES[G.zone % 5].line; ctx.save(); ctx.translate(x, y);
+    for (let k = 1; k < 5; k++){ ctx.globalAlpha = .5 - k * .1; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(k * 9 * U, Math.sin(t * 20 + k) * 2 * U, r * (1 - k * .15), 0, Math.PI * 2); ctx.fill(); }
+    ctx.globalAlpha = 1; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(-r * .2, -r * .1, r * .45, 0, Math.PI * 2); ctx.fill(); ctx.restore(); return; }
   if (e.k === 'saw'){ const r = 20 * U; ctx.save(); ctx.beginPath(); ctx.rect(-50, e.side === 1 ? 0 : TOP, W + 100, e.side === 1 ? BOT : H); ctx.clip();
     ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.lineWidth = 3 * U; ctx.beginPath(); ctx.moveTo((e.x - 38) * U, y); ctx.lineTo((e.x + 38) * U, y); ctx.stroke();
     ctx.translate(x, y); ctx.rotate(t * 14 * (e.side === 1 ? -1 : 1)); ctx.fillStyle = '#CBD5E1'; ctx.beginPath();
@@ -850,6 +903,7 @@ function draw(){
       const gr = ctx.createRadialGradient(-3, -3, 1, 0, 0, 10 * U); gr.addColorStop(0, '#FFE38A'); gr.addColorStop(.6, '#FFB020'); gr.addColorStop(1, '#E08A00');
       ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(0, 0, 10 * U, 0, Math.PI * 2); ctx.fill(); ctx.restore(); });
     G.en.forEach(e => drawEnemy(e, t));
+    if (G.bossLv) drawBoss(t);
     if (G.goal){ const gx = (G.goal - G.dist) * U + PX;
       if (gx < W + 60){ const sq = 14 * U; ctx.save();
         for (let yy = TOP, k = 0; yy < BOT; yy += sq, k++){ for (let j = 0; j < 2; j++){ ctx.fillStyle = (k + j) % 2 ? '#fff' : '#120F24'; ctx.fillRect(gx + j * sq, yy, sq, Math.min(sq, BOT - yy)); } }
@@ -859,6 +913,9 @@ function draw(){
       ctx.save(); ctx.translate(p.x * U, py);
       if (p.k === 'star'){ ctx.rotate(Math.sin(t * 3) * .25); const sr = r * 1.35; ctx.fillStyle = 'rgba(255,194,61,.25)'; ctx.beginPath(); ctx.arc(0, 0, sr * 1.4 + Math.sin(t * 6) * 2, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#FFC23D'; ctx.strokeStyle = '#B8650F'; ctx.lineWidth = 2 * U; ctx.beginPath(); for (let k = 0; k < 10; k++){ const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? sr * .45 : sr; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); return; }
+      if (p.k === 'bomb'){ const rr = r * 1.15; ctx.fillStyle = 'rgba(255,138,91,.25)'; ctx.beginPath(); ctx.arc(0, 0, rr * 1.6 + Math.sin(t * 8) * 3, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#2A2340'; ctx.beginPath(); ctx.arc(0, 2 * U, rr, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#FFC23D'; ctx.lineWidth = 3 * U; ctx.beginPath(); ctx.moveTo(rr * .4, -rr * .6); ctx.quadraticCurveTo(rr * .9, -rr * 1.2, rr * .6, -rr * 1.4); ctx.stroke();
+        ctx.fillStyle = Math.sin(t * 30) > 0 ? '#FFC23D' : '#FF5E8A'; ctx.beginPath(); ctx.arc(rr * .6, -rr * 1.45, 4 * U, 0, Math.PI * 2); ctx.fill(); ctx.restore(); return; }
       if (p.k === 'chest'){ const w = r * 2, h = r * 1.5; ctx.fillStyle = 'rgba(255,194,61,.2)'; ctx.beginPath(); ctx.arc(0, 0, r * 1.6 + Math.sin(t * 6) * 2, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#9A5B2B'; ctx.fillRect(-w / 2, -h / 2 + 3 * U, w, h); ctx.fillStyle = '#B9733A'; ctx.beginPath(); ctx.ellipse(0, -h / 2 + 3 * U, w / 2, h * .42, 0, Math.PI, 0); ctx.fill();
         ctx.fillStyle = '#FFC23D'; ctx.fillRect(-w / 2, -h / 2 + 2 * U, w, 3 * U); ctx.fillRect(-3 * U, -h / 2 + 4 * U, 6 * U, 8 * U); ctx.restore(); return; }
@@ -918,7 +975,7 @@ let hintT = null;
 function hideHint(){ $('hint').style.opacity = 0; }
 function start(li){
   newGame();
-  if (li != null){ const d = lvDef(li); Object.assign(G, {lv:li, goal:d.goal, base:d.base, speed:d.base, diff:d.diff, zone:d.w, rng:mulberry(li * 7919 + 17)}); $('lvpN').textContent = lvName(li); $('lvpB').style.width = '0%'; $('lvpS').textContent = '☆☆☆'; }
+  if (li != null){ const d = lvDef(li); Object.assign(G, {lv:li, goal:isBoss(li) ? 1e12 : d.goal, bossLv:isBoss(li), missOrb:0, shots:[], base:d.base, speed:d.base, diff:d.diff, zone:d.w, rng:mulberry(li * 7919 + 17)}); $('lvpN').textContent = lvName(li); $('lvpB').style.width = '0%'; $('lvpS').textContent = '☆☆☆'; }
   $('lvp').style.display = li != null ? 'flex' : 'none'; $('tbm').style.display = 'flex';
   state = 'play'; show(null); $('hud').style.display = 'flex'; musStart();
   if (Math.random() < upL('shd') * .2){ G.shield = 1; setTimeout(() => G && say('Štít na štart', '#4BE3C1'), 300); }
@@ -940,7 +997,7 @@ function gameOver(){
   $('dblRow').hidden = G.coins < 3 || G.doubled;
   $('again').className = $('revRow').hidden ? 'btn' : 'btn sec';
   $('fsc').textContent = G.score; $('fbest').textContent = SAVE.best; $('fco').textContent = G.coins;
-  $('lvOver').textContent = G.goal ? `Kolo ${lvName(G.lv)} · prešiel si ${Math.floor(Math.min(1, G.dist / G.goal) * 100)} %` : '';
+  $('lvOver').textContent = G.bossLv ? (G.boss ? `${BOSSN[Math.floor(G.lv / PER)]} mal ešte ${G.boss.hp} z ${G.boss.max} životov` : 'Šéf ťa ešte len čakal') : G.goal ? `Kolo ${lvName(G.lv)} · prešiel si ${Math.floor(Math.min(1, G.dist / G.goal) * 100)} %` : '';
   $('newb').innerHTML = nb && G.score > 0 ? '<div class="new">Nový rekord!</div>' : '';
   show('over');
 }
@@ -1005,7 +1062,7 @@ function win(){
   $('winN').textContent = 'Kolo ' + lvName(i) + ' · ' + WN[Math.floor(i / PER)];
   $('winSt').innerHTML = [0, 1, 2].map(k => `<span class="${k < G.stars ? 'on' : ''}">★</span>`).join('');
   $('winSc').textContent = G.score; $('winCo').textContent = G.coins + bonus;
-  $('winBon').textContent = bonus ? (first ? `Prvé prejdenie +${20 + i * 2}` : '') + (newSt ? `${first ? ' · ' : ''}Nové hviezdy +${newSt * 10}` : '') : (G.stars < 3 ? 'Skús nájsť všetky 3 hviezdy' : '');
+  $('winBon').textContent = bonus ? (first ? `Prvé prejdenie +${20 + i * 2}` : '') + (newSt ? `${first ? ' · ' : ''}Nové hviezdy +${newSt * 10}` : '') : (G.stars < 3 ? (G.bossLv ? 'Za 3 hviezdy nevynechaj ani jednu bombu' : 'Skús nájsť všetky 3 hviezdy') : '');
   $('nextLv').hidden = i + 1 >= NLV; $('nextLv').textContent = i + 1 < NLV && (i + 1) % PER === 0 ? 'Ďalší svet' : 'Ďalšie kolo';
   setTimeout(() => { show('winOv'); if (lv.up){ $('lvN').textContent = lv.l; $('lvR').textContent = lv.reward; setTimeout(() => $('lvOv').classList.add('on'), 400); } }, 700);
 }
@@ -1015,10 +1072,10 @@ function renderMap(){
     let st = 0, row = '';
     for (let k = 0; k < PER; k++){ const i = w * PER + k, open = lvOpen(i), s = lvs[i];
       if (s) st += s;
-      row += `<button data-l="${i}" class="${open ? '' : 'lock'}${open && s == null ? ' cur' : ''}">${open ? k + 1 : '🔒'}<small>${s != null ? '★'.repeat(s) + '☆'.repeat(3 - s) : ''}</small></button>`; }
+      row += `<button data-l="${i}" class="${open ? '' : 'lock'}${open && s == null ? ' cur' : ''}">${open ? (isBoss(i) ? '👑' : k + 1) : '🔒'}<small>${s != null ? '★'.repeat(s) + '☆'.repeat(3 - s) : ''}</small></button>`; }
     h += `<div class="wrow"><h3>${w + 1}. ${WN[w]}<small>★ ${st}/${PER * 3}</small></h3><div class="lvs">${row}</div></div>`;
   }
-  $('wmap').innerHTML = h; $('mapSub').textContent = `Prejdi kolo až do cieľa. V každom kole sú schované 3 hviezdy. Máš ★ ${lvStars()} z ${NLV * 3}.`;
+  $('wmap').innerHTML = h; $('mapSub').textContent = `V každom kole sú schované 3 hviezdy. V 6. kole 👑 čaká šéf: zbieraj bomby a hádž ich po ňom. Máš ★ ${lvStars()} z ${NLV * 3}.`;
   $('wmap').querySelectorAll('button').forEach(b => b.onclick = e => { e.stopPropagation(); const i = +b.dataset.l; if (lvOpen(i)) start(i); });
 }
 $('mapBtn').onclick = e => { e.stopPropagation(); renderMap(); show('mapOv'); };
