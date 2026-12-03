@@ -107,7 +107,7 @@ h1{margin:0;font-size:72px;line-height:.9;letter-spacing:-1px;background:linear-
   <div class="row"><button class="btn" id="play">Hrať</button></div>
   <div class="row"><button class="btn sec" id="mapBtn" style="background:linear-gradient(135deg,rgba(255,194,61,.25),rgba(255,94,138,.25))">★ Svety a kolá</button><button class="btn sec" id="misBtn" style="position:relative">Denné misie<span class="dot" id="misDot" hidden></span></button></div>
   <div class="row" style="gap:18px;color:var(--m);font-weight:600"><span>Rekord <b id="best" style="color:var(--t)">0</b></span><span class="tot"><i class="coin"></i><span id="tot">0</span></span></div>
-  <div style="position:absolute;bottom:calc(env(safe-area-inset-bottom) + 14px);left:0;right:0;text-align:center;color:#6B6590;font-size:13px;font-weight:600">verzia 11</div>
+  <div style="position:absolute;bottom:calc(env(safe-area-inset-bottom) + 14px);left:0;right:0;text-align:center;color:#6B6590;font-size:13px;font-weight:600">verzia 12</div>
 </div>
 
 <div class="ov" id="over">
@@ -334,6 +334,9 @@ function flip(){
   hideHint();
 }
 
+const rings = [];
+function ring(x, y, col, r){ rings.push({x, y, col, r:r * U, t:0}); }
+let flash = 0;
 function boom(x, y, col, n, sp){
   for (let i = 0; i < n; i++){ const a = Math.random() * Math.PI * 2, s = (sp || 200) * (.3 + Math.random());
     particles.push({x, y, vx:Math.cos(a) * s, vy:Math.sin(a) * s, life:.5 + Math.random() * .4, t:0, col, r:2 + Math.random() * 3}); }
@@ -421,7 +424,7 @@ function fakeAd(done){
 }
 
 function die(){
-  G.alive = false; shake = 14; sDie(); buzz([40, 30, 60]);
+  G.alive = false; shake = 14; flash = 1; ring(PX, G.y, '#fff', 60); sDie(); buzz([40, 30, 60]);
   boom(PX, G.y, SKINS[SAVE.skin].c1, 34, 320);
   setTimeout(gameOver, 700);
 }
@@ -433,6 +436,7 @@ function update(dt){
     G.tutSlow = !!(o && o.side === G.side && o.x - px < 130);
   } else G.tutSlow = false;
   if (G.alive){
+    G.happy = Math.max(0, (G.happy || 0) - dt);
     G.speed = G.goal ? G.base + 90 * Math.min(1, G.dist / G.goal) : Math.min(520, 240 + G.t * 2.2);
     { const st = G.goal ? Math.floor(G.dist / G.goal * 3) : Math.floor(G.t / 20); if (st > (G.spd || 0) && (G.goal ? st < 3 : G.speed < 520)){ G.spd = st; say('Rýchlejšie!', '#FF8A5B'); beep(520, .1, 'triangle', .1, 900); } }
     const dx = G.speed * (G.turbo > 0 ? 1.4 : 1) * dt * U;
@@ -476,7 +480,7 @@ function update(dt){
       const my = G.magnet > 0 ? G.y + (cy - G.y) * Math.max(0, 1 - (c.mag || 0)) : cy;
       c.dy = my - cy;
       if (Math.abs(c.x - px) * U < R * 1.3 && Math.abs(my - G.y) < R * 1.4){
-        c.got = true; G.coins += G.turbo > 0 ? 2 : 1; mprog('coins', G.coins); if (G.turbo <= 0 && ++G.chain >= TURBO_N){ G.chain = 0; G.turbo = 5; say('TURBO!', '#FFC23D', true); shake = 6; buzz([20, 30, 20]); beep(440, .1, 'sawtooth', .08, 880); setTimeout(() => beep(660, .2, 'sawtooth', .08, 1320), 100); } sCoin(); boom(c.x * U, my, '#FFC23D', 10, 140);
+        c.got = true; G.happy = .35; ring(c.x * U, my, '#FFC23D', 26); G.coins += G.turbo > 0 ? 2 : 1; mprog('coins', G.coins); if (G.turbo <= 0 && ++G.chain >= TURBO_N){ G.chain = 0; G.turbo = 5; say('TURBO!', '#FFC23D', true); shake = 6; buzz([20, 30, 20]); beep(440, .1, 'sawtooth', .08, 880); setTimeout(() => beep(660, .2, 'sawtooth', .08, 1320), 100); } sCoin(); boom(c.x * U, my, '#FFC23D', 10, 140);
       }
     }
     for (const e of G.en){
@@ -505,9 +509,9 @@ function update(dt){
       const py = p.side === 1 ? BOT - R : TOP + R;
       if (Math.abs(p.x - px) * U < R * 1.5 && Math.abs(py - G.y) < R * 1.5){
         p.got = true; beep(660, .12, 'triangle', .14, 1320); buzz(20); mprog('pw', 1);
-        if (p.k === 'star'){ G.stars++; say('Hviezda ' + G.stars + '/3', '#FFC23D', true); boom(PX, G.y, '#FFC23D', 26, 220); beep(988, .1, 'triangle', .14); setTimeout(() => beep(1319, .2, 'triangle', .14), 90); }
+        if (p.k === 'star'){ G.stars++; ring(PX, G.y, '#FFC23D', 50); G.happy = 1; say('Hviezda ' + G.stars + '/3', '#FFC23D', true); boom(PX, G.y, '#FFC23D', 26, 220); beep(988, .1, 'triangle', .14); setTimeout(() => beep(1319, .2, 'triangle', .14), 90); }
         else if (p.k === 'shield'){ G.shield = true; say('Štít', '#4BE3C1'); boom(PX, G.y, '#4BE3C1', 16, 180); }
-        else if (p.k === 'chest'){ const n = 15 + Math.floor(Math.random() * 16); G.coins += n; say('Truhlica +' + n + ' mincí', '#FFC23D'); boom(PX, G.y, '#FFC23D', 30, 240); sCoin(); }
+        else if (p.k === 'chest'){ ring(PX, G.y, '#FFC23D', 50); G.happy = 1; const n = 15 + Math.floor(Math.random() * 16); G.coins += n; say('Truhlica +' + n + ' mincí', '#FFC23D'); boom(PX, G.y, '#FFC23D', 30, 240); sCoin(); }
         else { G.magnet = 8; say('Magnet 8 s', '#FF6B6B'); boom(PX, G.y, '#FF6B6B', 16, 180); }
       }
     }
@@ -532,7 +536,7 @@ function update(dt){
 }
 
 /* ---------- Kreslenie ---------- */
-function blob(c, x, y, r, rot, sk, sq, blink, run){
+function blob(c, x, y, r, rot, sk, sq, blink, run, mood){
   /* Flipzy: guľatý tvor s kučerou na hlave a nožičkami */
   c.save(); c.translate(x, y); c.rotate(rot);
   const s = sq || 0; c.scale(1 + s * .22, 1 - s * .22);
@@ -553,12 +557,16 @@ function blob(c, x, y, r, rot, sk, sq, blink, run){
   // oči
   const e = sk.eye || '#fff';
   [[-.26, -.12, .25], [.3, -.12, .27]].forEach(([ex, ey, er]) => {
+    if (mood === 'happy'){ c.strokeStyle = '#1B1533'; c.lineWidth = r * .08; c.lineCap = 'round'; c.beginPath(); c.arc(r * ex, r * ey + r * .06, r * er * .6, 1.15 * Math.PI, 1.85 * Math.PI); c.stroke(); return; }
+    if (mood === 'scared') er *= 1.18;
     c.fillStyle = e; c.beginPath(); c.ellipse(r * ex, r * ey, r * er * .85, blink ? r * .04 : r * er, 0, 0, Math.PI * 2); c.fill();
-    if (!blink){ c.fillStyle = '#1B1533'; c.beginPath(); c.arc(r * ex + r * .07, r * ey + r * .02, r * er * .5, 0, Math.PI * 2); c.fill();
+    if (!blink){ c.fillStyle = '#1B1533'; c.beginPath(); c.arc(r * ex + r * .07, r * ey + r * .02, r * er * (mood === 'scared' ? .3 : .5), 0, Math.PI * 2); c.fill();
       c.fillStyle = '#fff'; c.beginPath(); c.arc(r * ex + r * .11, r * ey - r * .06, r * er * .18, 0, Math.PI * 2); c.fill(); }
   });
   // úsmev a líčka
-  c.strokeStyle = '#1B1533'; c.lineWidth = r * .07; c.beginPath(); c.arc(r * .05, r * .14, r * .16, .25 * Math.PI, .75 * Math.PI); c.stroke();
+  if (mood === 'happy'){ c.fillStyle = '#1B1533'; c.beginPath(); c.arc(r * .05, r * .1, r * .2, 0, Math.PI); c.fill(); c.fillStyle = '#FF7A9A'; c.beginPath(); c.arc(r * .05, r * .2, r * .09, 0, Math.PI); c.fill(); }
+  else if (mood === 'scared'){ c.fillStyle = '#1B1533'; c.beginPath(); c.ellipse(r * .05, r * .2, r * .08, r * .11, 0, 0, Math.PI * 2); c.fill(); }
+  else { c.strokeStyle = '#1B1533'; c.lineWidth = r * .07; c.beginPath(); c.arc(r * .05, r * .14, r * .16, .25 * Math.PI, .75 * Math.PI); c.stroke(); }
   c.fillStyle = 'rgba(255,120,150,.5)'; c.beginPath(); c.ellipse(-r * .52, r * .14, r * .12, r * .07, 0, 0, Math.PI * 2); c.ellipse(r * .6, r * .14, r * .12, r * .07, 0, 0, Math.PI * 2); c.fill();
   c.restore();
 }
@@ -620,11 +628,63 @@ function spikes(x, side, len, hw){
   ctx.globalAlpha = .2; ctx.fillStyle = Z().sp1; ctx.fillRect(x * U - 4, side === 1 ? y0 - 4 : y0, (len * 22) * U + 8, 4); ctx.globalAlpha = 1;
 }
 
+const hsh = i => { const v = Math.sin(i * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
+// opakujúce sa prvky s paralaxou: fn(x, i) pre každý prvok na obrazovke
+function tiles(sp, f, off, fn){ const o = off * f, i0 = Math.floor(o / sp) - 1; for (let i = i0; i < i0 + W / sp + 3; i++) fn(i * sp - o, i); }
+function drawScene(z, off, t){
+  const c = ctx, mid = (TOP + BOT) / 2, u = U;
+  c.save();
+  if (z === 0){ // Neónové mesto: mrakodrapy s oknami hore aj dole
+    [[.12, 70, .35], [.3, 52, .6]].forEach(([f, sp, a], L) => tiles(sp * u, f, off, (x, i) => {
+      const w = (sp - 8) * u, h = (40 + hsh(i + L * 99) * 90) * u;
+      [[H - h, 1], [0, -1]].forEach(([y, d]) => { const hh = d === 1 ? h : h * .7, yy = d === 1 ? y : 0;
+        c.fillStyle = L ? 'rgba(46,20,80,.9)' : 'rgba(30,16,60,.8)'; c.fillRect(x, yy, w, hh);
+        for (let wy = 8 * u; wy < hh - 6 * u; wy += 12 * u) for (let wx = 6 * u; wx < w - 6 * u; wx += 10 * u)
+          if (hsh(i * 31 + wy + wx * 7) > .55){ c.fillStyle = hsh(i + wx) > .5 ? `rgba(255,94,138,${a})` : `rgba(255,194,61,${a * .8})`; c.fillRect(x + wx, yy + (d === 1 ? wy : hh - wy - 5 * u), 4 * u, 5 * u); } });
+    }));
+    c.strokeStyle = `rgba(255,94,138,${.25 + .1 * Math.sin(t * 3)})`; c.lineWidth = 1.5 * u;
+    tiles(160 * u, .5, off, (x, i) => { if (hsh(i) > .5){ c.beginPath(); c.arc(x, mid + (hsh(i + 5) - .5) * (BOT - TOP) * .6, 22 * u, 0, Math.PI * 2); c.stroke(); } });
+  } else if (z === 1){ // Oceán: riasy, bubliny, ryby
+    tiles(46 * u, .4, off, (x, i) => { const h = (50 + hsh(i) * 70) * u; c.strokeStyle = 'rgba(45,212,191,.35)'; c.lineWidth = 5 * u; c.lineCap = 'round'; c.beginPath(); c.moveTo(x, H);
+      for (let k = 1; k <= 6; k++) c.lineTo(x + Math.sin(t * 1.6 + i + k * .7) * 7 * u * k / 6, H - h * k / 6); c.stroke(); });
+    tiles(90 * u, .25, off, (x, i) => { const fy = TOP + (hsh(i + 3) * .8 + .1) * (BOT - TOP); if (hsh(i + 9) < .45){ const fx = x + Math.sin(t + i) * 10 * u; c.fillStyle = 'rgba(125,211,252,.22)';
+      c.beginPath(); c.ellipse(fx, fy, 11 * u, 6 * u, 0, 0, Math.PI * 2); c.fill(); c.beginPath(); c.moveTo(fx + 9 * u, fy); c.lineTo(fx + 17 * u, fy - 6 * u); c.lineTo(fx + 17 * u, fy + 6 * u); c.fill(); } });
+    for (let i = 0; i < 26; i++){ const bx = ((hsh(i) * W - off * .2) % W + W) % W, by = H - ((t * (25 + hsh(i + 1) * 40) * u + hsh(i + 2) * H) % H), r = (2 + hsh(i + 4) * 4) * u;
+      c.strokeStyle = 'rgba(186,230,253,.4)'; c.lineWidth = 1.2 * u; c.beginPath(); c.arc(bx + Math.sin(t * 2 + i) * 4 * u, by, r, 0, Math.PI * 2); c.stroke(); }
+    const gl = c.createLinearGradient(0, 0, 0, TOP); gl.addColorStop(0, 'rgba(125,211,252,.12)'); gl.addColorStop(1, 'rgba(125,211,252,0)'); c.fillStyle = gl; c.fillRect(0, 0, W, TOP);
+  } else if (z === 2){ // Láva: lávové jazero, kvaple, iskry
+    const ly = H - 40 * u; c.fillStyle = '#FF5A1F'; c.beginPath(); c.moveTo(0, H);
+    for (let x = 0; x <= W + 10; x += 10) c.lineTo(x, ly + Math.sin(x * .03 + t * 2 + off * .004) * 6 * u); c.lineTo(W, H); c.fill();
+    const lg = c.createLinearGradient(0, ly - 80 * u, 0, H); lg.addColorStop(0, 'rgba(255,90,31,0)'); lg.addColorStop(1, 'rgba(255,90,31,.35)'); c.fillStyle = lg; c.fillRect(0, ly - 80 * u, W, 80 * u + 40 * u);
+    c.fillStyle = '#FFB020'; for (let x = 0; x < W; x += 34) { const bx = (x - off * .3 % 34 + W) % W; c.globalAlpha = .5 + .5 * Math.sin(t * 3 + x); c.fillRect(bx, ly + 10 * u + Math.sin(x) * 4 * u, 6 * u, 2 * u); } c.globalAlpha = 1;
+    tiles(38 * u, .3, off, (x, i) => { const h = (20 + hsh(i) * 60) * u; c.fillStyle = 'rgba(70,24,18,.95)'; c.beginPath(); c.moveTo(x, 0); c.lineTo(x + 30 * u, 0); c.lineTo(x + 15 * u, h); c.fill();
+      if (hsh(i + 7) > .7){ c.fillStyle = 'rgba(255,122,26,.7)'; c.beginPath(); c.arc(x + 15 * u, h + ((t * 40 + i * 20) % 60) * u, 2.5 * u, 0, Math.PI * 2); c.fill(); } });
+    for (let i = 0; i < 22; i++){ const ex = ((hsh(i) * W - off * .15) % W + W) % W, ey = H - ((t * (30 + hsh(i + 1) * 50) * u + hsh(i + 2) * H) % H);
+      c.fillStyle = `rgba(255,${120 + hsh(i) * 100 | 0},40,${.4 + .4 * Math.sin(t * 6 + i)})`; c.fillRect(ex + Math.sin(t + i) * 6 * u, ey, 2.5 * u, 2.5 * u); }
+  } else if (z === 3){ // Džungľa: liany, listy, kríky, svetlušky
+    tiles(42 * u, .35, off, (x, i) => { const h = (30 + hsh(i) * (TOP / u - 20)) * u; c.strokeStyle = 'rgba(34,120,70,.8)'; c.lineWidth = 3 * u; c.beginPath(); c.moveTo(x, 0);
+      c.quadraticCurveTo(x + Math.sin(t + i) * 10 * u, h / 2, x + Math.sin(t * 1.3 + i) * 4 * u, h); c.stroke();
+      for (let k = 1; k < 4; k++){ const ly = h * k / 4, lx = x + Math.sin(t + i) * 6 * u * k / 4; c.fillStyle = k % 2 ? 'rgba(74,222,128,.55)' : 'rgba(34,197,94,.5)'; c.beginPath(); c.ellipse(lx + (k % 2 ? 6 : -6) * u, ly, 7 * u, 3.5 * u, k % 2 ? .5 : -.5, 0, Math.PI * 2); c.fill(); } });
+    tiles(36 * u, .4, off, (x, i) => { const r = (16 + hsh(i) * 18) * u; c.fillStyle = i % 2 ? 'rgba(22,101,52,.9)' : 'rgba(21,128,61,.85)'; c.beginPath(); c.arc(x, H - r * .3, r, Math.PI, 0); c.fill(); });
+    for (let i = 0; i < 18; i++){ const fx = ((hsh(i) * W - off * .1 + Math.sin(t * .7 + i) * 30 * u) % W + W) % W, fy = TOP + hsh(i + 3) * (BOT - TOP) + Math.cos(t + i) * 20 * u;
+      const a = .3 + .5 * Math.max(0, Math.sin(t * 2 + i * 1.7)); c.fillStyle = `rgba(253,230,138,${a})`; c.beginPath(); c.arc(fx, fy, 2.2 * u, 0, Math.PI * 2); c.fill(); c.fillStyle = `rgba(253,230,138,${a * .2})`; c.beginPath(); c.arc(fx, fy, 7 * u, 0, Math.PI * 2); c.fill(); }
+  } else { // Vesmír: planéty, hmloviny, trblietavé hviezdy
+    const neb = c.createRadialGradient(W * .7, TOP * .5, 0, W * .7, TOP * .5, W * .6); neb.addColorStop(0, 'rgba(192,132,252,.22)'); neb.addColorStop(1, 'rgba(192,132,252,0)'); c.fillStyle = neb; c.fillRect(0, 0, W, H);
+    tiles(220 * u, .08, off, (x, i) => { const top = hsh(i) > .5, r = (14 + hsh(i + 1) * 26) * u, py = top ? (TOP * (.3 + hsh(i + 2) * .4)) : (BOT + (H - BOT) * (.3 + hsh(i + 2) * .4));
+      const cols = [['#F0ABFC', '#7E22CE'], ['#7DD3FC', '#1D4ED8'], ['#FDBA74', '#C2410C'], ['#86EFAC', '#15803D']][i & 3 < 0 ? 0 : ((i % 4) + 4) % 4];
+      const gp = c.createRadialGradient(x - r * .4, py - r * .4, r * .1, x, py, r); gp.addColorStop(0, cols[0]); gp.addColorStop(1, cols[1]); c.fillStyle = gp; c.globalAlpha = .85; c.beginPath(); c.arc(x, py, r, 0, Math.PI * 2); c.fill();
+      if (hsh(i + 3) > .5){ c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 2 * u; c.beginPath(); c.ellipse(x, py, r * 1.7, r * .45, -.3, 0, Math.PI * 2); c.stroke(); } c.globalAlpha = 1; });
+    for (let i = 0; i < 40; i++){ const sx = ((hsh(i) * W - off * (.05 + hsh(i + 1) * .1)) % W + W) % W, sy = hsh(i + 2) * H, a = .3 + .6 * Math.max(0, Math.sin(t * (1 + hsh(i) * 3) + i));
+      c.fillStyle = `rgba(255,255,255,${a})`; c.fillRect(sx, sy, 1.5 * u, 1.5 * u); if (a > .8){ c.fillRect(sx - 3 * u, sy + .5 * u, 7.5 * u, .6 * u); c.fillRect(sx + .5 * u, sy - 3 * u, .6 * u, 7.5 * u); } }
+  }
+  c.restore();
+}
 function draw(){
   const t = performance.now() / 1000;
   ctx.save();
   if (shake) ctx.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake);
-  const bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#1B1538'); bg.addColorStop(.5, '#120F24'); bg.addColorStop(1, '#1A1236');
+  const BGS = [['#1B1538', '#120F24', '#1A1236'], ['#0C2340', '#081A2E', '#0B2A3F'], ['#2A0F0C', '#1A0A08', '#331208'], ['#0D2A1C', '#0A1C14', '#0F2E1E'], ['#160B2E', '#0A0618', '#1A0D33']][(G ? G.zone : 0) % 5];
+  const bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, BGS[0]); bg.addColorStop(.5, BGS[1]); bg.addColorStop(1, BGS[2]);
   ctx.fillStyle = bg; ctx.fillRect(-20, -20, W + 40, H + 40);
   const off = G ? G.dist * U : t * 60;
   stars.forEach(s => { const x = ((s.x * W - off * s.z * .15) % W + W) % W; ctx.fillStyle = `rgba(255,255,255,${.15 + s.z * .35})`; ctx.fillRect(x, s.y * H, s.z * 2, s.z * 2); });
@@ -637,6 +697,8 @@ function draw(){
     for (let x = -((off) % 48); x < W; x += 48) ctx.fillRect(x, dir === 1 ? y + 14 : y - 22, 26, 8);
   };
   lane(BOT, 1); lane(TOP, -1);
+  drawScene((G ? G.zone : 0) % ZONES.length, off, t);
+  ctx.fillStyle = Z().line; ctx.fillRect(0, BOT - 2, W, 4); ctx.fillRect(0, TOP - 2, W, 4);
   if (G){
     G.obs.forEach(o => spikes(o.x, o.side, o.len, spikeH(o)));
     G.lz.forEach(l => { const st = lzSide(l), x = l.x * U, mid = (TOP + BOT) / 2;
@@ -678,7 +740,10 @@ function draw(){
         ctx.strokeStyle = `rgba(255,194,61,${.5 + .3 * Math.sin(t * 25)})`; ctx.lineWidth = 3 * U; ctx.beginPath(); ctx.arc(PX, G.y, R * 1.5, 0, Math.PI * 2); ctx.stroke(); }
       ctx.fillStyle = SKINS[SAVE.skin].c1 + '33';
       for (let i = 1; i < 5; i++) { ctx.beginPath(); ctx.arc(PX - i * 9 * U, G.y, R * (1 - i * .16), 0, Math.PI * 2); ctx.fill(); }
-      blob(ctx, PX, G.y, R, G.rot + G.spin * (G.side === -1 ? 1 : -1), SKINS[SAVE.skin], G.squash, (t % 3.2) < .12, G.flipping ? 0 : G.dist * .09);
+      const pxw = PX / U, danger = !G.flipping && G.turbo <= 0 && (G.obs.some(o => o.side === G.side && o.x > pxw && o.x - pxw < 95) || G.en.some(e => e.x > pxw && e.x - pxw < 95 && (e.k === 'bee' || e.side === G.side)));
+      const mood = G.happy > 0 || G.turbo > 0 ? 'happy' : danger ? 'scared' : '';
+      blob(ctx, PX, G.y, R, G.rot + G.spin * (G.side === -1 ? 1 : -1), SKINS[SAVE.skin], G.squash, mood ? false : (t % 3.2) < .12, G.flipping ? 0 : G.dist * .09, mood);
+      if (danger && Math.sin(t * 14) > 0){ ctx.fillStyle = '#7DD3FC'; ctx.beginPath(); ctx.ellipse(PX + R * .8, G.y - R * .9 * G.side, R * .1, R * .16, 0, 0, Math.PI * 2); ctx.fill(); }
     }
   } else {
     // menu: postavička beží
@@ -692,8 +757,13 @@ function draw(){
     ctx.globalAlpha = a; ctx.fillStyle = x.col; ctx.textAlign = 'center';
     ctx.font = `700 ${(x.big ? 34 : 22) * U * (0.6 + .4 * sc)}px Fredoka, sans-serif`;
     ctx.fillText(x.s, W / 2, (x.big ? H / 2 : (TOP + BOT) / 2 + 40 * U) - x.t * 30 * U + i * 30 * U); ctx.globalAlpha = 1; });
+  for (let i = rings.length - 1; i >= 0; i--){ const g = rings[i]; g.t += 1 / 60; if (g.t > .4){ rings.splice(i, 1); continue; } const k = g.t / .4;
+    ctx.globalAlpha = 1 - k; ctx.strokeStyle = g.col; ctx.lineWidth = 3 * U * (1 - k) + .5; ctx.beginPath(); ctx.arc(g.x, g.y, g.r * (.3 + k), 0, Math.PI * 2); ctx.stroke(); }
+  ctx.globalAlpha = 1;
+  if (G && G.turbo > 0){ ctx.strokeStyle = 'rgba(255,255,255,.25)'; ctx.lineWidth = 2 * U; for (let i = 0; i < 10; i++){ const ly = TOP + hsh(i + Math.floor(t * 12)) * (BOT - TOP), lx = W - ((t * 1400 + i * 137) % (W + 200)); ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx + 60 * U, ly); ctx.stroke(); } }
   particles.forEach(p => { ctx.globalAlpha = Math.max(0, 1 - p.t / p.life); ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); });
   ctx.globalAlpha = 1; ctx.restore();
+  if (flash > 0){ ctx.fillStyle = `rgba(255,255,255,${flash * .5})`; ctx.fillRect(0, 0, W, H); flash = Math.max(0, flash - .06); }
 }
 
 function loop(ts){
