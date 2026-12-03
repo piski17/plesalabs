@@ -108,7 +108,7 @@ h1{margin:0;font-size:72px;line-height:.9;letter-spacing:-1px;background:linear-
   <div class="row"><button class="btn sec" id="mapBtn" style="background:linear-gradient(135deg,rgba(255,194,61,.25),rgba(255,94,138,.25))">★ Svety a kolá</button><button class="btn sec" id="misBtn" style="position:relative">Denné misie<span class="dot" id="misDot" hidden></span></button></div>
   <div class="row"><button class="btn sec" id="upBtn">⚡ Vylepšenia</button><button class="btn sec" id="achBtn" style="position:relative">🏆 Úspechy<span class="dot" id="achDot" hidden></span></button></div>
   <div class="row" style="gap:18px;color:var(--m);font-weight:600"><span>Rekord <b id="best" style="color:var(--t)">0</b></span><span class="tot"><i class="coin"></i><span id="tot">0</span></span></div>
-  <div style="position:absolute;bottom:calc(env(safe-area-inset-bottom) + 14px);left:0;right:0;text-align:center;color:#6B6590;font-size:13px;font-weight:600">verzia 14</div>
+  <div style="position:absolute;bottom:calc(env(safe-area-inset-bottom) + 14px);left:0;right:0;text-align:center;color:#6B6590;font-size:13px;font-weight:600">verzia 15</div>
 </div>
 
 <div class="ov" id="over">
@@ -167,6 +167,7 @@ h1{margin:0;font-size:72px;line-height:.9;letter-spacing:-1px;background:linear-
   <div class="big" style="font-size:40px">Nastavenia</div>
   <div class="misl">
     <button class="tgl" id="tSnd"><span>Zvuky</span><i></i></button>
+    <button class="tgl" id="tMus"><span>Hudba</span><i></i></button>
     <button class="tgl" id="tVib"><span>Vibrácie</span><i></i></button>
     <button class="tgl" id="tTut"><span>Zopakovať návod</span><b>›</b></button>
   </div>
@@ -234,6 +235,41 @@ function beep(f, d, type, vol, slide){
     o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d);
   } catch(e){}
 }
+/* ---------- Hudba: každý svet má vlastnú melódiu ---------- */
+const MUS = [
+  {bpm:120, root:57, sc:[0, 2, 3, 5, 7, 8, 10], prog:[0, 5, 3, 4], bw:'sawtooth', lw:'square', arp:[0, 2, 4, 7, 4, 2, 0, 4], lm:[1,0,1,0,1,0,1,1], k4:false},
+  {bpm:104, root:60, sc:[0, 2, 4, 7, 9], prog:[0, 3, 2, 4], bw:'triangle', lw:'sine', arp:[0, 2, 4, 2, 5, 4, 2, 1], lm:[1,0,0,1,0,1,0,0], k4:false},
+  {bpm:136, root:52, sc:[0, 1, 3, 5, 7, 8, 10], prog:[0, 0, 5, 6], bw:'sawtooth', lw:'sawtooth', arp:[0, 0, 4, 0, 6, 0, 4, 2], lm:[1,1,0,1,1,0,1,0], k4:true},
+  {bpm:112, root:62, sc:[0, 2, 3, 5, 7, 9, 10], prog:[0, 6, 5, 6], bw:'triangle', lw:'triangle', arp:[0, 4, 2, 4, 6, 4, 2, 4], lm:[1,0,1,1,0,1,1,0], k4:false},
+  {bpm:126, root:55, sc:[0, 2, 4, 6, 7, 9, 11], prog:[0, 4, 5, 3], bw:'square', lw:'sine', arp:[0, 4, 7, 9, 7, 4, 2, 4], lm:[1,1,1,1,1,1,1,1], k4:true}
+];
+let musT = null, musStep = 0, musNext = 0, musG = null, noiseB = null;
+const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+function mNote(m, t, d, type, vol){ const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.setValueAtTime(mtof(m), t);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g); g.connect(musG); o.start(t); o.stop(t + d + .02); }
+function mKick(t){ const o = AC.createOscillator(), g = AC.createGain(); o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(40, t + .12); g.gain.setValueAtTime(.5, t); g.gain.exponentialRampToValueAtTime(.001, t + .15); o.connect(g); g.connect(musG); o.start(t); o.stop(t + .16); }
+function mHat(t, v){ if (!noiseB){ noiseB = AC.createBuffer(1, AC.sampleRate * .05, AC.sampleRate); const d = noiseB.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const n = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); n.buffer = noiseB; f.type = 'highpass'; f.frequency.value = 7000; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + .04); n.connect(f); f.connect(g); g.connect(musG); n.start(t); }
+function musTick(){
+  if (!AC) return; const M = MUS[(G ? G.zone : 0) % MUS.length], st = 60 / M.bpm / 4;
+  const deg = i => { const L = M.sc.length; return M.sc[((i % L) + L) % L] + 12 * Math.floor(i / L); };
+  while (musNext < AC.currentTime + .15){
+    const i = musStep % 16, bar = Math.floor(musStep / 16) % 4, d = M.prog[bar], t = musNext, boss = G && G.boss;
+    if (i % 8 === 0 || (M.k4 || boss) && i % 4 === 0) mKick(t);
+    if (i % 4 === 2) mHat(t, .12); else if (boss && i % 2) mHat(t, .05);
+    if ([0, 3, 6, 8, 11, 14].includes(i)) mNote(M.root - 12 + deg(d), t, st * 1.6, M.bw, .09);
+    if (i % 2 === 0 && M.lm[(i / 2) % 8]) mNote(M.root + 12 + deg(d + M.arp[(i / 2 + bar * 2) % 8]) + (boss ? 1 : 0), t, st * 1.4, M.lw, .045);
+    if (i === 0) mNote(M.root + deg(d + 2), t, st * 14, 'sine', .03);
+    musStep++; musNext += st * (G && G.turbo > 0 ? .8 : 1);
+  }
+}
+function musStart(){
+  if (SAVE.mus === false || !SAVE.snd) return;
+  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume();
+    if (!musG){ musG = AC.createGain(); musG.gain.value = .55; musG.connect(AC.destination); }
+    musStop(); musStep = 0; musNext = AC.currentTime + .05; musT = setInterval(musTick, 50); musTick(); } catch(e){}
+}
+function musStop(){ if (musT){ clearInterval(musT); musT = null; } }
 const sFlip = () => beep(520, .09, 'triangle', .12, 760);
 const sCoin = () => { beep(990, .07, 'square', .07); setTimeout(() => beep(1320, .1, 'square', .07), 60); };
 const sDie = () => beep(300, .45, 'sawtooth', .14, 60);
@@ -884,11 +920,12 @@ function start(li){
   newGame();
   if (li != null){ const d = lvDef(li); Object.assign(G, {lv:li, goal:d.goal, base:d.base, speed:d.base, diff:d.diff, zone:d.w, rng:mulberry(li * 7919 + 17)}); $('lvpN').textContent = lvName(li); $('lvpB').style.width = '0%'; $('lvpS').textContent = '☆☆☆'; }
   $('lvp').style.display = li != null ? 'flex' : 'none'; $('tbm').style.display = 'flex';
-  state = 'play'; show(null); $('hud').style.display = 'flex';
+  state = 'play'; show(null); $('hud').style.display = 'flex'; musStart();
   if (Math.random() < upL('shd') * .2){ G.shield = 1; setTimeout(() => G && say('Štít na štart', '#4BE3C1'), 300); }
   $('hint').style.opacity = 1; clearTimeout(hintT); hintT = setTimeout(hideHint, 2500);
 }
 function gameOver(){
+  musStop();
   state = 'over'; $('hud').style.display = 'none'; $('lvp').style.display = 'none'; $('tbm').style.display = 'none';
   const nb = !G.goal && G.score > SAVE.best; if (nb) SAVE.best = G.score;
   if (!G.revived || !G.counted){ mprog('games', 1); G.counted = true; }
@@ -908,7 +945,7 @@ function gameOver(){
   show('over');
 }
 let view = SAVE.skin;
-function menu(){ $('tbm').style.display = 'none'; TOP = TOP0; BOT = BOT0;
+function menu(){ musStop(); $('tbm').style.display = 'none'; TOP = TOP0; BOT = BOT0;
   state = 'menu'; G = null; $('hud').style.display = 'none'; view = SAVE.skin; drawSkin(); show('menu');
   $('best').textContent = SAVE.best; $('tot').textContent = SAVE.coins; misBadge(); achBadge(); lvBar();
   if (!arguments[0]) dailyCheck();
@@ -936,13 +973,14 @@ $('revive').onclick = e => { e.stopPropagation();
   SAVE.coins -= 50; store(); G.revived = true; G.alive = true; G.inv = 2;
   const px = PX / U; G.obs = G.obs.filter(o => o.x > px + 160 || o.x + o.len * 22 < px - 20); G.en = G.en.filter(e => e.x > px + 220 || e.x < px - 30); G.lz = G.lz.filter(l => l.x > px + 200 || l.x < px - 30);
   G.y = G.side === 1 ? BOT - R : TOP + R; G.vy = 0; G.flipping = false;
-  state = 'play'; show(null); $('hud').style.display = 'flex'; $('tbm').style.display = 'flex'; last = 0; say('Ideme ďalej!', '#FFC23D');
+  state = 'play'; show(null); $('hud').style.display = 'flex'; $('tbm').style.display = 'flex'; last = 0; musStart(); say('Ideme ďalej!', '#FFC23D');
 };
 $('reviveAd').onclick = e => { e.stopPropagation(); if (G.revived) return; fakeAd(() => { SAVE.coins += 50; store(); $('revive').hidden = false; $('revive').click(); }); };
 $('dbl').onclick = e => { e.stopPropagation(); if (G.doubled) return; fakeAd(() => { G.doubled = true; SAVE.coins += G.coins; store(); $('fco').textContent = G.coins * 2; $('dblRow').hidden = true; sCoin(); }); };
 $('lvOk').onclick = e => { e.stopPropagation(); $('lvOv').classList.remove('on'); };
-function setUI(){ $('tSnd').classList.toggle('on', SAVE.snd !== false); $('tVib').classList.toggle('on', SAVE.vib !== false); }
+function setUI(){ $('tMus').classList.toggle('on', SAVE.mus !== false); $('tSnd').classList.toggle('on', SAVE.snd !== false); $('tVib').classList.toggle('on', SAVE.vib !== false); }
 $('setBtn').onclick = e => { e.stopPropagation(); setUI(); show('setOv'); };
+$('tMus').onclick = e => { e.stopPropagation(); SAVE.mus = SAVE.mus === false; store(); setUI(); };
 $('tSnd').onclick = e => { e.stopPropagation(); SAVE.snd = SAVE.snd === false; store(); setUI(); sCoin(); };
 $('tVib').onclick = e => { e.stopPropagation(); SAVE.vib = SAVE.vib === false; store(); setUI(); buzz(30); };
 $('tTut').onclick = e => { e.stopPropagation(); SAVE.tut = false; store(); menu(true); toastMenu('Návod sa ukáže v ďalšej hre'); };
@@ -956,6 +994,7 @@ $('misBtn').onclick = e => { e.stopPropagation(); renderMis(); show('misOv'); };
 $('misBack').onclick = e => { e.stopPropagation(); menu(); };
 $('again').onclick = e => { e.stopPropagation(); start(G && G.goal ? G.lv : undefined); };
 function win(){
+  musStop();
   state = 'won'; $('hud').style.display = 'none'; $('lvp').style.display = 'none'; $('tbm').style.display = 'none';
   SAVE.lvs = SAVE.lvs || {}; const i = G.lv, had = SAVE.lvs[i], first = had == null, newSt = Math.max(0, G.stars - (had || 0));
   const bonus = (first ? 20 + i * 2 : 0) + newSt * 10;
@@ -988,14 +1027,14 @@ $('nextLv').onclick = e => { e.stopPropagation(); start(G.lv + 1); };
 $('replayLv').onclick = e => { e.stopPropagation(); start(G.lv); };
 $('mapLv').onclick = e => { e.stopPropagation(); menu(true); renderMap(); show('mapOv'); };
 $('home').onclick = e => { e.stopPropagation(); menu(); };
-$('pz').onclick = e => { e.stopPropagation(); if (state === 'play' && G.alive){ state = 'pause'; show('paused'); } };
-$('resume').onclick = e => { e.stopPropagation(); state = 'play'; show(null); last = 0; };
+$('pz').onclick = e => { e.stopPropagation(); if (state === 'play' && G.alive){ state = 'pause'; show('paused'); musStop(); } };
+$('resume').onclick = e => { e.stopPropagation(); state = 'play'; show(null); last = 0; musStart(); };
 $('quit').onclick = e => { e.stopPropagation(); menu(); };
 const tap = e => { if (state === 'play'){ e.preventDefault(); flip(); } };
 cv.addEventListener('pointerdown', tap);
 $('hint').addEventListener('pointerdown', tap);
 addEventListener('keydown', e => { if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'ArrowDown'){ e.preventDefault(); if (state === 'play') flip(); else if (state === 'over' || state === 'menu') $(state === 'over' ? 'again' : 'play').click(); } });
-document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play' && G.alive){ state = 'pause'; show('paused'); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play' && G.alive){ state = 'pause'; show('paused'); musStop(); } });
 menu();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
