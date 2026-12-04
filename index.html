@@ -151,15 +151,7 @@ h2{font-size:clamp(30px,4vw,44px);line-height:1.1;letter-spacing:-1.3px;font-wei
 .proj.rev .vis{order:2;border-right:0;border-left:1px solid var(--line)}
 .vis{position:relative;min-height:380px;display:grid;place-items:center;background:radial-gradient(circle at 50% 50%,rgba(124,92,255,.16),transparent 65%),#0D1017;border-right:1px solid var(--line);overflow:hidden}
 .vis.game{background:radial-gradient(circle at 50% 45%,rgba(224,112,74,.16),transparent 62%),#0D1017}
-.gm{width:min(300px,80%);aspect-ratio:3/4;border-radius:28px;border:1px solid var(--line);background:#10141D;position:relative;overflow:hidden}
-.gm .cor{position:absolute;left:0;right:0;top:28%;bottom:28%;background:#1E2433;border-top:3px solid #5B8DEF;border-bottom:3px solid #5B8DEF}
-.gm .fox{position:absolute;width:30%;left:12%;bottom:calc(28% - 4px);animation:gmj 1.6s ease-in-out infinite}
-.gm .sp{position:absolute;bottom:calc(28% + 3px);width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;border-bottom:22px solid #5B8DEF;animation:gms 2.4s linear infinite}
-.gm .co{position:absolute;top:calc(28% + 14px);width:16px;height:16px;border-radius:50%;background:#FFC300;border:2px solid #B86E00;animation:gms 2.4s linear infinite}
-.gm .lg{position:absolute;top:5%;left:50%;transform:translateX(-50%);width:72%}
-@keyframes gms{from{left:105%}to{left:-15%}}
-@keyframes gmj{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
-@media (prefers-reduced-motion:reduce){.gm .fox,.gm .sp,.gm .co{animation:none}.gm .sp{left:62%}.gm .co{left:75%}}
+.gmlogo{width:min(320px,78%);height:auto;display:block}
 .vis.fit{background:radial-gradient(circle at 50% 45%,rgba(34,211,238,.15),transparent 62%),#0D1017}
 .live{position:absolute;right:18px;top:16px;font-size:12px;color:var(--ok);display:flex;align-items:center;gap:7px;font-weight:600}
 .live::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok)}
@@ -433,13 +425,7 @@ footer .logo{font-size:18px;color:var(--t)}footer .logo svg{width:30px;height:30
     <article class="proj reveal">
       <div class="vis game">
         <span class="live mono">hrateľné</span>
-        <div class="gm" aria-hidden="true">
-          <img class="lg" src="skok/logo.png" alt="Flipzy logo">
-          <div class="cor"></div>
-          <img class="fox" src="skok/fox.png" alt="">
-          <span class="sp"></span><span class="sp" style="animation-delay:-1.2s"></span>
-          <span class="co" style="animation-delay:-.6s"></span><span class="co" style="animation-delay:-1.8s"></span>
-        </div>
+        <img class="gmlogo" src="skok/logo-square.png" alt="Flipzy logo">
       </div>
       <div class="p-body">
         <div class="tags"><span>Mobilná hra</span><span>Progresívna webová aplikácia</span></div>
