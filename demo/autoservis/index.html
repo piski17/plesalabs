@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AutoServis Kováč · Servis áut Trnava</title>
+<meta name="description" content="AutoServis Kováč v Trnave. Servisné prehliadky, diagnostika, pneuservis a príprava na STK. Objednajte sa online.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23FFC400'/%3E%3Ctext x='32' y='45' font-size='36' font-weight='800' text-anchor='middle' fill='%23111317' font-family='Arial'%3EK%3C/text%3E%3C/svg%3E">
+<style>
+:root{color-scheme:dark;--bg:#111317;--bg2:#181B21;--card:#1E2229;--line:#2C313A;--t:#F2F4F7;--muted:#9AA1AD;--y:#FFC400;--y2:#FFD84D;--r:14px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{background:var(--bg);color:var(--t);font-family:Barlow,system-ui,sans-serif;line-height:1.6;font-size:16.5px;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+svg{display:block}
+.wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+h1,h2,h3{font-family:'Barlow Condensed',sans-serif;font-weight:800;text-transform:uppercase;line-height:.98;letter-spacing:.2px}
+h2{font-size:clamp(38px,6vw,60px);margin-bottom:14px}
+h2 span,h1 span{color:var(--y)}
+.kick{display:inline-block;font-family:'Barlow Condensed';font-weight:700;font-size:15px;letter-spacing:2px;text-transform:uppercase;color:var(--y);margin-bottom:10px}
+.lead{color:var(--muted);max-width:580px;font-size:17px}
+section{padding:96px 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:15px 26px;border-radius:8px;font-weight:700;font-size:16px;transition:.2s;border:0;cursor:pointer;font-family:inherit}
+.btn-y{background:var(--y);color:#111}.btn-y:hover{background:var(--y2)}
+.btn-o{border:2px solid var(--line);color:var(--t)}.btn-o:hover{border-color:var(--y);color:var(--y)}
+.btn svg{width:18px;height:18px}
+
+.demo{background:var(--y);color:#111;font-size:13px;text-align:center;padding:7px 14px;font-weight:500}
+.demo a{font-weight:800;text-decoration:underline;text-underline-offset:3px}
+
+nav{position:sticky;top:0;z-index:30;background:rgba(17,19,23,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.nv{display:flex;align-items:center;justify-content:space-between;height:68px}
+.logo{display:flex;align-items:center;gap:10px;font-family:'Barlow Condensed';font-weight:800;font-size:25px;text-transform:uppercase}
+.logo i{width:36px;height:36px;border-radius:8px;background:var(--y);color:#111;display:grid;place-items:center;font-style:normal}
+.logo small{color:var(--y)}
+.links{display:flex;gap:28px;font-weight:600;font-size:15px;color:#C6CBD3}
+.links a:hover{color:var(--y)}
+.tel{display:flex;align-items:center;gap:8px;font-weight:700}
+.tel svg{width:18px;height:18px;stroke:var(--y)}
+.burg{display:none;background:none;border:0;width:42px;height:42px;cursor:pointer}
+.burg span{display:block;width:22px;height:2px;background:#fff;margin:5px auto}
+@media(max-width:900px){
+ .links{position:fixed;inset:68px 0 auto 0;background:var(--bg);flex-direction:column;gap:0;padding:6px 22px 18px;border-bottom:1px solid var(--line);opacity:0;visibility:hidden;transform:translateY(-10px);transition:.25s}
+ .links.op{opacity:1;visibility:visible;transform:none}
+ .links a{padding:13px 0;border-bottom:1px solid var(--line);font-size:17px}
+ .burg{display:block}.tel{display:none}
+}
+
+.hero{position:relative;overflow:hidden;padding:70px 0 80px;background:radial-gradient(ellipse at 80% 30%,rgba(255,196,0,.13),transparent 55%),var(--bg)}
+.hero::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(-45deg,transparent 0 46px,rgba(255,255,255,.018) 46px 47px)}
+.hg{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center;position:relative}
+.hero h1{font-size:clamp(54px,9vw,104px);margin:8px 0 22px}
+.hero p{color:var(--muted);font-size:18.5px;max-width:500px;margin-bottom:30px}
+.hb{display:flex;gap:12px;flex-wrap:wrap}
+.chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:34px}
+.chips span{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:600;color:#C6CBD3;background:var(--card);border:1px solid var(--line);padding:7px 12px;border-radius:99px}
+.chips span::before{content:"✓";color:var(--y);font-weight:800}
+.car{position:relative}
+.car svg{width:100%;height:auto}
+.stamp{position:absolute;right:6%;top:2%;width:118px;height:118px;border-radius:50%;background:var(--y);color:#111;display:grid;place-items:center;text-align:center;font-family:'Barlow Condensed';font-weight:800;text-transform:uppercase;line-height:1;transform:rotate(10deg);box-shadow:0 18px 40px -16px rgba(255,196,0,.6)}
+.stamp b{font-size:38px;display:block}
+.stamp small{font-size:13px}
+@media(max-width:900px){.hg{grid-template-columns:1fr}.stamp{width:94px;height:94px}.stamp b{font-size:30px}}
+
+.strip{background:var(--y);color:#111;padding:22px 0}
+.sg{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;text-align:center}
+.sg b{font-family:'Barlow Condensed';font-size:42px;font-weight:800;line-height:1;display:block}
+.sg small{font-weight:600;font-size:14px}
+@media(max-width:700px){.sg{grid-template-columns:1fr 1fr;gap:18px}}
+
+.sv{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:44px}
+.s{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:28px;transition:.25s;position:relative;overflow:hidden}
+.s:hover{border-color:var(--y);transform:translateY(-3px)}
+.s .ic{width:52px;height:52px;border-radius:12px;background:rgba(255,196,0,.1);display:grid;place-items:center;margin-bottom:18px}
+.s .ic svg{width:28px;height:28px;stroke:var(--y)}
+.s h3{font-size:27px;margin-bottom:6px}
+.s p{color:var(--muted);font-size:15px;margin-bottom:16px}
+.s .pr{font-family:'Barlow Condensed';font-weight:700;font-size:22px;color:var(--y)}
+.s .pr small{font-family:Barlow;font-size:13px;color:var(--muted);font-weight:500}
+@media(max-width:900px){.sv{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.sv{grid-template-columns:1fr}}
+
+/* kalkulačka */
+#kalkulacka{background:var(--bg2)}
+.kg{display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:center}
+.kc{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:30px}
+.opt{margin-bottom:20px}
+.opt>b{display:block;font-size:14px;margin-bottom:9px;color:#C6CBD3}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{flex:1;min-width:64px;padding:11px 6px;white-space:nowrap;font-size:14.5px;border-radius:8px;border:2px solid var(--line);background:var(--bg);color:var(--t);font:inherit;font-weight:700;cursor:pointer}
+.seg button.on{border-color:var(--y);color:var(--y);background:rgba(255,196,0,.08)}
+.chk{display:flex;align-items:center;gap:10px;font-size:15px;margin:8px 0;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--y)}
+.tot{display:flex;justify-content:space-between;align-items:end;border-top:1px solid var(--line);margin-top:20px;padding-top:18px}
+.tot span{color:var(--muted);font-size:14px}
+.tot b{font-family:'Barlow Condensed';font-size:52px;line-height:1;color:var(--y)}
+@media(max-width:900px){.kg{grid-template-columns:1fr}.kc{padding:22px}}
+
+/* postup */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:44px;counter-reset:s}
+.st{border-top:3px solid var(--y);padding-top:18px}
+.st::before{counter-increment:s;content:"0" counter(s);font-family:'Barlow Condensed';font-weight:800;font-size:46px;color:#2E333C;display:block;line-height:1;margin-bottom:6px}
+.st h3{font-size:24px;margin-bottom:6px}
+.st p{color:var(--muted);font-size:15px}
+@media(max-width:900px){.steps{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.steps{grid-template-columns:1fr}}
+
+.brands{display:flex;flex-wrap:wrap;gap:12px;margin-top:40px}
+.brands span{font-family:'Barlow Condensed';font-weight:700;font-size:20px;text-transform:uppercase;color:#7D8592;border:1px solid var(--line);padding:8px 18px;border-radius:8px}
+
+/* recenzie */
+#recenzie{background:var(--bg2)}
+.rev{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:40px}
+.rc{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:26px}
+.rc .st2{color:var(--y);letter-spacing:2px}
+.rc p{margin:10px 0 16px;color:#D6DAE0}
+.rc b{font-size:15px}.rc small{display:block;color:var(--muted);font-size:13px}
+@media(max-width:900px){.rev{grid-template-columns:1fr}}
+
+/* objednávka */
+.og{display:grid;grid-template-columns:.9fr 1.1fr;gap:50px;align-items:start}
+form{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:30px;display:grid;gap:14px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+label{font-size:13.5px;font-weight:700;color:#C6CBD3;display:grid;gap:6px}
+input,select,textarea{font:inherit;font-size:15.5px;padding:13px 14px;border-radius:8px;border:2px solid var(--line);background:var(--bg);color:var(--t);width:100%}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--y)}
+input::placeholder,textarea::placeholder{color:#626A76}
+.ok{display:none;background:rgba(255,196,0,.12);border:1px solid var(--y);color:var(--y2);border-radius:8px;padding:14px;font-weight:600;font-size:15px}
+.hod{margin-top:26px;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.hod div{display:flex;justify-content:space-between;padding:13px 20px;border-bottom:1px solid var(--line);font-size:15.5px}
+.hod div:last-child{border:0}
+.hod div.dnes{background:rgba(255,196,0,.1);color:var(--y);font-weight:700}
+.kt{display:grid;gap:12px;margin-top:24px}
+.kt a,.kt span{display:flex;gap:12px;align-items:center;font-weight:600}
+.kt svg{width:20px;height:20px;stroke:var(--y);flex:none}
+@media(max-width:900px){.og{grid-template-columns:1fr}.row{grid-template-columns:1fr}form{padding:22px}}
+
+footer{border-top:1px solid var(--line);padding:36px 0;color:var(--muted);font-size:14px}
+.ft{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.ft a{color:var(--t);font-weight:700}
+
+.rv{opacity:0;transform:translateY(24px);transition:opacity .7s,transform .7s}
+.rv.in{opacity:1;transform:none}
+.mbar{display:none}
+@media(max-width:900px){
+ .mbar{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:40;gap:10px}
+ .mbar a{flex:1;box-shadow:0 12px 30px -8px rgba(0,0,0,.7)}
+ .mbar .btn-o{background:var(--bg)}
+ footer{padding-bottom:100px}
+}
+</style>
+</head>
+<body>
+<div class="demo">Ukážkový web vytvorený štúdiom Tvorio. AutoServis Kováč je vymyslená firma. <a href="../../#kontakt">Chcem podobný web</a></div>
+
+<nav>
+ <div class="wrap nv">
+  <a href="#" class="logo"><i>K</i>AutoServis <small>Kováč</small></a>
+  <div class="links" id="links"><a href="#sluzby">Služby</a><a href="#kalkulacka">Pneuservis</a><a href="#postup">Ako to funguje</a><a href="#recenzie">Recenzie</a><a href="#objednavka">Kontakt</a></div>
+  <a href="tel:+421900000000" class="tel"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>0900 000 000</a>
+  <button class="burg" id="burg" aria-label="Menu"><span></span><span></span><span></span></button>
+ </div>
+</nav>
+
+<header class="hero">
+ <div class="wrap hg">
+  <div class="rv">
+   <span class="kick">Autoservis · Trnava</span>
+   <h1>Vaše auto v <span>dobrých</span> rukách</h1>
+   <p>Servis všetkých značiek osobných a úžitkových áut do 3,5 t. Cenu viete vopred, termín do 48 hodín a na opravu dávame záruku 24 mesiacov.</p>
+   <div class="hb"><a href="#objednavka" class="btn btn-y">Objednať servis →</a><a href="tel:+421900000000" class="btn btn-o">Zavolať</a></div>
+   <div class="chips"><span>Cena vopred</span><span>Náhradné auto</span><span>Originálne diely</span></div>
+  </div>
+  <div class="car rv">
+   <svg viewBox="0 0 520 340" aria-hidden="true">
+    <ellipse cx="260" cy="300" rx="230" ry="18" fill="#000" opacity=".45"/>
+    <rect x="40" y="250" width="440" height="14" rx="4" fill="#2C313A"/>
+    <rect x="70" y="264" width="16" height="40" fill="#2C313A"/><rect x="434" y="264" width="16" height="40" fill="#2C313A"/>
+    <path d="M70 236c0-26 14-40 40-46l56-12 46-48c10-10 24-16 38-16h110c18 0 32 8 42 22l34 46 42 8c22 4 36 20 36 42v18c0 8-6 14-14 14H84c-8 0-14-6-14-14z" fill="#E9ECF1"/>
+    <path d="M220 132c8-8 18-12 28-12h52v56H188z" fill="#3B4250"/><path d="M314 120h44c12 0 22 6 28 16l28 40H314z" fill="#3B4250"/>
+    <path d="M70 222h420" stroke="#FFC400" stroke-width="8"/>
+    <rect x="450" y="196" width="34" height="14" rx="5" fill="#FFD84D"/><rect x="72" y="200" width="22" height="12" rx="4" fill="#E2735B"/>
+    <circle cx="150" cy="252" r="40" fill="#111317"/><circle cx="150" cy="252" r="22" fill="#7D8592"/><circle cx="150" cy="252" r="7" fill="#111317"/>
+    <circle cx="390" cy="252" r="40" fill="#111317"/><circle cx="390" cy="252" r="22" fill="#7D8592"/><circle cx="390" cy="252" r="7" fill="#111317"/>
+   </svg>
+   <div class="stamp"><div><b>24</b><small>mesiacov<br>záruka</small></div></div>
+  </div>
+ </div>
+</header>
+
+<div class="strip">
+ <div class="wrap sg">
+  <div><b>18</b><small>rokov v Trnave</small></div>
+  <div><b>6 200+</b><small>opravených áut</small></div>
+  <div><b>48 h</b><small>termín na servis</small></div>
+  <div><b>4,8 ★</b><small>hodnotenie Google</small></div>
+ </div>
+</div>
+
+<section id="sluzby">
+ <div class="wrap">
+  <div class="rv"><span class="kick">Služby a ceny</span><h2>Čo pre vás <span>opravíme</span></h2><p class="lead">Uvedené sú ceny práce s DPH. Pred každou opravou vám zavoláme a povieme presnú cenu aj s dielmi.</p></div>
+  <div class="sv">
+   <div class="s rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v6M9 5h6M7 8h10l-1 13H8z"/></svg></div><h3>Výmena oleja</h3><p>Olej podľa normy výrobcu, olejový filter, kontrola kvapalín a záznam do servisnej knižky.</p><div class="pr">od 39 € <small>práca + filter</small></div></div>
+   <div class="s rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div><h3>Servisná prehliadka</h3><p>Ročný servis podľa plánu výrobcu, aj počas záruky nového auta, bez straty záruky.</p><div class="pr">od 89 €</div></div>
+   <div class="s rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M6 14l3-4 3 3 3-5 3 6"/></svg></div><h3>Diagnostika</h3><p>Počítačová diagnostika všetkých značiek, vymazanie chýb a vysvetlenie, čo treba riešiť.</p><div class="pr">29 €</div></div>
+   <div class="s rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/></svg></div><h3>Brzdy</h3><p>Výmena platničiek a kotúčov, brzdovej kvapaliny a kontrola brzdového systému.</p><div class="pr">od 45 € <small>na nápravu</small></div></div>
+   <div class="s rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M5 8l7-5 7 5M5 16l7 5 7-5"/></svg></div><h3>Klimatizácia</h3><p>Plnenie a dezinfekcia klimatizácie, kontrola tesnosti a výmena peľového filtra.</p><div class="pr">od 49 €</div></div>
+   <div class="s rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15l2 2 4-4"/></svg></div><h3>Príprava na STK a EK</h3><p>Prejdeme auto pred technickou, opravíme nedostatky a auto na kontrolu aj odvezieme.</p><div class="pr">49 € <small>vrátane odvozu</small></div></div>
+  </div>
+  <div class="brands rv"><span>Škoda</span><span>Volkswagen</span><span>Hyundai</span><span>Kia</span><span>Toyota</span><span>Ford</span><span>Peugeot</span><span>Renault</span><span>Dacia</span><span>Audi</span></div>
+ </div>
+</section>
+
+<section id="kalkulacka">
+ <div class="wrap kg">
+  <div class="rv">
+   <span class="kick">Pneuservis</span>
+   <h2>Prezutie <span>za pár minút</span></h2>
+   <p class="lead">Vyberte veľkosť diskov a čo potrebujete. Cenu uvidíte hneď a bez prekvapení. Prezúvame aj bez objednávky, s objednávkou bez čakania.</p>
+   <p class="lead" style="margin-top:14px">Uskladnenie pneumatík: 30 € na sezónu, pneumatiky pred uskladnením umyjeme a skontrolujeme.</p>
+  </div>
+  <div class="kc rv">
+   <div class="opt"><b>Veľkosť diskov</b><div class="seg" id="r"><button data-v="0">R13–R15</button><button data-v="1" class="on">R16–R17</button><button data-v="2">R18–R19</button><button data-v="3">R20+</button></div></div>
+   <div class="opt"><b>Typ vozidla</b><div class="seg" id="typ"><button data-v="0" class="on">Osobné</button><button data-v="1">SUV</button><button data-v="2">Dodávka</button></div></div>
+   <div class="opt"><b>Navyše</b>
+    <label class="chk"><input type="checkbox" id="pre"> Prezutie pneumatík z diskov (+20 €)</label>
+    <label class="chk"><input type="checkbox" id="skl"> Uskladnenie na sezónu (+30 €)</label>
+    <label class="chk"><input type="checkbox" id="umy"> Umytie kolies (+8 €)</label>
+   </div>
+   <div class="tot"><span>Cena za 4 kolesá<br>s vyvážením, s DPH</span><b id="sum">0 €</b></div>
+   <a href="#objednavka" class="btn btn-y" style="width:100%;margin-top:18px" id="kb">Objednať prezutie</a>
+  </div>
+ </div>
+</section>
+
+<section id="postup">
+ <div class="wrap">
+  <div class="rv"><span class="kick">Ako to funguje</span><h2>Bez stresu, <span>bez prekvapení</span></h2></div>
+  <div class="steps">
+   <div class="st rv"><h3>Objednáte sa</h3><p>Online alebo telefonicky. Termín máte väčšinou do 48 hodín.</p></div>
+   <div class="st rv"><h3>Diagnostika</h3><p>Auto prezrieme a zavoláme vám s presnou cenou. Bez vášho súhlasu nič nerobíme.</p></div>
+   <div class="st rv"><h3>Oprava</h3><p>Opravujeme originálnymi alebo kvalitnými dielmi. Na čas opravy vám požičiame auto.</p></div>
+   <div class="st rv"><h3>Odovzdanie</h3><p>Vysvetlíme, čo sme robili, vrátime staré diely a dáme 24 mesiacov záruku.</p></div>
+  </div>
+ </div>
+</section>
+
+<section id="recenzie">
+ <div class="wrap">
+  <div class="rv"><span class="kick">Recenzie</span><h2>Čo hovoria <span>vodiči</span></h2></div>
+  <div class="rev">
+   <div class="rc rv"><span class="st2">★★★★★</span><p>„Cenu mi povedali vopred a na euro sedela. Konečne servis, kde človek nemá pocit, že ho oberú.“</p><b>Michal R.</b><small>Škoda Octavia · servisná prehliadka</small></div>
+   <div class="rc rv"><span class="st2">★★★★★</span><p>„Auto mi pred STK prezreli, vymenili žiarovku a doniesli ho späť s novou nálepkou. Super služba.“</p><b>Zuzana H.</b><small>Hyundai i30 · príprava na STK</small></div>
+   <div class="rc rv"><span class="st2">★★★★★</span><p>„Prezutie bez čakania, kolesá uskladnené a ešte umyté. Chodím sem s celou firmou.“</p><b>Róbert T.</b><small>3 firemné dodávky · pneuservis</small></div>
+  </div>
+ </div>
+</section>
+
+<section id="objednavka">
+ <div class="wrap og">
+  <div class="rv">
+   <span class="kick">Objednávka a kontakt</span>
+   <h2>Objednajte <span>sa online</span></h2>
+   <p class="lead">Do dvoch hodín vám zavoláme a potvrdíme termín. Pri havárii volajte rovno, odťahujeme nonstop.</p>
+   <div class="hod" id="hod">
+    <div data-d="1,2,3,4,5"><span>Pondelok – Piatok</span><span>7:00 – 17:00</span></div>
+    <div data-d="6"><span>Sobota</span><span>8:00 – 12:00 (pneuservis)</span></div>
+    <div data-d="0"><span>Nedeľa</span><span>zatvorené</span></div>
+   </div>
+   <div class="kt">
+    <span><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 22s8-6.5 8-13a8 8 0 0 0-16 0c0 6.5 8 13 8 13z"/><circle cx="12" cy="9" r="3"/></svg>Priemyselná 7, 917 01 Trnava</span>
+    <a href="tel:+421900000000"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>0900 000 000 · odťah nonstop</a>
+    <a href="mailto:servis@autokovac.example"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6l-10 7L2 6"/></svg>servis@autokovac.example</a>
+   </div>
+  </div>
+  <form class="rv" id="form">
+   <div class="row"><label>Meno<input required placeholder="Peter Horváth"></label><label>Telefón<input required type="tel" placeholder="0900 123 456"></label></div>
+   <div class="row"><label>Značka a model<input required placeholder="Škoda Octavia"></label><label>Rok výroby<input inputmode="numeric" placeholder="2017"></label></div>
+   <div class="row"><label>EČV (nepovinné)<input placeholder="TT123AB"></label><label>Služba<select id="sl" required><option value="">Vyberte</option><option>Výmena oleja</option><option>Servisná prehliadka</option><option>Diagnostika</option><option>Brzdy</option><option>Klimatizácia</option><option>Príprava na STK a EK</option><option>Pneuservis</option><option>Iná oprava</option></select></label></div>
+   <div class="row"><label>Preferovaný dátum<input type="date" id="dat" required></label><label>Náhradné auto<select><option>Nepotrebujem</option><option>Áno, prosím</option></select></label></div>
+   <label>Popis problému<textarea rows="3" placeholder="Napr. pri brzdení počuť pískanie…"></textarea></label>
+   <button class="btn btn-y">Odoslať objednávku</button>
+   <div class="ok" id="ok">Ďakujeme! Toto je ukážkový web, objednávka sa preto neodoslala. Na skutočnom webe by vám servis do dvoch hodín zavolal.</div>
+  </form>
+ </div>
+</section>
+
+<footer><div class="wrap ft"><span>© 2026 AutoServis Kováč · Priemyselná 7, Trnava</span><span>Web vytvoril <a href="../../">Tvorio</a></span></div></footer>
+
+<div class="mbar"><a href="tel:+421900000000" class="btn btn-o">Zavolať</a><a href="#objednavka" class="btn btn-y">Objednať servis</a></div>
+
+<script>
+const P=[[40,48,56],[48,58,68],[58,70,80],[70,84,94]];
+let r=1,t=0;
+function calc(){
+ let s=P[r][t];
+ if(document.getElementById('pre').checked)s+=20;
+ if(document.getElementById('skl').checked)s+=30;
+ if(document.getElementById('umy').checked)s+=8;
+ document.getElementById('sum').textContent=s+' €';
+}
+function seg(id,cb){document.querySelectorAll('#'+id+' button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#'+id+' button').forEach(x=>x.classList.toggle('on',x===b));cb(+b.dataset.v);calc()})}
+seg('r',v=>r=v);seg('typ',v=>t=v);
+document.querySelectorAll('.chk input').forEach(i=>i.onchange=calc);calc();
+document.getElementById('kb').onclick=()=>{document.getElementById('sl').value='Pneuservis'};
+const td=new Date().getDay();
+document.querySelectorAll('#hod [data-d]').forEach(x=>{if(x.dataset.d.split(',').includes(String(td)))x.classList.add('dnes')});
+const links=document.getElementById('links');
+document.getElementById('burg').onclick=()=>links.classList.toggle('op');
+links.querySelectorAll('a').forEach(a=>a.onclick=()=>links.classList.remove('op'));
+document.getElementById('dat').min=new Date().toISOString().slice(0,10);
+document.getElementById('form').onsubmit=e=>{e.preventDefault();document.getElementById('ok').style.display='block'};
+const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{threshold:.12});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>

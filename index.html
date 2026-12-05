@@ -187,6 +187,22 @@ h2{font-size:clamp(30px,4vw,44px);line-height:1.1;letter-spacing:-1.3px;font-wei
 @media(max-width:900px){.proj,.proj.rev{grid-template-columns:1fr}.proj.rev .vis{order:0;border-left:0}.vis{border-right:0;border-bottom:1px solid var(--line);min-height:300px}.p-body{padding:28px 24px}}
 .dalsie{margin-top:24px;border:1px dashed var(--line2);border-radius:18px;padding:22px 26px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;color:var(--muted)}
 .dalsie a{color:var(--t);font-weight:600}.dalsie a:hover{color:var(--c)}
+.demos{margin-top:56px}
+.demos-h{margin-bottom:22px;text-align:left}
+.demos-h h3{font-size:26px;letter-spacing:-.6px;margin-bottom:6px}
+.demos-h p{color:var(--muted);max-width:560px;font-size:15.5px}
+.dg{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.dc{border:1px solid var(--line);border-radius:20px;background:var(--card);overflow:hidden;display:flex;flex-direction:column;transition:transform .25s,border-color .25s}
+.dc:hover{transform:translateY(-4px);border-color:var(--line2)}
+.dc .sh{aspect-ratio:16/10;overflow:hidden;border-bottom:1px solid var(--line);background:#0D1017}
+.dc .sh img{width:100%;height:100%;object-fit:cover;object-position:top;display:block;transition:transform .5s}
+.dc:hover .sh img{transform:scale(1.04)}
+.dc .db{padding:20px 22px 22px;display:flex;flex-direction:column;gap:6px;flex:1}
+.dc .db small{font-size:12.5px;color:var(--c);font-weight:600}
+.dc .db b{font-size:19px;letter-spacing:-.3px}
+.dc .db span{color:var(--muted);font-size:14.5px;flex:1}
+.dc .db em{font-style:normal;font-weight:600;font-size:14.5px;margin-top:8px}
+@media(max-width:900px){.dg{grid-template-columns:1fr;max-width:480px}}
 
 /* postup */
 .kroky{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;position:relative}
@@ -440,6 +456,18 @@ footer .logo{font-size:18px;color:var(--t)}footer .logo svg{width:30px;height:30
         <a class="btn btn-main" href="skok/" target="_blank" rel="noopener">Hrať Flipzy <span class="sip">↗</span></a>
       </div>
     </article>
+
+    <div class="demos reveal">
+      <div class="demos-h">
+        <h3>Ukážkové weby pre firmy</h3>
+        <p>Takto môže vyzerať aj váš web. Tri ukážky pre miestne firmy, každá s cenníkom, otváracími hodinami a online rezerváciou. Firmy sú vymyslené.</p>
+      </div>
+      <div class="dg">
+        <a class="dc" href="demo/kadernictvo/" target="_blank" rel="noopener"><div class="sh"><img src="demo/kadernictvo/nahlad.jpg" alt="Ukážka webu kaderníctva Salón Lumi" loading="lazy"></div><div class="db"><small>Kaderníctvo</small><b>Salón Lumi</b><span>Cenník po kategóriách, tím, galéria a rezervácia termínu.</span><em>Pozrieť ukážku ↗</em></div></a>
+        <a class="dc" href="demo/restauracia/" target="_blank" rel="noopener"><div class="sh"><img src="demo/restauracia/nahlad.jpg" alt="Ukážka webu reštaurácie Bistro Pod Lipou" loading="lazy"></div><div class="db"><small>Reštaurácia</small><b>Bistro Pod Lipou</b><span>Denné menu na celý týždeň, jedálny lístok a rezervácia stola.</span><em>Pozrieť ukážku ↗</em></div></a>
+        <a class="dc" href="demo/autoservis/" target="_blank" rel="noopener"><div class="sh"><img src="demo/autoservis/nahlad.jpg" alt="Ukážka webu autoservisu AutoServis Kováč" loading="lazy"></div><div class="db"><small>Autoservis</small><b>AutoServis Kováč</b><span>Služby s cenami, kalkulačka prezutia a objednávka na servis.</span><em>Pozrieť ukážku ↗</em></div></a>
+      </div>
+    </div>
 
     <div class="dalsie reveal">
       <span>Ďalšie projekty sú vo vývoji.</span>
