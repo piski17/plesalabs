@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tvorio · Weby a webové aplikácie s AI</title>
-<meta name="description" content="Tvorio navrhuje a vyvíja moderné weby a webové aplikácie s pomocou AI. Rýchlo, transparentne a s férovou cenou. Michal Pleša, Slovensko.">
-<meta property="og:title" content="Tvorio · Weby a webové aplikácie s AI">
-<meta property="og:description" content="Moderné weby a webové aplikácie postavené s pomocou AI. Rýchlo, transparentne a s férovou cenou.">
+<title>Michal Pleša · Tvorio · Projekty z vibe codingu</title>
+<meta name="description" content="Som Michal a weby, aplikácie aj hry tvorím pomocou vibe codingu. Pozrite si moje projekty TipRadar, TIPRION, Fitio a Flipzy.">
+<meta property="og:title" content="Michal Pleša · Tvorio · Projekty z vibe codingu">
+<meta property="og:description" content="Weby, aplikácie aj hra, ktoré som vytvoril pomocou vibe codingu.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#0A0A0B">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -84,6 +84,27 @@ h1{font-size:clamp(38px,5.6vw,64px);line-height:1.04;letter-spacing:-2.2px;font-
 .hero-pts span{display:flex;align-items:center;gap:8px}
 .hero-pts svg{width:17px;height:17px;stroke:var(--ok);flex:none}
 
+
+/* osobná karta */
+.me{position:relative;max-width:440px;justify-self:end;width:100%}
+.me-card{border-radius:22px;border:1px solid var(--line2);background:linear-gradient(180deg,#151412,#0F0F11);padding:26px;box-shadow:0 40px 90px -40px rgba(201,162,74,.55)}
+.me-top{display:flex;align-items:center;gap:14px}
+.me-av{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font:700 22px Sora,sans-serif;color:#1A1406;background:var(--grad2);box-shadow:0 0 0 4px #151412,0 0 0 5px rgba(227,194,122,.45);flex:none}
+.me-top b{display:block;font:700 19px Sora,sans-serif}
+.me-top small{color:var(--muted);font-size:14px}
+.me-term{margin:20px 0 18px;padding:14px 16px;border-radius:12px;background:#0A0A0B;border:1px solid var(--line);font-size:13.5px;line-height:1.75;color:#D8D2C4}
+.me-term span{color:var(--c)}
+.me-term i{display:inline-block;width:8px;height:15px;background:var(--c);vertical-align:-2px;margin-left:4px;animation:blik 1s steps(1) infinite}
+@keyframes blik{50%{opacity:0}}
+.me-list{display:grid;gap:8px}
+.me-list a{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.02);transition:border-color .2s,transform .2s}
+.me-list a:hover{border-color:var(--line2);transform:translateX(3px)}
+.me-list i{width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none;box-shadow:0 0 8px rgba(52,211,153,.6)}
+.me-list b{font-size:15px}
+.me-list small{margin-left:auto;color:var(--muted);font-size:13px;text-align:right}
+.me .f1{left:auto;right:-18px;bottom:-30px;top:auto}.me-card{padding-bottom:40px}
+@media(max-width:900px){.me{justify-self:stretch;max-width:none;margin-top:10px}}
+@media(max-width:520px){.me-card{padding:20px}.me .f1{left:auto;right:8px;bottom:-24px;top:auto}}
 /* náhľad prehliadača */
 .mock{position:relative}
 .browser{border-radius:18px;border:1px solid var(--line2);background:var(--bg2);box-shadow:0 40px 90px -40px rgba(201,162,74,.55),0 0 0 1px rgba(255,255,255,.02);overflow:hidden}
@@ -213,6 +234,7 @@ h2{font-size:clamp(30px,4vw,44px);line-height:1.1;letter-spacing:-1.3px;font-wei
 @media(max-width:900px){.preco{grid-template-columns:1fr;gap:20px}.preco>.head{position:static}}
 
 /* o mne */
+.core-mp{font:800 clamp(40px,7vw,64px) Sora,sans-serif;color:#1A1406;letter-spacing:-1px}
 .omne{display:grid;grid-template-columns:.85fr 1.15fr;gap:60px;align-items:center}
 .ens{position:relative;aspect-ratio:1;max-width:380px;width:100%;margin:0 auto;display:grid;place-items:center}
 .ens .halo{position:absolute;inset:12%;border-radius:50%;background:var(--grad2);filter:blur(60px);opacity:.35}
@@ -277,12 +299,12 @@ footer .logo{font-size:18px;color:var(--t)}footer .logo svg{width:30px;height:30
     </a>
     <button class="burger" id="burger" aria-label="Otvoriť menu" aria-expanded="false"><span></span><span></span><span></span></button>
     <ul class="menu" id="menu">
-      <li><a href="#sluzby">Služby</a></li>
       <li><a href="#projekty">Projekty</a></li>
-      <li><a href="#postup">Postup</a></li>
+      <li><a href="#preco">Ako tvorím</a></li>
       <li><a href="#o-mne">O mne</a></li>
+      <li><a href="#sluzby">Pre vás</a></li>
       <li><a href="#faq">Otázky</a></li>
-      <li><a href="#kontakt" class="cta">Nezáväzná konzultácia</a></li>
+      <li><a href="#kontakt" class="cta">Napísať mi</a></li>
     </ul>
   </div>
 </nav>
@@ -290,33 +312,34 @@ footer .logo{font-size:18px;color:var(--t)}footer .logo svg{width:30px;height:30
 <header class="hero">
   <div class="wrap hero-grid">
     <div class="reveal">
-      <span class="eyebrow"><i></i>Prijímam nové projekty</span>
-      <h1>Weby a aplikácie, ktoré <span class="grad">pracujú pre vás.</span></h1>
-      <p class="lead">Tvorio navrhuje a vyvíja moderné weby a webové aplikácie s využitím umelej inteligencie. Výsledok dostanete rýchlejšie, za férovú cenu a s úplným prehľadom o každom kroku.</p>
+      <span class="eyebrow"><i></i>Tvorím pomocou vibe codingu</span>
+      <h1>Ahoj, som Michal. <span class="grad">Nápady mením na projekty.</span></h1>
+      <p class="lead">Weby, aplikácie aj hru tvorím pomocou vibe codingu: nápad opíšem vlastnými slovami, umelá inteligencia z neho napíše kód a ja ho ladím, kým nefunguje presne tak, ako chcem. Na tejto stránke nájdete všetko, čo som takto vytvoril.</p>
       <div class="ctas">
-        <a href="#kontakt" class="btn btn-main">Dohodnúť konzultáciu <span class="sip">→</span></a>
-        <a href="#projekty" class="btn btn-ghost">Pozrieť projekty</a>
+        <a href="#projekty" class="btn btn-main">Pozrieť moje projekty <span class="sip">→</span></a>
+        <a href="#kontakt" class="btn btn-ghost">Napísať mi</a>
       </div>
       <div class="hero-pts">
-        <span><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Konzultácia zdarma</span>
-        <span><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Pevná cena vopred</span>
-        <span><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Optimalizované pre mobil</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>4 projekty v prevádzke</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Všetko cez vibe coding</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Weby, appky aj hra</span>
       </div>
     </div>
-    <div class="mock reveal" aria-hidden="true">
-      <div class="browser">
-        <div class="b-top"><b></b><b></b><b></b><span class="b-url"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>vasafirma.sk</span></div>
-        <div class="b-body">
-          <div class="b-nav"><span class="lg"></span><span class="ln"><i></i><i></i><i></i></span></div>
-          <div class="b-hero">
-            <div><div class="sk t1"></div><div class="sk t2"></div><div class="sk t3"></div><div class="sk t4"></div><div class="bt"></div></div>
-            <div class="b-img"></div>
-          </div>
-          <div class="b-cards"><div><i></i><s></s><s></s></div><div><i></i><s></s><s></s></div><div><i></i><s></s><s></s></div></div>
+    <div class="me reveal">
+      <div class="me-card">
+        <div class="me-top">
+          <div class="me-av">MP</div>
+          <div><b>Michal Pleša</b><small>Vibe coder · zakladateľ Tvorio</small></div>
+        </div>
+        <div class="me-term mono"><span>&gt;</span> opíšem nápad<br><span>&gt;</span> AI napíše kód<br><span>&gt;</span> ja ho doladím<i></i></div>
+        <div class="me-list">
+          <a href="https://tipradar.eu/" target="_blank" rel="noopener"><i></i><b>TipRadar</b><small>futbalové predikcie</small></a>
+          <a href="https://tiprion.com/" target="_blank" rel="noopener"><i></i><b>TIPRION</b><small>tipy pre zahraničie</small></a>
+          <a href="fit/" target="_blank" rel="noopener"><i></i><b>Fitio</b><small>tréning a výživa</small></a>
+          <a href="skok/" target="_blank" rel="noopener"><i></i><b>Flipzy</b><small>mobilná hra</small></a>
         </div>
       </div>
-      <div class="float f1"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><div><b>Web je online</b><small>pripravený pre zákazníkov</small></div></div>
-      <div class="float f2"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M11 18h2"/></svg></span><div><b>Mobil aj počítač</b><small>vyladené pre každé zariadenie</small></div></div>
+      <div class="float f1"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><div><b>Všetko funguje</b><small>môžete si to vyskúšať</small></div></div>
     </div>
   </div>
 </header>
@@ -330,48 +353,12 @@ footer .logo{font-size:18px;color:var(--t)}footer .logo svg{width:30px;height:30
   </div>
 </div>
 
-<section id="sluzby">
-  <div class="wrap">
-    <div class="head reveal">
-      <span class="kicker">Služby</span>
-      <h2>Čo pre vás môžem <span class="grad">vytvoriť</span></h2>
-      <p>Od jednoduchej prezentácie firmy až po webovú aplikáciu na mieru. Každý projekt staviam tak, aby bol prehľadný, rýchly a jednoducho rozšíriteľný.</p>
-    </div>
-    <div class="sluzby">
-      <div class="sl reveal">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v5"/></svg></div>
-        <h3>Firemné weby</h3>
-        <p>Moderná prezentácia vašej firmy, ktorá pôsobí dôveryhodne a premieňa návštevníkov na zákazníkov.</p>
-        <ul><li>Dizajn na mieru</li><li>Kontaktné údaje a mapa</li><li>Základné SEO</li></ul>
-      </div>
-      <div class="sl reveal">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 6-6 6 6 6M16 6l6 6-6 6M14 4l-4 16"/></svg></div>
-        <h3>Webové aplikácie</h3>
-        <p>Nástroje, ktoré šetria čas: rezervácie, kalkulačky, prehľady, evidencie či klientske zóny.</p>
-        <ul><li>Funguje v prehliadači</li><li>Mobil aj počítač</li><li>Inštalácia na plochu</li></ul>
-      </div>
-      <div class="sl reveal">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-6"/></svg></div>
-        <h3>Landing pages</h3>
-        <p>Jednostránkové weby pre produkt, službu alebo kampaň, zamerané na jeden jasný cieľ.</p>
-        <ul><li>Jasná výzva na akciu</li><li>Rýchle spustenie</li><li>Meranie návštevnosti</li></ul>
-      </div>
-      <div class="sl reveal">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></div>
-        <h3>Úpravy a starostlivosť</h3>
-        <p>Modernizácia existujúceho webu, nové funkcie, opravy a priebežné úpravy obsahu.</p>
-        <ul><li>Redizajn</li><li>Nové sekcie</li><li>Rýchla reakcia</li></ul>
-      </div>
-    </div>
-  </div>
-</section>
-
 <section id="projekty" style="padding-top:20px">
   <div class="wrap">
     <div class="head reveal">
-      <span class="kicker">Projekty</span>
-      <h2>Vybrané <span class="grad">realizácie</span></h2>
-      <p>Projekty, ktoré som navrhol a vyvinul od základov. Sú v prevádzke a môžete si ich vyskúšať.</p>
+      <span class="kicker">Moje projekty</span>
+      <h2>Čo som vytvoril <span class="grad">pomocou vibe codingu</span></h2>
+      <p>Každý z týchto projektov som postavil sám, od prvého nápadu až po spustenie, s pomocou AI. Všetky fungujú a môžete si ich hneď vyskúšať.</p>
     </div>
 
     <article class="proj reveal">
@@ -466,11 +453,48 @@ footer .logo{font-size:18px;color:var(--t)}footer .logo svg{width:30px;height:30
     </article>
 
     <div class="dalsie reveal">
-      <span>Ďalšie projekty sú vo vývoji.</span>
-      <a href="#kontakt">Máte nápad na projekt? Poďme ho prebrať →</a>
+      <span>Ďalšie nápady už čakajú na svoj rad.</span>
+      <a href="#kontakt">Máte nápad vy? Napíšte mi →</a>
     </div>
   </div>
 </section>
+
+<section id="sluzby">
+  <div class="wrap">
+    <div class="head reveal">
+      <span class="kicker">Pre vás</span>
+      <h2>Rovnako to viem vytvoriť <span class="grad">aj pre vás</span></h2>
+      <p>Od jednoduchej prezentácie firmy až po webovú aplikáciu na mieru. Každý projekt staviam tak, aby bol prehľadný, rýchly a jednoducho rozšíriteľný.</p>
+    </div>
+    <div class="sluzby">
+      <div class="sl reveal">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v5"/></svg></div>
+        <h3>Firemné weby</h3>
+        <p>Moderná prezentácia vašej firmy, ktorá pôsobí dôveryhodne a premieňa návštevníkov na zákazníkov.</p>
+        <ul><li>Dizajn na mieru</li><li>Kontaktné údaje a mapa</li><li>Základné SEO</li></ul>
+      </div>
+      <div class="sl reveal">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 6-6 6 6 6M16 6l6 6-6 6M14 4l-4 16"/></svg></div>
+        <h3>Webové aplikácie</h3>
+        <p>Nástroje, ktoré šetria čas: rezervácie, kalkulačky, prehľady, evidencie či klientske zóny.</p>
+        <ul><li>Funguje v prehliadači</li><li>Mobil aj počítač</li><li>Inštalácia na plochu</li></ul>
+      </div>
+      <div class="sl reveal">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-6"/></svg></div>
+        <h3>Landing pages</h3>
+        <p>Jednostránkové weby pre produkt, službu alebo kampaň, zamerané na jeden jasný cieľ.</p>
+        <ul><li>Jasná výzva na akciu</li><li>Rýchle spustenie</li><li>Meranie návštevnosti</li></ul>
+      </div>
+      <div class="sl reveal">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></div>
+        <h3>Úpravy a starostlivosť</h3>
+        <p>Modernizácia existujúceho webu, nové funkcie, opravy a priebežné úpravy obsahu.</p>
+        <ul><li>Redizajn</li><li>Nové sekcie</li><li>Rýchla reakcia</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
 
 <section id="postup">
   <div class="wrap">
@@ -491,9 +515,9 @@ footer .logo{font-size:18px;color:var(--t)}footer .logo svg{width:30px;height:30
 <section id="preco" style="padding-top:20px">
   <div class="wrap preco">
     <div class="head reveal" style="margin-bottom:0">
-      <span class="kicker">Prečo Tvorio</span>
-      <h2>Moderný prístup, <span class="grad">ľudská spolupráca</span></h2>
-      <p>Umelá inteligencia mi umožňuje pracovať rýchlejšie a efektívnejšie. Za kvalitu, dizajn a komunikáciu však zodpovedám osobne.</p>
+      <span class="kicker">Ako tvorím</span>
+      <h2>Vibe coding: <span class="grad">nápad, AI a cit pre detail</span></h2>
+      <p>Program nepíšem riadok po riadku. Opíšem, čo chcem vytvoriť, umelá inteligencia napíše kód a ja ho skúšam, upravujem a dolaďujem, kým nie je presne taký, ako si ho predstavujem. Za výsledok zodpovedám ja.</p>
     </div>
     <div class="body-list">
       <div class="bod2 reveal"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg></div><div><h3>Rýchlejšie výsledky</h3><p>Vďaka AI nástrojom vzniká prvá verzia v zlomku času oproti klasickému vývoju.</p></div></div>
@@ -508,17 +532,18 @@ footer .logo{font-size:18px;color:var(--t)}footer .logo svg{width:30px;height:30
   <div class="wrap omne">
     <div class="ens reveal" aria-hidden="true">
       <div class="halo"></div><div class="ring"></div>
-      <div class="core"><svg viewBox="0 0 56 56"><path d="M41.86 20A16 16 0 1 1 36 14.14" fill="none" stroke="#1A1406" stroke-width="4.5" stroke-linecap="round"/><path d="M23.5 21.5l7 6.5-7 6.5" fill="none" stroke="#1A1406" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="core"><span class="core-mp">MP</span></div>
     </div>
     <div class="reveal">
       <span class="kicker">O mne</span>
-      <h2>Som Michal, <span class="grad">zakladateľ značky Tvorio</span></h2>
-      <p>Tvorio som založil s jednoduchou myšlienkou: kvalitný web alebo aplikácia nemusí trvať mesiace ani stáť majetok. Spájam zmysel pre dizajn s modernými AI nástrojmi a premieňam nápady na funkčné digitálne produkty.</p>
-      <p>Mojím prvým väčším projektom je <strong>TipRadar</strong>, dátová platforma, ktorú som navrhol a vyvinul od základov a ktorú sám prevádzkujem. Rovnaký prístup dnes prinášam do projektov pre firmy a jednotlivcov.</p>
+      <h2>Som Michal <span class="grad">a baví ma tvoriť</span></h2>
+      <p>Všetko na tejto stránke som vytvoril pomocou vibe codingu. Nápady opisujem vlastnými slovami, umelá inteligencia z nich píše kód a ja ich skúšam a dolaďujem, kým nefungujú tak, ako chcem.</p>
+      <p>Začal som projektom <strong>TipRadar</strong>, platformou na futbalové predikcie, ktorú sám prevádzkujem. Neskôr pribudla jej medzinárodná verzia <strong>TIPRION</strong>, aplikácia <strong>Fitio</strong>, ktorú používam na vlastný tréning, a hra <strong>Flipzy</strong>.</p>
+      <p>Pod značkou <strong>Tvorio</strong> dnes rovnakým spôsobom tvorím weby a aplikácie aj pre ľudí a firmy, ktoré chcú dostať svoj nápad na internet.</p>
       <div class="hodnoty">
-        <div><b>Výsledok</b><small>Zameriavam sa na to, čo vášmu podnikaniu reálne pomôže.</small></div>
-        <div><b>Transparentnosť</b><small>Otvorená komunikácia od prvej správy po spustenie.</small></div>
-        <div><b>Spoľahlivosť</b><small>Dodržané termíny a podpora aj po odovzdaní.</small></div>
+        <div><b>Zvedavosť</b><small>Rád skúšam nové nápady a nástroje.</small></div>
+        <div><b>Poctivosť</b><small>Výsledky mojich projektov sú verejné, aj tie horšie.</small></div>
+        <div><b>Dotiahnutie</b><small>Spustením to nekončí, projekty ďalej vylepšujem.</small></div>
       </div>
     </div>
   </div>
@@ -546,8 +571,8 @@ footer .logo{font-size:18px;color:var(--t)}footer .logo svg{width:30px;height:30
     <div class="kontakt reveal">
       <div>
         <span class="kicker">Kontakt</span>
-        <h2>Poďme spolu vytvoriť <span class="grad">niečo výnimočné</span></h2>
-        <p class="info">Napíšte mi pár viet o svojom projekte. Ozvem sa vám a navrhnem ďalší postup.</p>
+        <h2>Máte nápad? <span class="grad">Napíšte mi</span></h2>
+        <p class="info">Či už chcete web, aplikáciu, alebo sa len chcete opýtať, ako tvorím, napíšte mi pár viet. Rád sa ozvem.</p>
         <ul>
           <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Odpoveď zvyčajne do 24 hodín</li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Úvodná konzultácia zdarma a nezáväzne</li>
@@ -573,7 +598,7 @@ footer .logo{font-size:18px;color:var(--t)}footer .logo svg{width:30px;height:30
       <svg viewBox="0 0 56 56" aria-hidden="true"><rect width="56" height="56" rx="15" fill="url(#lg)"/><path d="M41.86 20A16 16 0 1 1 36 14.14" fill="none" stroke="#1A1406" stroke-width="4.5" stroke-linecap="round"/><path d="M23.5 21.5l7 6.5-7 6.5" fill="none" stroke="#1A1406" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <span>Tvor<span class="grad">io</span></span>
     </a>
-    <div class="flinks"><a href="#sluzby">Služby</a><a href="#projekty">Projekty</a><a href="#kontakt">Kontakt</a></div>
+    <div class="flinks"><a href="#projekty">Projekty</a><a href="#o-mne">O mne</a><a href="#kontakt">Kontakt</a></div>
     <span>© <span id="rok">2026</span> Tvorio · Michal Pleša</span>
   </div>
 </footer>
