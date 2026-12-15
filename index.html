@@ -67,25 +67,26 @@ nav.open .burger span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
 .menu .no{font-family:'Sora',sans-serif;font-size:11px;letter-spacing:1px;color:var(--v);opacity:.7;margin-right:8px}
 .side-foot{display:none}
 @media(min-width:1024px){
-  body{padding-left:260px}
-  nav{position:fixed;top:0;left:0;bottom:0;width:260px;background:linear-gradient(180deg,#0E0D0B,#0A0A0B);border-bottom:0;border-right:1px solid var(--line2);box-shadow:inset -1px 0 0 rgba(246,223,160,.04),20px 0 60px rgba(0,0,0,.35)}
-  nav::before{content:"";position:absolute;top:0;right:-1px;width:1px;height:160px;background:linear-gradient(180deg,transparent,#F6DFA0,transparent);opacity:.7}
-  nav.scrolled{background:linear-gradient(180deg,#0E0D0B,#0A0A0B);backdrop-filter:none;-webkit-backdrop-filter:none}
-  nav .wrap{height:100%;max-width:none;padding:34px 26px 28px;flex-direction:column;align-items:stretch;justify-content:flex-start}
-  nav .logo{padding-bottom:28px;margin-bottom:26px;border-bottom:1px solid var(--line)}
-  .menu{flex-direction:column;align-items:stretch;gap:4px;font-size:15.5px;flex:1}
-  .menu .mi{position:relative;display:flex;align-items:center;padding:12px 14px;border-radius:12px;transition:background .25s,color .25s,padding .25s}
+  body{padding-left:200px}
+  nav{position:fixed;top:0;left:0;bottom:0;width:200px;background:#0C0C0D;border-bottom:0;border-right:1px solid var(--line)}
+  nav.scrolled{background:#0C0C0D;backdrop-filter:none;-webkit-backdrop-filter:none}
+  nav .wrap{height:100%;max-width:none;padding:28px 16px 22px;flex-direction:column;align-items:stretch;justify-content:flex-start}
+  nav .logo{padding:0 8px 24px;margin-bottom:18px;border-bottom:1px solid var(--line);font-size:19px}
+  nav .logo svg{width:32px;height:32px}
+  .menu{flex-direction:column;align-items:stretch;gap:2px;font-size:14.5px;flex:1}
+  .menu .no{display:none}
+  .menu .mi{position:relative;padding:10px 10px;border-radius:10px;transition:background .25s,color .25s}
   .menu .mi::before{content:"";position:absolute;left:0;top:50%;width:2px;height:0;background:var(--grad2);border-radius:2px;transform:translateY(-50%);transition:height .25s}
-  .menu .mi:hover,.menu .mi.act{color:var(--t);background:rgba(232,205,140,.06);padding-left:18px}
-  .menu .mi:hover::before,.menu .mi.act::before{height:60%}
-  .menu .mi.act .no,.menu .mi:hover .no{opacity:1}
+  .menu .mi:hover,.menu .mi.act{color:var(--t);background:rgba(232,205,140,.06)}
+  .menu .mi:hover::before,.menu .mi.act::before{height:55%}
+  .menu .arw{font-size:13px}
   .menu li:last-child{margin-top:auto}
-  .menu .cta{display:block;text-align:center;padding:13px 16px;background:var(--grad2);color:#1A1406;border:0;font-weight:700;box-shadow:0 10px 30px rgba(201,162,74,.22)}
-  .menu .cta:hover{filter:brightness(1.06)}
-  .side-foot{display:flex;align-items:center;gap:11px;margin-top:20px;padding-top:20px;border-top:1px solid var(--line);font-size:13px}
+  .menu .cta{display:block;text-align:center;padding:11px 12px;font-size:14px;background:transparent;color:var(--c);border:1px solid var(--line2);font-weight:600}
+  .menu .cta:hover{border-color:var(--v);background:rgba(232,205,140,.06)}
+  .side-foot{display:flex;align-items:center;gap:10px;margin-top:16px;padding:16px 4px 0;border-top:1px solid var(--line);font-size:12.5px}
   .side-foot b{display:block;color:var(--t);font-weight:600}
-  .side-foot small{color:var(--dim);font-size:12px}
-  .sf-mp{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--grad2);color:#1A1406;font:700 13px 'Sora',sans-serif;box-shadow:0 0 0 3px #0A0A0B,0 0 0 4px rgba(232,205,140,.35)}
+  .side-foot small{color:var(--dim);font-size:11.5px}
+  .sf-mp{width:32px;height:32px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--grad2);color:#1A1406;font:700 11px 'Sora',sans-serif}
 }
 @media(max-width:860px){
   .menu{top:68px;bottom:auto;min-height:calc(100vh - 68px);padding:18px 22px 28px;background:#0A0A0B;opacity:1}
@@ -356,9 +357,9 @@ footer .logo{font-size:18px;color:var(--t)}footer .logo svg{width:30px;height:30
     <button class="burger" id="burger" aria-label="Otvoriť menu" aria-expanded="false"><span></span><span></span><span></span></button>
     <ul class="menu" id="menu">
       <li><a href="#projekty" class="mi"><svg class="mic a-grid" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><span class="no">01</span><span class="tx">Projekty</span><i class="arw">→</i></a></li>
-      <li><a href="#preco" class="mi"><svg class="mic a-spark" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.6L19.5 10.5 13.9 12.4 12 18l-1.9-5.6L4.5 10.5l5.6-1.9z"/><path d="M19 17l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></svg><span class="no">02</span><span class="tx">Ako tvorím</span><i class="arw">→</i></a></li>
-      <li><a href="#o-mne" class="mi"><svg class="mic a-user" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5"/></svg><span class="no">03</span><span class="tx">O mne</span><i class="arw">→</i></a></li>
-      <li><a href="#sluzby" class="mi"><svg class="mic a-heart" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span class="no">04</span><span class="tx">Pre vás</span><i class="arw">→</i></a></li>
+      <li><a href="#sluzby" class="mi"><svg class="mic a-heart" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span class="no">02</span><span class="tx">Pre vás</span><i class="arw">→</i></a></li>
+      <li><a href="#preco" class="mi"><svg class="mic a-spark" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.6L19.5 10.5 13.9 12.4 12 18l-1.9-5.6L4.5 10.5l5.6-1.9z"/><path d="M19 17l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></svg><span class="no">03</span><span class="tx">Ako tvorím</span><i class="arw">→</i></a></li>
+      <li><a href="#o-mne" class="mi"><svg class="mic a-user" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5"/></svg><span class="no">04</span><span class="tx">O mne</span><i class="arw">→</i></a></li>
       <li><a href="#faq" class="mi"><svg class="mic a-swing" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><path d="M12 17h.01"/></svg><span class="no">05</span><span class="tx">Otázky</span><i class="arw">→</i></a></li>
       <li><a href="#kontakt" class="cta">Napísať mi</a></li>
     </ul>
@@ -668,7 +669,7 @@ const em=['plesa.michal','gmail.com'].join('@');
 document.getElementById('mailcopy').addEventListener('click',e=>{const b=e.currentTarget;const done=()=>{b.textContent='Skopírované';setTimeout(()=>b.textContent='Kopírovať',1800)};if(navigator.clipboard)navigator.clipboard.writeText(em).then(done,done);else done();});
 // aktívna položka menu
 const mis=[...document.querySelectorAll('.menu .mi')];
-const spy=()=>{let cur=null;mis.forEach(a=>{const el=document.querySelector(a.getAttribute('href'));if(el&&el.getBoundingClientRect().top<innerHeight*.4)cur=a});mis.forEach(a=>a.classList.toggle('act',a===cur))};
+const spy=()=>{let cur=null,best=-1e9;mis.forEach(a=>{const el=document.querySelector(a.getAttribute('href'));if(!el)return;const t=el.getBoundingClientRect().top;if(t<innerHeight*.4&&t>best){best=t;cur=a}});mis.forEach(a=>a.classList.toggle('act',a===cur))};
 addEventListener('scroll',spy,{passive:true});spy();
 // menu
 const nav=document.getElementById('nav'),menu=document.getElementById('menu'),burger=document.getElementById('burger');
