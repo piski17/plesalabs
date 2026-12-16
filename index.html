@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tvorio · Vibe coding štúdio · Michal Pleša</title>
+<title>Tvorio · Vibe coding štúdio · Nápad. Kód. Hotovo.</title>
 <meta name="description" content="Som Michal a tvorím weby, aplikácie aj hry. Pozrite si moje projekty TipRadar, TIPRION, Fitio a Flipzy.">
 <meta property="og:title" content="Tvorio · Vibe coding štúdio · Michal Pleša">
 <meta property="og:description" content="Weby, aplikácie aj hra, ktoré som vytvoril.">
@@ -126,6 +126,29 @@ nav.open .burger span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
 .lsub{font:600 9px 'Figtree',sans-serif;letter-spacing:.14em;white-space:nowrap;text-transform:uppercase;color:var(--dim);margin-top:5px}
 .tags .tb{background:var(--grad2);color:#1A1406;border-color:transparent;font-weight:700}
 @media(prefers-reduced-motion:no-preference){.logo .spk{transform-origin:43px 15px;animation:spk 3.4s ease-in-out infinite}@keyframes spk{0%,100%{transform:scale(1)}50%{transform:scale(1.2) rotate(15deg)}}}
+
+/* štúdio hero */
+.stage{position:relative;aspect-ratio:1;max-width:500px;width:100%;justify-self:end;display:grid;place-items:center}
+.stage::before{content:"";position:absolute;inset:5%;border-radius:50%;border:1px solid var(--line2);background:radial-gradient(circle,rgba(201,162,74,.16),transparent 62%)}
+.stage::after{content:"";position:absolute;inset:18%;border-radius:50%;border:1px dashed rgba(232,205,140,.14)}
+@media(prefers-reduced-motion:no-preference){.stage::after{animation:spin 40s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.orb{animation:flo 6s ease-in-out infinite}.o2{animation-delay:-2s}.o3{animation-delay:-4s}@keyframes flo{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}}
+.stage-mark{width:54%;position:relative;z-index:1;filter:drop-shadow(0 30px 60px rgba(201,162,74,.35))}
+.stage .spk{transform-origin:43px 15px;animation:spk 3.4s ease-in-out infinite}
+.orb{position:absolute;z-index:2;font-size:14px;color:var(--c);background:rgba(20,20,22,.92);border:1px solid var(--line2);border-radius:12px;padding:9px 14px}
+.orb b{color:var(--ok)}
+.o1{top:10%;left:2%}.o2{top:46%;right:-2%}.o3{bottom:8%;left:10%}
+@media(max-width:960px){.stage{justify-self:center;max-width:360px}}
+@media(max-width:520px){.orb{font-size:12px;padding:7px 10px}}
+.smery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.smer{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;transition:border-color .3s,transform .3s}
+.smer:hover{border-color:var(--line2);transform:translateY(-3px)}
+.smer b{font:700 20px Sora,sans-serif;display:block}
+.smer p{color:var(--muted);font-size:14.5px;margin-top:6px}
+.smer ul{list-style:none;padding:0;margin:14px 0 0;display:flex;flex-wrap:wrap;gap:6px}
+.smer li{font-size:13px;border:1px solid var(--line2);border-radius:99px;padding:4px 11px}
+.smer li small{color:var(--dim);font-size:11.5px}
+@media(max-width:960px){.smery{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.smery{grid-template-columns:1fr}}
 
 /* tlačidlá */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:14px 22px;border-radius:13px;font-weight:600;font-size:15.5px;transition:transform .2s,box-shadow .2s,border-color .2s;cursor:pointer;border:0;font-family:inherit;white-space:nowrap}
@@ -363,48 +386,38 @@ footer .logo{font-size:18px;color:var(--t)}footer .logo svg{width:30px;height:30
     </a>
     <button class="burger" id="burger" aria-label="Otvoriť menu" aria-expanded="false"><span></span><span></span><span></span></button>
     <ul class="menu" id="menu">
-      <li><a href="#projekty" class="mi"><svg class="mic a-grid" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><span class="no">01</span><span class="tx">Projekty</span><i class="arw">→</i></a></li>
-      <li><a href="#sluzby" class="mi"><svg class="mic a-heart" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span class="no">02</span><span class="tx">Pre vás</span><i class="arw">→</i></a></li>
-      <li><a href="#preco" class="mi"><svg class="mic a-spark" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.6L19.5 10.5 13.9 12.4 12 18l-1.9-5.6L4.5 10.5l5.6-1.9z"/><path d="M19 17l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></svg><span class="no">03</span><span class="tx">Ako tvorím</span><i class="arw">→</i></a></li>
-      <li><a href="#o-mne" class="mi"><svg class="mic a-user" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5"/></svg><span class="no">04</span><span class="tx">O mne</span><i class="arw">→</i></a></li>
+      <li><a href="#projekty" class="mi"><svg class="mic a-grid" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><span class="no">01</span><span class="tx">Práce</span><i class="arw">→</i></a></li>
+      <li><a href="#sluzby" class="mi"><svg class="mic a-heart" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span class="no">02</span><span class="tx">Služby</span><i class="arw">→</i></a></li>
+      <li><a href="#preco" class="mi"><svg class="mic a-spark" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.6L19.5 10.5 13.9 12.4 12 18l-1.9-5.6L4.5 10.5l5.6-1.9z"/><path d="M19 17l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></svg><span class="no">03</span><span class="tx">Ako tvoríme</span><i class="arw">→</i></a></li>
+      <li><a href="#o-mne" class="mi"><svg class="mic a-user" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5"/></svg><span class="no">04</span><span class="tx">O nás</span><i class="arw">→</i></a></li>
       <li><a href="#faq" class="mi"><svg class="mic a-swing" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><path d="M12 17h.01"/></svg><span class="no">05</span><span class="tx">Otázky</span><i class="arw">→</i></a></li>
-      <li><a href="#kontakt" class="cta">Napísať mi</a></li>
+      <li><a href="#kontakt" class="cta">Napísať nám</a></li>
     </ul>
-    <div class="side-foot"><span class="sf-mp">MP</span><div><b>Michal Pleša</b><small>Weby · appky · hry</small></div></div>
+    <div class="side-foot"><span class="sf-mp">MP</span><div><b>Michal Pleša</b><small>Zakladateľ Tvorio</small></div></div>
   </div>
 </nav>
 
 <header class="hero">
   <div class="wrap hero-grid">
     <div class="reveal">
-      <span class="eyebrow"><i></i>Nápad. Kód. Hotovo.</span>
-      <h1>Ahoj, som Michal. <span class="grad">Nápady mením na projekty.</span></h1>
-      <p class="lead">Tvorím weby, aplikácie aj hry. Každý projekt začína mojím nápadom: sám premýšľam, ako má fungovať a vyzerať, navrhujem ho, testujem a vylepšujem, kým nie je presne taký, ako chcem. Moderné nástroje mi pri tom šetria čas, no rozhodnutia aj výsledok sú moje. Tu nájdete všetko, čo som vytvoril.</p>
+      <span class="eyebrow"><i></i>Vibe coding štúdio</span>
+      <h1>Nápad. Kód. <span class="grad">Hotovo.</span></h1>
+      <p class="lead">Weby, aplikácie a hry, ktoré fungujú od prvého dňa. V Tvoriu z vášho nápadu postavíme hotovú vec, ktorú si môžete hneď vyskúšať. Rýchlo, s citom pre detail a s osobným prístupom.</p>
       <div class="ctas">
-        <a href="#projekty" class="btn btn-main">Pozrieť moje projekty <span class="sip">→</span></a>
-        <a href="#kontakt" class="btn btn-ghost">Napísať mi</a>
+        <a href="#projekty" class="btn btn-main">Pozrieť práce <span class="sip">→</span></a>
+        <a href="#kontakt" class="btn btn-ghost">Napísať nám</a>
       </div>
       <div class="hero-pts">
         <span><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>4 projekty v prevádzke</span>
-        <span><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Vlastné nápady a dizajn</span>
-        <span><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Weby, appky aj hra</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Osobný prístup</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Weby, appky aj hry</span>
       </div>
     </div>
-    <div class="me reveal">
-      <div class="me-card">
-        <div class="me-top">
-          <div class="me-av">MP</div>
-          <div><b>Michal Pleša</b><small>Tvorca webov a appiek · Tvorio</small></div>
-        </div>
-        <div class="me-term mono"><span>&gt;</span> vymyslím nápad<br><span>&gt;</span> navrhnem a postavím<br><span>&gt;</span> otestujem a doladím<i></i></div>
-        <div class="me-list">
-          <a href="https://tipradar.eu/" target="_blank" rel="noopener"><i></i><b>TipRadar</b><small>futbalové predikcie</small></a>
-          <a href="https://tiprion.com/" target="_blank" rel="noopener"><i></i><b>TIPRION</b><small>tipy pre zahraničie</small></a>
-          <a href="fit/" target="_blank" rel="noopener"><i></i><b>Fitio</b><small>tréning a výživa</small></a>
-          <a href="skok/" target="_blank" rel="noopener"><i></i><b>Flipzy</b><small>mobilná hra</small></a>
-        </div>
-      </div>
-      <div class="float f1"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><div><b>Všetko funguje</b><small>môžete si to vyskúšať</small></div></div>
+    <div class="stage reveal" aria-hidden="true">
+      <svg class="stage-mark" viewBox="0 0 56 56"><rect width="56" height="56" rx="15" fill="url(#lg)"/><path d="M13 17h22M24 17v24M34 41h7" stroke="#1A1406" stroke-width="6" stroke-linecap="round" fill="none"/><path class="spk" d="M43 8.5l1.8 4.7 4.7 1.8-4.7 1.8-1.8 4.7-1.8-4.7-4.7-1.8 4.7-1.8z" fill="#1A1406"/></svg>
+      <span class="orb o1 mono">&gt; nápad</span>
+      <span class="orb o2 mono">&gt; kód</span>
+      <span class="orb o3 mono">&gt; hotovo <b>✓</b></span>
     </div>
   </div>
 </header>
@@ -421,9 +434,9 @@ footer .logo{font-size:18px;color:var(--t)}footer .logo svg{width:30px;height:30
 <section id="projekty" style="padding-top:20px">
   <div class="wrap">
     <div class="head reveal">
-      <span class="kicker">Moje projekty</span>
-      <h2>Čo som <span class="grad">vytvoril</span></h2>
-      <p>Každý z týchto projektov som postavil sám, od prvého nápadu cez dizajn až po spustenie. Všetky fungujú a môžete si ich hneď vyskúšať.</p>
+      <span class="kicker">Práce</span>
+      <h2>Čo už <span class="grad">funguje</span></h2>
+      <p>Vlastné produkty Tvoria, od prvého nápadu cez dizajn až po spustenie. Všetky fungujú a môžete si ich hneď vyskúšať.</p>
     </div>
 
     <article class="proj reveal">
@@ -524,11 +537,27 @@ footer .logo{font-size:18px;color:var(--t)}footer .logo svg{width:30px;height:30
   </div>
 </section>
 
+<section id="smery" style="padding-top:20px">
+  <div class="wrap">
+    <div class="head reveal">
+      <span class="kicker">Značka</span>
+      <h2>Jedno meno, <span class="grad">viac smerov</span></h2>
+      <p>Pod Tvoriom vzniká všetko: weby, aplikácie, hry aj vlastné experimenty. Produkty si nechávajú svoje meno, ale nesú podpis „by Tvorio“.</p>
+    </div>
+    <div class="smery reveal">
+      <div class="smer"><b>Tvorio <span class="grad">Web</span></b><p>Weby pre firmy a ľudí.</p><ul><li>Firemné weby</li><li>Landing pages</li></ul></div>
+      <div class="smer"><b>Tvorio <span class="grad">Apps</span></b><p>Aplikácie do mobilu aj prehliadača.</p><ul><li><a href="fit/">Fitio</a> <small>by Tvorio</small></li></ul></div>
+      <div class="smer"><b>Tvorio <span class="grad">Games</span></b><p>Hry a zábava.</p><ul><li><a href="skok/">Flipzy</a> <small>by Tvorio</small></li></ul></div>
+      <div class="smer"><b>Tvorio <span class="grad">Lab</span></b><p>Vlastné projekty a experimenty.</p><ul><li><a href="https://tipradar.eu/">TipRadar</a></li><li><a href="https://tiprion.com/">TIPRION</a></li></ul></div>
+    </div>
+  </div>
+</section>
+
 <section id="sluzby">
   <div class="wrap">
     <div class="head reveal">
-      <span class="kicker">Pre vás</span>
-      <h2>Rovnako to viem vytvoriť <span class="grad">aj pre vás</span></h2>
+      <span class="kicker">Služby</span>
+      <h2>Čo pre vás <span class="grad">vytvoríme</span></h2>
       <p>Od jednoduchej prezentácie firmy až po webovú aplikáciu na mieru. Každý projekt staviam tak, aby bol prehľadný, rýchly a jednoducho rozšíriteľný.</p>
     </div>
     <div class="sluzby">
@@ -580,7 +609,7 @@ footer .logo{font-size:18px;color:var(--t)}footer .logo svg{width:30px;height:30
 <section id="preco" style="padding-top:20px">
   <div class="wrap preco">
     <div class="head reveal" style="margin-bottom:0">
-      <span class="kicker">Ako tvorím</span>
+      <span class="kicker">Ako tvoríme</span>
       <h2>Nápad, návrh a <span class="grad">cit pre detail</span></h2>
       <p>Najprv si premyslím, čo má projekt riešiť a pre koho je. Navrhnem vzhľad a funkcie, postavím ho a potom ho dlho testujem, upravujem a dolaďujem. Pri práci využívam aj moderné nástroje vrátane AI, ktoré mi zrýchľujú prácu, ale smer, dizajn aj kvalitu určujem ja. Za výsledok zodpovedám osobne.</p>
     </div>
@@ -600,8 +629,8 @@ footer .logo{font-size:18px;color:var(--t)}footer .logo svg{width:30px;height:30
       <div class="core"><span class="core-mp">MP</span></div>
     </div>
     <div class="reveal">
-      <span class="kicker">O mne</span>
-      <h2>Som Michal <span class="grad">a baví ma tvoriť</span></h2>
+      <span class="kicker">O nás</span>
+      <h2>Za Tvoriom stojí <span class="grad">Michal</span></h2>
       <p>Všetko na tejto stránke som vymyslel a postavil sám. Baví ma vziať obyčajný nápad a dotiahnuť ho do hotovej veci, ktorú ľudia naozaj používajú. Na každom detaile mi záleží a nič nepustím von, kým to nefunguje tak, ako chcem.</p>
       <p>Začal som projektom <strong>TipRadar</strong>, platformou na futbalové predikcie, ktorú sám prevádzkujem. Neskôr pribudla jej medzinárodná verzia <strong>TIPRION</strong>, aplikácia <strong>Fitio</strong>, ktorú používam na vlastný tréning, a hra <strong>Flipzy</strong>.</p>
       <p>Pod značkou <strong>Tvorio</strong> dnes rovnakým spôsobom tvorím weby a aplikácie aj pre ľudí a firmy, ktoré chcú dostať svoj nápad na internet.</p>
@@ -636,7 +665,7 @@ footer .logo{font-size:18px;color:var(--t)}footer .logo svg{width:30px;height:30
     <div class="kontakt reveal">
       <div>
         <span class="kicker">Kontakt</span>
-        <h2>Máte nápad? <span class="grad">Napíšte mi</span></h2>
+        <h2>Máte nápad? <span class="grad">Napíšte nám</span></h2>
         <p class="info">Či už chcete web, aplikáciu, alebo sa len chcete opýtať, ako tvorím, napíšte mi pár viet. Rád sa ozvem.</p>
         <ul>
           <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Odpoveď zvyčajne do 24 hodín</li>
