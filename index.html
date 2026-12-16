@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Michal Pleša · Tvorio · Moje projekty</title>
+<title>Tvorio · Vibe coding štúdio · Michal Pleša</title>
 <meta name="description" content="Som Michal a tvorím weby, aplikácie aj hry. Pozrite si moje projekty TipRadar, TIPRION, Fitio a Flipzy.">
-<meta property="og:title" content="Michal Pleša · Tvorio · Moje projekty">
+<meta property="og:title" content="Tvorio · Vibe coding štúdio · Michal Pleša">
 <meta property="og:description" content="Weby, aplikácie aj hra, ktoré som vytvoril.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#0A0A0B">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/tvorio-ikona-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -119,6 +120,12 @@ nav.open .burger span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
 .menu .cta:hover{transform:translateY(-2px)}
 @media(min-width:861px) and (max-width:1023px){.mic,.menu .arw{display:none}}
 @media(prefers-reduced-motion:reduce){.menu .mi *,.menu .mi::after{animation:none!important;transition:none!important}}
+
+/* značka */
+.lw{display:flex;flex-direction:column;line-height:1}
+.lsub{font:600 9px 'Figtree',sans-serif;letter-spacing:.14em;white-space:nowrap;text-transform:uppercase;color:var(--dim);margin-top:5px}
+.tags .tb{background:var(--grad2);color:#1A1406;border-color:transparent;font-weight:700}
+@media(prefers-reduced-motion:no-preference){.logo .spk{transform-origin:43px 15px;animation:spk 3.4s ease-in-out infinite}@keyframes spk{0%,100%{transform:scale(1)}50%{transform:scale(1.2) rotate(15deg)}}}
 
 /* tlačidlá */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:14px 22px;border-radius:13px;font-weight:600;font-size:15.5px;transition:transform .2s,box-shadow .2s,border-color .2s;cursor:pointer;border:0;font-family:inherit;white-space:nowrap}
@@ -351,8 +358,8 @@ footer .logo{font-size:18px;color:var(--t)}footer .logo svg{width:30px;height:30
 <nav id="nav">
   <div class="wrap">
     <a href="#" class="logo" aria-label="Tvorio – domov">
-      <svg viewBox="0 0 56 56" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6DFA0"/><stop offset="1" stop-color="#C9A24A"/></linearGradient></defs><rect width="56" height="56" rx="15" fill="url(#lg)"/><path d="M41.86 20A16 16 0 1 1 36 14.14" fill="none" stroke="#1A1406" stroke-width="4.5" stroke-linecap="round"/><path d="M23.5 21.5l7 6.5-7 6.5" fill="none" stroke="#1A1406" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <span>Tvor<span class="grad">io</span></span>
+      <svg viewBox="0 0 56 56" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6DFA0"/><stop offset=".55" stop-color="#E3C27A"/><stop offset="1" stop-color="#C9A24A"/></linearGradient></defs><rect width="56" height="56" rx="15" fill="url(#lg)"/><path d="M13 17h22M24 17v24M34 41h7" stroke="#1A1406" stroke-width="6" stroke-linecap="round" fill="none"/><path class="spk" d="M43 8.5l1.8 4.7 4.7 1.8-4.7 1.8-1.8 4.7-1.8-4.7-4.7-1.8 4.7-1.8z" fill="#1A1406"/></svg>
+      <span class="lw"><span>Tvor<span class="grad">io</span></span><small class="lsub">Vibe coding štúdio</small></span>
     </a>
     <button class="burger" id="burger" aria-label="Otvoriť menu" aria-expanded="false"><span></span><span></span><span></span></button>
     <ul class="menu" id="menu">
@@ -370,7 +377,7 @@ footer .logo{font-size:18px;color:var(--t)}footer .logo svg{width:30px;height:30
 <header class="hero">
   <div class="wrap hero-grid">
     <div class="reveal">
-      <span class="eyebrow"><i></i>Weby · Aplikácie · Hry</span>
+      <span class="eyebrow"><i></i>Nápad. Kód. Hotovo.</span>
       <h1>Ahoj, som Michal. <span class="grad">Nápady mením na projekty.</span></h1>
       <p class="lead">Tvorím weby, aplikácie aj hry. Každý projekt začína mojím nápadom: sám premýšľam, ako má fungovať a vyzerať, navrhujem ho, testujem a vylepšujem, kým nie je presne taký, ako chcem. Moderné nástroje mi pri tom šetria čas, no rozhodnutia aj výsledok sú moje. Tu nájdete všetko, čo som vytvoril.</p>
       <div class="ctas">
@@ -431,7 +438,7 @@ footer .logo{font-size:18px;color:var(--t)}footer .logo svg{width:30px;height:30
         </div>
       </div>
       <div class="p-body">
-        <div class="tags"><span>Dátová analytika</span><span>Štatistický model</span><span>Predplatné</span></div>
+        <div class="tags"><span class="tb">Tvorio Lab</span><span>Dátová analytika</span><span>Štatistický model</span><span>Predplatné</span></div>
         <h3>TipRadar</h3>
         <div class="p-sub">Analytická platforma pre futbalové predikcie</div>
         <p>Platforma, ktorá každý deň automaticky spracuje stovky zápasov, vyhodnotí ich štatistickým modelom a vyberie len najsilnejšie príležitosti. Každý výsledok sa verejne a spätne overiteľne vyhodnocuje.</p>
@@ -459,7 +466,7 @@ footer .logo{font-size:18px;color:var(--t)}footer .logo svg{width:30px;height:30
         </div>
       </div>
       <div class="p-body">
-        <div class="tags"><span>Progresívna webová aplikácia</span><span>Zdravie a šport</span></div>
+        <div class="tags"><span class="tb">Tvorio Apps</span><span>Progresívna webová aplikácia</span><span>Zdravie a šport</span></div>
         <h3>Fitio</h3>
         <div class="p-sub">Osobný tréner, výživa a doplnky v jednej aplikácii</div>
         <p>Webová aplikácia pre zdravý a športový životný štýl. Spája tréningový plán, sledovanie kalórií a doplnkov do jedného prehľadu, ktorý funguje v mobile aj v počítači.</p>
@@ -478,7 +485,7 @@ footer .logo{font-size:18px;color:var(--t)}footer .logo svg{width:30px;height:30
         <img class="gmlogo" src="skok/logo-square.png" alt="Flipzy logo">
       </div>
       <div class="p-body">
-        <div class="tags"><span>Mobilná hra</span><span>Progresívna webová aplikácia</span></div>
+        <div class="tags"><span class="tb">Tvorio Games</span><span>Mobilná hra</span><span>Progresívna webová aplikácia</span></div>
         <h3>Flipzy</h3>
         <div class="p-sub">Rýchla hra na jedno ťuknutie</div>
         <p>Ťukni a prevráť sa medzi podlahou a stropom. Vyhýbaj sa bodákom, laserom a príšerkám, zbieraj mince a postupuj cez päť svetov až k ich šéfom. Hrá sa hneď v prehliadači na mobile aj v počítači.</p>
@@ -497,7 +504,7 @@ footer .logo{font-size:18px;color:var(--t)}footer .logo svg{width:30px;height:30
         <img class="tplogo" src="img/tiprion-erb.png" alt="TIPRION logo" loading="lazy">
       </div>
       <div class="p-body">
-        <div class="tags"><span>Medzinárodný projekt</span><span>Štatistický model</span><span>Telegram</span></div>
+        <div class="tags"><span class="tb">Tvorio Lab</span><span>Medzinárodný projekt</span><span>Štatistický model</span><span>Telegram</span></div>
         <h3>TIPRION</h3>
         <div class="p-sub">Prémiové futbalové tipy pre zahraničie</div>
         <p>Anglický projekt postavený na rovnakom základe ako TipRadar. Tip vznikne len vtedy, keď sa na hodnote kurzu zhodne vlastný model aj najostrejší stávkový trh na svete. Členovia dostanú pár tipov denne hodinu pred výkopom priamo do Telegramu.</p>
@@ -653,11 +660,11 @@ footer .logo{font-size:18px;color:var(--t)}footer .logo svg{width:30px;height:30
 <footer>
   <div class="wrap">
     <a href="#" class="logo" aria-label="Tvorio">
-      <svg viewBox="0 0 56 56" aria-hidden="true"><rect width="56" height="56" rx="15" fill="url(#lg)"/><path d="M41.86 20A16 16 0 1 1 36 14.14" fill="none" stroke="#1A1406" stroke-width="4.5" stroke-linecap="round"/><path d="M23.5 21.5l7 6.5-7 6.5" fill="none" stroke="#1A1406" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <svg viewBox="0 0 56 56" aria-hidden="true"><rect width="56" height="56" rx="15" fill="url(#lg)"/><path d="M13 17h22M24 17v24M34 41h7" stroke="#1A1406" stroke-width="6" stroke-linecap="round" fill="none"/><path class="spk" d="M43 8.5l1.8 4.7 4.7 1.8-4.7 1.8-1.8 4.7-1.8-4.7-4.7-1.8 4.7-1.8z" fill="#1A1406"/></svg>
       <span>Tvor<span class="grad">io</span></span>
     </a>
     <div class="flinks"><a href="#projekty">Projekty</a><a href="#o-mne">O mne</a><a href="#kontakt">Kontakt</a></div>
-    <span>© <span id="rok">2026</span> Tvorio · Michal Pleša</span>
+    <span>© <span id="rok">2026</span> Tvorio · Nápad. Kód. Hotovo.</span>
   </div>
 </footer>
 
