@@ -1,5 +1,5 @@
 {
-  "name": "Flipzy",
+  "name": "Flipzy by Tvorio",
   "short_name": "Flipzy",
   "description": "Ťukni a prevráť sa medzi podlahou a stropom.",
   "lang": "sk",
@@ -7,8 +7,8 @@
   "scope": "./",
   "display": "fullscreen",
   "orientation": "portrait",
-  "background_color": "#10141D",
-  "theme_color": "#10141D",
+  "background_color": "#0D0F16",
+  "theme_color": "#0D0F16",
   "icons": [
     {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
     {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
