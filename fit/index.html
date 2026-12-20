@@ -335,7 +335,28 @@ const PLAN = {
    core:[['Hollow hold','3 × 20–30 s','30 s'],['Bočný plank s dvíhaním boku','3 × 10 / strana','30 s'],['Horolezec','3 × 30 s','30 s']],
    pz:'Pri hip thruste daj na tyč uterák alebo penu.'}
 };
+PLAN.ha = {n:'Doma A',z:'celé telo · bez náradia',ex:[
+    ['Kliky','podlaha','4 × 8–15','90 s'],
+    ['Drepy','vlastná váha','4 × 15–20','60 s'],
+    ['Výpady vzad','vlastná váha','3 × 10 na nohu','60 s'],
+    ['Pike kliky','podlaha','3 × 6–10','90 s'],
+    ['Mostík','podložka','3 × 15–20','45 s']],
+   core:[['Plank','3 × 30–60 s','30 s'],['Dead bug','3 × 10 / strana','30 s'],['Bočný plank','3 × 20–40 s / strana','30 s']],
+   pz:'Kliky zatiaľ nejdú? Rob ich z kolien alebo s rukami o stôl. Keď zvládneš hornú hranicu, pridaj opakovania alebo spomaľ pohyb.'};
+PLAN.hb = {n:'Doma B',z:'nohy, ruky, chrbát · bez náradia',ex:[
+    ['Bulharský drep na stoličke','stolička','3 × 10 na nohu','60 s'],
+    ['Kliky úzkym úchopom','podlaha','3 × 8–12','90 s'],
+    ['Dipy na stoličke','stolička','3 × 8–12','60 s'],
+    ['Mostík na jednej nohe','podložka','3 × 10 na nohu','45 s'],
+    ['Výpony na lýtka','schod','4 × 15–20','45 s']],
+   core:[['Hollow hold','3 × 20–30 s','30 s'],['Superman','3 × 15','30 s'],['Horolezec','3 × 30 s','30 s']],
+   pz:'Stoličku daj o stenu, aby sa nehýbala.'};
 const ORDER = ['ua','la','beh','ub','lb'];
+const PLANS = {gym:{2:{1:'ua',4:'la'},3:{1:'ua',3:'la',5:'ub'},4:{1:'ua',2:'la',4:'ub',5:'lb'},5:{1:'ua',2:'la',3:'beh',4:'ub',5:'lb'}},
+  home:{2:{1:'ha',4:'hb'},3:{1:'ha',3:'hb',5:'ha'},4:{1:'ha',2:'hb',4:'ha',5:'hb'},5:{1:'ha',2:'hb',3:'beh',4:'ha',5:'hb'}}};
+const isClient = () => S.mode === 'client';
+const dayMap = () => isClient() && S.daymap ? S.daymap : DAYMAP;
+const order = () => isClient() ? (S.prof && S.prof.place === 'home' ? ['ha','hb','beh'] : ['ua','la','ub','lb','beh']) : ORDER;
 const DAYMAP = {1:'ua',2:'la',3:'beh',4:'ub',5:'lb'};
 const DNI = ['Nedeľa','Pondelok','Utorok','Streda','Štvrtok','Piatok','Sobota'];
 
@@ -359,6 +380,9 @@ function fresh(){
 let S;
 try { S = JSON.parse(localStorage.getItem(KEY)) || fresh(); } catch(e){ S = fresh(); }
 S = Object.assign(fresh(), S); S.goals = Object.assign(fresh().goals, S.goals||{});
+/* kto používa appku: Michal (má už uložené údaje) alebo nový návštevník (sprievodca) */
+let HAD = false; try { HAD = !!localStorage.getItem(KEY); } catch(e){}
+if (!S.mode && HAD) { S.mode = 'owner'; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
 function save(fromSync){
   if (!fromSync){ S.upd = Date.now(); schedulePush(); }
   try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){ toast('Nepodarilo sa uložiť'); }
@@ -441,7 +465,7 @@ const ICON = {
   plus:'<svg viewBox="0 0 24 24" fill="none" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'
 };
 
-const START = '2027-01-01';
+let START = S.mode === 'client' && S.start ? S.start : '2027-01-01';
 const firstDay = () => todayKey() < START ? START : todayKey();
 const minDay = () => START;
 let cur = firstDay();
@@ -454,7 +478,7 @@ function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add(
 /* ---------- Tréning ---------- */
 /* 1. týždeň (1.–6. 12. 2026): ľahší štart, len 3 tréningy (Michal) */
 const OVR = {'2026-12-01':'ua','2026-12-02':null,'2026-12-03':'la','2026-12-04':null,'2026-12-05':'ub'};
-function workoutFor(k){ const l = S.wk[k]; if (l && l.w) return l.w; if (k in OVR) return OVR[k]; return DAYMAP[parseKey(k).getDay()] || null; }
+function workoutFor(k){ const l = S.wk[k]; if (l && l.w) return l.w; if (!isClient() && k in OVR) return OVR[k]; return dayMap()[parseKey(k).getDay()] || null; }
 function logFor(k, create){
   if (!S.wk[k] && create) S.wk[k] = {w:workoutFor(k) || 'ua', done:false, s:{}, t:{}, run:{}};
   return S.wk[k];
@@ -469,7 +493,7 @@ function renderTrening(){
   const w = workoutFor(cur);
   const log = S.wk[cur];
   const dow = parseKey(cur).getDay();
-  const chooser = (t) => `<div class="pick"><div class="muted small" style="margin-bottom:8px">${t}</div><div class="chips pgrid">` + ORDER.map(id => `<button class="chip ${w===id?'on':''}" data-act="pickw" data-w="${id}">${PLAN[id].n}</button>`).join('') + (w ? '<button class="chip" data-act="pickx">Zrušiť</button>' : '') + '</div></div>';
+  const chooser = (t) => `<div class="pick"><div class="muted small" style="margin-bottom:8px">${t}</div><div class="chips pgrid">` + order().map(id => `<button class="chip ${w===id?'on':''}" data-act="pickw" data-w="${id}">${PLAN[id].n}</button>`).join('') + (w ? '<button class="chip" data-act="pickx">Zrušiť</button>' : '') + '</div></div>';
   let h = '';
   if (!w){
     h += `<div class="card"><b style="font-size:20px">${dow===0||dow===6?'Víkend, voľno':'Voľný deň'}</b><p class="muted" style="margin:6px 0 0;line-height:1.5">Oddychuj a regeneruj. Ak chceš cvičiť aj tak, vyber si tréning:</p></div>` + chooser('');
@@ -556,10 +580,58 @@ window.addEventListener('scroll', () => {
 function setHH(){ const h = document.querySelector('header'); if (h) document.documentElement.style.setProperty('--hh', h.offsetHeight + 'px'); }
 window.addEventListener('resize', setHH);
 function renderPlan(){
+  if (isClient()) return clientPlanHtml();
   return '<h2>Tréningový plán</h2><div class="chips pchips pgrid">' + PLAN_IMG.map(([f,t]) => `<button class="chip" data-act="jump" data-f="${f}" id="c-${f}">${t.split(' · ')[1] || t}</button>`).join('') + '</div>' +
     PLAN_IMG.map(([f,t]) => `<div id="p-${f}" style="scroll-margin-top:calc(var(--hh, 120px) + 130px);margin-bottom:14px"><h3>${t}</h3><a href="plan/${f}.jpg" target="_blank" rel="noopener"><img src="plan/${f}.jpg" alt="${t}" loading="lazy" style="width:100%;display:block;border-radius:16px;border:1px solid var(--line)"></a>${f === '6-rozcvicka-a-pravidla' ? '<button class="btn sec" style="margin-top:12px" data-tab="jedalnicek">Strava a jedálniček →</button>' : ''}</div>`).join('');
 }
 
+
+function clientPlanHtml(){
+  const P = S.prof || {}, m = dayMap();
+  let h = `<h2>Tvoj tréningový plán</h2><p class="muted small" style="margin:-4px 0 14px;line-height:1.5">${P.days || ''}× týždenne · ${P.place === 'home' ? 'doma bez náradia' : 'posilňovňa alebo doma s náradím'}.</p><button class="btn sec" data-act="rewiz" style="margin:0 0 14px">Zmeniť plán a ciele</button>`;
+  [1,2,3,4,5,6,0].forEach(d => {
+    const w = m[d], W = w && PLAN[w];
+    h += `<div class="card" style="margin-bottom:10px"><div class="row" style="justify-content:space-between;align-items:center"><b>${DNI[d]}</b><span class="pill" style="flex:none">${W ? W.n : 'Voľno'}</span></div>`;
+    if (W && W.ex) h += `<ol class="muted small" style="margin:10px 0 0;padding-left:18px;line-height:1.7">${W.ex.map(e => `<li><span style="color:var(--t)">${esc(e[0])}</span> · ${esc(e[2])}</li>`).join('')}<li>Core: ${W.core.map(c => esc(c[0])).join(', ')}</li></ol>`;
+    else if (W) h += `<p class="muted small" style="margin:8px 0 0;line-height:1.5">${W.pz}</p>`;
+    h += '</div>';
+  });
+  h += `<div class="card"><b>Ako napredovať</b><ul class="muted small" style="margin:8px 0 0;padding-left:18px;line-height:1.7"><li>Pred tréningom rozcvička 5–8 minút.</li><li>Začni na spodnej hranici opakovaní a každý týždeň pridaj 1–2.</li><li>Prvé 2 týždne rob o jednu sériu menej.</li><li>Spánok 7–9 hodín a dosť bielkovín sú rovnako dôležité ako tréning.</li></ul></div>`;
+  return h;
+}
+
+/* ---------- Sprievodca pre nových návštevníkov ---------- */
+let WIZ = false;
+function openWizard(){
+  WIZ = true;
+  const o = (v, l) => `<option value="${v}">${l}</option>`;
+  const f = (id, l, ph) => `<label class="fld"><span>${l}</span><input id="wz_${id}" inputmode="decimal" placeholder="${ph}"></label>`;
+  const chips = (name, list, on) => `<div class="chips" style="margin:0 0 10px;padding:0;overflow:visible;flex-wrap:wrap" data-wz="${name}">${list.map(([v,l]) => `<button class="chip ${v===on?'on':''}" data-v="${v}">${l}</button>`).join('')}</div>`;
+  $('#sheet').innerHTML = `<div class="top"><h2>Vitaj vo Fitiu</h2></div>
+  <p class="muted" style="margin:-4px 0 14px;line-height:1.5">Odpovedz na pár otázok a Fitio ti pripraví tréningový plán, kalórie aj jedálniček presne pre teba. Všetko ostane len v tvojom telefóne.</p>
+  <h3 style="margin-top:0">Tvoj cieľ</h3>${chips('goal', Object.entries(GOALS).map(([k,g]) => [k, g[0]]), 'gain')}
+  <div class="g2"><label class="fld"><span>Pohlavie</span><select id="wz_sex">${o('m','Muž')}${o('f','Žena')}</select></label>${f('age','Vek','napr. 25')}${f('h','Výška (cm)','napr. 175')}${f('w','Váha (kg)','napr. 70')}${f('tw','Cieľová váha (kg)','napr. 75')}</div>
+  <h3>Koľkokrát týždenne chceš cvičiť?</h3>${chips('days', [[2,'2×'],[3,'3×'],[4,'4×'],[5,'5×']], 3)}
+  <h3>Kde budeš cvičiť?</h3>${chips('place', [['gym','Posilňovňa / doma s činkami'],['home','Doma bez náradia']], 'home')}
+  <p class="muted small" id="wz_err" style="color:#FF8A7A;min-height:18px;margin:4px 0 8px"></p>
+  <button class="btn" id="wz_go">Vytvoriť môj plán</button>
+  <p class="muted small" style="text-align:center;margin:14px 0 0">Máš už údaje uložené na GitHube? <button class="lnk" id="wz_gh">Načítať ich</button></p>`;
+  openModal();
+  $('#sheet').querySelectorAll('[data-wz] .chip').forEach(b => b.addEventListener('click', ev => { ev.stopPropagation(); b.parentElement.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === b)); }));
+  const pickV = n => { const c = $('#sheet').querySelector(`[data-wz="${n}"] .chip.on`); return c ? c.dataset.v : ''; };
+  $('#wz_go').addEventListener('click', ev => {
+    ev.stopPropagation();
+    const days = +pickV('days') || 3, place = pickV('place') || 'home';
+    const P = {goal:pickV('goal') || 'gain', sex:$('#wz_sex').value, age:num($('#wz_age').value), h:num($('#wz_h').value), w:num($('#wz_w').value), tw:num($('#wz_tw').value), act:days >= 5 ? 1 : 0};
+    const r = calcFrom(P);
+    if (!r.kcal){ $('#wz_err').textContent = 'Vyplň vek, výšku a váhu.'; return; }
+    S.mode = 'client'; S.prof = Object.assign({}, P, {days, place}); S.daymap = PLANS[place][days]; S.start = todayKey();
+    S.supps = [];
+    applyGoals(r, true); if (!P.tw) S.goals.target = P.w;
+    START = S.start; cur = firstDay(); WIZ = false; save(); closeModal(); render(); toast('Tvoj plán je pripravený');
+  });
+  $('#wz_gh').addEventListener('click', ev => { ev.stopPropagation(); S.mode = 'owner'; WIZ = false; save(); START = '2027-01-01'; cur = firstDay(); render(); openSettings(); });
+}
 
 /* ---------- Jedálniček na deň (podľa cieľa kcal) ---------- */
 // na 100 g: [kcal, B, T, S], ks = gramy na kus, u = jednotka
@@ -968,6 +1040,16 @@ const VID = {"Bench press (tlak na lavičke)": "Ch456viTiZQ", "Zhyby nadhmatom":
 
 // m = svaly, s = postup, p = pozor (časté chyby)
 const HOW = {
+  'Kliky': {m:'hrudník, ramená, triceps', s:['Dlane polož na zem o niečo širšie ako ramená.','Telo drž v jednej rovnej línii od hlavy po päty, brucho a zadok spevnené.','Spusti sa, kým hrudník takmer nedotkne zeme, lakte asi 45° od tela.','Vytlač sa späť hore do vystretých rúk.'], p:['Neprepadávaj sa v krížoch.','Zatiaľ to nejde? Rob kliky z kolien alebo s rukami o stôl.']},
+  'Drepy': {m:'stehná, zadok', s:['Postav sa na šírku ramien, špičky mierne von.','Zadok posúvaj dozadu a dole, akoby si si sadal na stoličku.','Choď aspoň po vodorovnú polohu stehien, päty ostávajú na zemi.','Vystri sa späť hore a na konci stiahni zadok.'], p:['Kolená smerujú rovnakým smerom ako špičky.','Chrbát drž rovný, hrudník hore.']},
+  'Výpady vzad': {m:'stehná, zadok', s:['Postav sa vzpriamene, ruky v bok.','Urob veľký krok dozadu a spusti zadné koleno takmer k zemi.','Predné koleno ostáva nad členkom.','Odraz sa prednou nohou späť do stoja a vymeň nohy.'], p:['Trup drž vzpriamený.','Predné koleno nepadá dovnútra.']},
+  'Pike kliky': {m:'ramená, triceps', s:['Postav sa do polohy obráteného V: ruky a nohy na zemi, zadok vysoko.','Ohni lakte a spúšťaj hlavu k zemi medzi dlane.','Vytlač sa späť hore.'], p:['Zadok drž stále hore.','Pohyb rob pomaly a kontrolovane.']},
+  'Mostík': {m:'zadok, zadná strana stehien', s:['Ľahni si na chrbát, kolená pokrčené, chodidlá na zemi.','Zatlač do piat a zdvihni boky, kým telo netvorí rovnú líniu od kolien po ramená.','Hore na sekundu stiahni zadok.','Pomaly spusti boky späť.'], p:['Neprehýbaj sa v krížoch, pracuje zadok.','Chodidlá drž blízko zadku.']},
+  'Bulharský drep na stoličke': {m:'stehná, zadok', s:['Postav sa chrbtom k stoličke a zadnú nohu polož špičkou na sedadlo.','Spúšťaj sa rovno dole, kým zadné koleno takmer nedotkne zeme.','Odraz sa prednou nohou späť hore.','Dokonči série a vymeň nohy.'], p:['Stolička musí stáť pevne, najlepšie o stenu.','Predné koleno nepadá dovnútra.']},
+  'Kliky úzkym úchopom': {m:'triceps, hrudník', s:['Dlane polož pod ramená alebo trochu bližšie k sebe.','Lakte drž pri tele.','Spusti sa k zemi a vytlač sa späť.'], p:['Telo ostáva rovné.','Ľahšia verzia: z kolien.']},
+  'Dipy na stoličke': {m:'triceps, ramená', s:['Sadni si na okraj stoličky, dlane vedľa bokov.','Zosuň zadok pred stoličku, nohy pokrčené.','Ohni lakte a spúšťaj sa, kým nie sú asi v pravom uhle.','Vytlač sa späť hore.'], p:['Ramená drž dole, ďaleko od uší.','Stolička musí stáť pevne.']},
+  'Mostík na jednej nohe': {m:'zadok, zadná strana stehien', s:['Ľahni si na chrbát, jedna noha pokrčená na zemi, druhá vystretá hore.','Zatlač pätou a zdvihni boky.','Hore stiahni zadok a pomaly sa spusti.','Dokonči série a vymeň nohy.'], p:['Boky drž rovno, nepadajú do strany.']},
+  'Výpony na lýtka': {m:'lýtka', s:['Postav sa špičkami na schod, päty voľne dole.','Vytlač sa čo najvyššie na špičky.','Pomaly spusti päty pod úroveň schodu.'], p:['Rob pomaly, bez hojdania.','Pridŕžaj sa steny kvôli rovnováhe.']},
   'Bench press (tlak na lavičke)': {m:'hrudník, predné ramená, triceps', s:['Ľahni si na lavičku, oči pod tyčou, chodidlá pevne na zemi.','Uchop tyč o niečo širšie ako ramená, lopatky stiahni k sebe a dole.','Spusti tyč kontrolovane na spodnú časť hrudníka, lakte asi 45° od tela.','Vytlač tyč hore nad ramená, lakte na konci nezamykaj nasilu.'], p:['Zadok drž na lavičke.','Tyč neodrážaj od hrudníka.','Bez dopomoci cvič s bezpečnou váhou alebo so záchytmi.']},
   'Zhyby nadhmatom': {m:'široký chrbtový sval, biceps, zadné ramená', s:['Chyť hrazdu nadhmatom (dlane od seba), o niečo širšie ako ramená.','Zo zvisu stiahni lopatky dole a začni ťahať lakťami k bokom.','Ťahaj, kým brada nie je nad hrazdou.','Pomaly sa spusti do takmer vystretých rúk.'], p:['Nehoupaj sa a nekopaj nohami.','Nezačínaj trhnutím, ťah ide z chrbta.','Keď ešte nejdú, rob negatívne zhyby (pomalé spúšťanie 4–5 s).']},
   'Tlak nad hlavu v stoji': {m:'ramená, triceps, stred tela', s:['Tyč zo stojana polož na predné ramená, úchop tesne nad šírkou ramien.','Spevni zadok a brucho, nohy na šírku bokov.','Vytlač tyč rovno hore, hlavu na chvíľu stiahni dozadu, aby tyč prešla.','Hore tyč nad stredom chodidla, pomaly späť na ramená.'], p:['Neprehýbaj sa v krížoch.','Nepomáhaj si nohami.']},
@@ -1332,9 +1414,10 @@ document.addEventListener('click', e => {
     const blob = new Blob([JSON.stringify(S, null, 1)], {type:'application/json'});
     const u = URL.createObjectURL(blob); const l = document.createElement('a'); l.href = u; l.download = 'fitio-zaloha-' + todayKey() + '.json'; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 2000);
   }
-  else if (a === 'reset'){ if (confirm('Naozaj vymazať všetky tréningy, jedlá, doplnky a váhu?')){ S = fresh(); save(); closeModal(); rerender(); toast('Vymazané'); } }
+  else if (a === 'rewiz'){ openWizard(); }
+  else if (a === 'reset'){ if (confirm('Naozaj vymazať všetky tréningy, jedlá, doplnky a váhu?')){ const keep = {mode:S.mode, prof:S.prof, daymap:S.daymap, start:S.start}; S = Object.assign(fresh(), keep); save(); closeModal(); rerender(); toast('Vymazané'); } }
 });
-$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal' && !WIZ) closeModal(); });
 document.addEventListener('input', e => {
   const t = e.target;
   if (t.id && t.id.startsWith('r_')){ scanSum(); return; }
@@ -1358,6 +1441,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
 document.addEventListener('visibilitychange', () => { if (!document.hidden){ if (tEnd) tick(); pullNow(); } else if (SY.gist && dirty){ clearTimeout(pushT); pushNow(); } });
 
 render(); setHH(); pullNow();
+if (!S.mode) openWizard();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
