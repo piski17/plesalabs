@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Matchday · futbalový kvíz dňa by Tvorio</title>
+<meta name="description" content="Denný futbalový kvíz: 5 otázok, 15 sekúnd na odpoveď, séria dní a zdieľanie výsledku. Slovensky, česky aj anglicky.">
+<meta name="theme-color" content="#0b2a15">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta property="og:title" content="Matchday · futbalový kvíz dňa">
+<meta property="og:description" content="5 otázok denne. Koľko dáš ty?">
+<meta property="og:image" content="https://piski17.github.io/plesalabs/kviz/icon-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--lime:#d7f94a;--red:#ff5a4f;--ink:#eaf4e6;--mut:#9fb39a;--bg:#0b1a0f;--card:rgba(255,255,255,.06);--line:rgba(255,255,255,.12)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}html{background:#07120a}
+body{background:radial-gradient(120% 70% at 50% 0%,#14562c 0%,#0b2a15 45%,#07120a 100%) fixed;color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+body::before{content:"";position:fixed;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 70px,transparent 70px 140px);pointer-events:none}
+.app{max-width:440px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 14px) 18px calc(env(safe-area-inset-bottom,0px) + 18px);position:relative}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.logo{font:400 22px "Archivo Black",Impact,sans-serif;letter-spacing:.02em}.logo b{color:var(--lime);font-weight:400}
+.hb{display:flex;gap:6px;align-items:center}
+.ib{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:12px;height:40px;min-width:40px;padding:0 10px;font:700 14px Figtree,sans-serif;cursor:pointer;display:grid;place-items:center}
+.ib svg{width:20px;height:20px}
+.pill{background:rgba(215,249,74,.14);color:var(--lime);border-radius:99px;padding:5px 11px;font-size:14px;font-weight:800;white-space:nowrap}
+main{flex:1;display:flex;flex-direction:column}
+.scr{flex:1;display:flex;flex-direction:column}
+[hidden]{display:none!important}
+.ball{width:min(46vw,170px);aspect-ratio:1;margin:26px auto 12px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff,#dfe5dd 55%,#93a093);position:relative;box-shadow:0 22px 34px rgba(0,0,0,.45);animation:bob 3.2s ease-in-out infinite}
+.ball::after{content:"";position:absolute;left:50%;top:50%;width:30%;height:29%;transform:translate(-50%,-50%);background:#132015;clip-path:polygon(50% 0,100% 38%,82% 100%,18% 100%,0 38%)}
+.ball i{position:absolute;width:19%;height:18%;background:#132015;clip-path:polygon(50% 0,100% 38%,82% 100%,18% 100%,0 38%)}
+@keyframes bob{50%{transform:translateY(-8px)}}
+h1{font:400 30px/1.1 "Archivo Black",sans-serif;text-align:center}
+.sub{color:var(--mut);text-align:center;font-size:15px;margin-top:6px}
+.week{display:flex;justify-content:space-between;gap:6px;margin:22px 0 10px}
+.d{flex:1;max-width:44px;aspect-ratio:1;border-radius:12px;display:grid;place-items:center;font-size:12px;font-weight:800;background:var(--card);color:#7f927b}
+.d.ok{background:var(--lime);color:#14200f}.d.now{outline:2px solid var(--lime);color:#fff}
+.btn{display:block;width:100%;background:var(--lime);color:#14200f;border:0;border-radius:16px;padding:17px;font:800 17px Figtree,sans-serif;cursor:pointer;text-align:center;text-decoration:none}
+.btn:active{transform:scale(.98)}
+.btn.gh{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.bot{margin-top:auto;padding-top:18px;display:grid;gap:10px}
+.row{display:flex;gap:10px}.row .btn{flex:1}
+button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.prog{display:flex;gap:6px;margin-top:16px}.prog i{flex:1;height:6px;border-radius:9px;background:var(--line)}.prog i.g{background:var(--lime)}.prog i.r{background:var(--red)}.prog i.c{background:#fff}
+.tm{margin-top:14px;height:9px;border-radius:9px;background:var(--line);overflow:hidden}.tm div{height:100%;width:100%;background:linear-gradient(90deg,var(--lime),#ffd23f);transform-origin:left}
+.tm.low div{background:var(--red)}
+.meta{display:flex;justify-content:space-between;margin-top:20px;font-size:14px;font-weight:700}.meta .c{color:var(--lime)}.meta .s{color:var(--mut)}
+.q{font:800 23px/1.28 Figtree,sans-serif;margin-top:8px;min-height:4em}
+.ans{display:grid;gap:10px;margin-top:auto;padding-top:16px}
+.a{background:var(--card);border:1.5px solid var(--line);color:#fff;border-radius:15px;padding:15px 16px;font:700 16.5px Figtree,sans-serif;text-align:left;cursor:pointer;min-height:56px;transition:background .15s,border-color .15s}
+.a:not(:disabled):hover{border-color:rgba(215,249,74,.5)}
+.a.g{background:rgba(215,249,74,.2);border-color:var(--lime)}.a.r{background:rgba(255,90,79,.2);border-color:var(--red)}
+.a:disabled{cursor:default}
+.fb{text-align:center;font-weight:800;height:26px;margin-top:10px}.fb.g{color:var(--lime)}.fb.r{color:var(--red)}
+.big{font:400 76px/1 "Archivo Black",sans-serif;text-align:center;margin-top:22px;color:var(--lime)}
+.verdict{text-align:center;font:800 20px Figtree,sans-serif;margin-top:6px}
+.grid{display:flex;gap:7px;justify-content:center;margin:16px 0 6px}.grid i{width:36px;height:36px;border-radius:10px;background:var(--lime)}.grid i.r{background:var(--red)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:18px}
+.stats div{background:var(--card);border-radius:14px;padding:10px 4px;text-align:center}.stats b{display:block;font:400 22px "Archivo Black",sans-serif}.stats span{font-size:11.5px;color:var(--mut)}
+.next{text-align:center;color:var(--mut);margin-top:16px;font-size:15px}.next b{color:var(--ink);font-variant-numeric:tabular-nums}
+.rev{margin-top:16px;display:grid;gap:8px}
+.rv{background:var(--card);border-radius:12px;padding:10px 12px;font-size:14px;border-left:4px solid var(--lime)}.rv.r{border-left-color:var(--red)}.rv small{display:block;color:var(--mut)}
+.tip{display:block;margin-top:16px;border:1px solid rgba(227,194,122,.45);border-radius:14px;padding:11px 14px;font-size:13.5px;color:#ecd79e;text-decoration:none}
+.tip b{color:#f6dfa0}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);transform:translateX(-50%);background:#fff;color:#111;font-weight:800;padding:10px 18px;border-radius:99px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;z-index:5}
+.sh{background:#10241a;border:1px solid var(--line);border-radius:22px 22px 0 0;width:100%;max-width:440px;padding:22px 20px calc(env(safe-area-inset-bottom,0px) + 22px);max-height:88vh;overflow:auto}
+.sh h2{font:400 22px "Archivo Black",sans-serif;margin-bottom:12px}
+.sh p,.sh li{color:#c9d8c4;font-size:15px}.sh ul{padding-left:20px;display:grid;gap:6px;margin-bottom:14px}
+.langs{display:grid;gap:8px;margin:6px 0 16px}
+.lg{display:flex;align-items:center;gap:12px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;color:#fff;font:700 16px Figtree,sans-serif;cursor:pointer;text-align:left}
+.lg.on{border-color:var(--lime);background:rgba(215,249,74,.12)}
+.lg span{font-size:22px}
+.dist{display:grid;gap:5px;margin:8px 0 16px}.dist div{display:flex;align-items:center;gap:8px;font-size:13px}.dist i{display:block;height:20px;background:var(--line);border-radius:5px;min-width:22px;text-align:right;padding-right:6px;font-style:normal;font-weight:800;line-height:20px}.dist i.me{background:var(--lime);color:#14200f}
+.foot{text-align:center;font-size:12px;color:#6f846b;margin-top:18px}.foot a{color:#9fb39a}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="logo">MATCH<b>DAY</b></div>
+ <div class="hb">
+  <span class="pill" id="streak">🔥 0</span>
+  <button class="ib" id="bLang" type="button" aria-label="Jazyk">SK</button>
+  <button class="ib" id="bStats" type="button" aria-label="Štatistiky"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 20V11M12 20V5M19 20v-6"/></svg></button>
+  <button class="ib" id="bHelp" type="button" aria-label="Pravidlá">?</button>
+ </div>
+</header>
+<main>
+ <section class="scr" id="sHome">
+  <div class="ball"><i style="left:8%;top:40%"></i><i style="right:8%;top:40%"></i><i style="left:26%;bottom:6%"></i><i style="right:26%;bottom:6%"></i><i style="left:40%;top:4%"></i></div>
+  <h1 id="hNum"></h1>
+  <p class="sub" id="hSub"></p>
+  <div class="week" id="week"></div>
+  <p class="sub" id="hCats"></p>
+  <div class="bot"><button class="btn" id="bPlay" type="button"></button></div>
+ </section>
+
+ <section class="scr" id="sPlay" hidden>
+  <div class="prog" id="prog"></div>
+  <div class="tm" id="tm"><div id="bar"></div></div>
+  <div class="meta"><span class="c" id="cat"></span><span class="s" id="qn"></span></div>
+  <p class="q" id="q"></p>
+  <div class="fb" id="fb"></div>
+  <div class="ans" id="ans"></div>
+ </section>
+
+ <section class="scr" id="sDone" hidden>
+  <div class="big" id="dScore"></div>
+  <p class="verdict" id="dVerdict"></p>
+  <div class="grid" id="dGrid"></div>
+  <p class="sub" id="dTime"></p>
+  <div class="stats" id="dStats"></div>
+  <p class="next" id="dNext"></p>
+  <div class="rev" id="dRev"></div>
+  <a class="tip" href="https://t.me/tiprion" target="_blank" rel="noopener" id="dTip"></a>
+  <div class="bot"><div class="row"><button class="btn" id="bShare" type="button"></button><button class="btn gh" id="bRev" type="button"></button></div></div>
+  <p class="foot">Matchday <a href="../">by Tvorio</a></p>
+ </section>
+</main>
+</div>
+<div class="toast" id="toast"></div>
+<div class="ov" id="ov" hidden><div class="sh" id="sh" role="dialog" aria-modal="true"></div></div>
+
+<script src="otazky.js"></script>
+<script>
+{
+const START='2026-12-22',PER=5,SEC=15,KEY='matchday1',URL_='https://piski17.github.io/plesalabs/kviz/';
+const LI={sk:0,cs:1,en:2};
+const T={
+ sk:{q:'Kvíz č.',plays:'5 otázok · 15 sekúnd na odpoveď',play:'Hrať dnešný kvíz',cont:'Pokračovať v kvíze',done:'Pozrieť môj výsledok',days:['Po','Ut','St','Št','Pi','So','Ne'],today:'Dnes',cats:'Dnes:',of:'z',ok:'Správne!',bad:'Zle',late:'Čas vypršal',share:'Zdieľať',rev:'Odpovede',hide:'Skryť',next:'Ďalší kvíz o',played:'Odohraté',win:'Úspešnosť',cur:'Séria',best:'Najdlhšia',time:'Čas',copied:'Skopírované, vlož to kamarátom',v:['Červená karta. Zajtra to vyjde!','Rozcvička. Zajtra lepšie!','Slušný výkon.','Výborne!','Skoro dokonalé!','Dokonalé! Hetrik a ešte dva!'],tip:'<b>⭐ TIPRION</b> · tipy na zápasy zadarmo na Telegrame · 18+',
+  help:'Ako sa hrá',rules:['Každý deň 5 nových otázok, rovnaké pre všetkých.','Na odpoveď máš 15 sekúnd.','Nový kvíz začína každý deň o polnoci.','Hraj každý deň a buduj si sériu 🔥.','Výsledok zdieľaj bez prezradenia odpovedí.'],lang:'Jazyk kvízu',stats:'Štatistiky',dist:'Rozdelenie výsledkov',close:'Zavrieť',sec:'s',yours:'Tvoja odpoveď'},
+ cs:{q:'Kvíz č.',plays:'5 otázek · 15 sekund na odpověď',play:'Hrát dnešní kvíz',cont:'Pokračovat v kvízu',done:'Zobrazit můj výsledek',days:['Po','Út','St','Čt','Pá','So','Ne'],today:'Dnes',cats:'Dnes:',of:'z',ok:'Správně!',bad:'Špatně',late:'Čas vypršel',share:'Sdílet',rev:'Odpovědi',hide:'Skrýt',next:'Další kvíz za',played:'Odehráno',win:'Úspěšnost',cur:'Série',best:'Nejdelší',time:'Čas',copied:'Zkopírováno, pošli to kamarádům',v:['Červená karta. Zítra to vyjde!','Rozcvička. Zítra líp!','Slušný výkon.','Výborně!','Skoro dokonalé!','Dokonalé! Hattrick a ještě dva!'],tip:'<b>⭐ TIPRION</b> · tipy na zápasy zdarma na Telegramu · 18+',
+  help:'Jak se hraje',rules:['Každý den 5 nových otázek, stejné pro všechny.','Na odpověď máš 15 sekund.','Nový kvíz začíná každý den o půlnoci.','Hraj každý den a buduj si sérii 🔥.','Výsledek sdílej bez prozrazení odpovědí.'],lang:'Jazyk kvízu',stats:'Statistiky',dist:'Rozložení výsledků',close:'Zavřít',sec:'s',yours:'Tvoje odpověď'},
+ en:{q:'Quiz #',plays:'5 questions · 15 seconds each',play:'Play today\'s quiz',cont:'Continue the quiz',done:'See my result',days:['Mo','Tu','We','Th','Fr','Sa','Su'],today:'Today',cats:'Today:',of:'of',ok:'Correct!',bad:'Wrong',late:'Time\'s up',share:'Share',rev:'Answers',hide:'Hide',next:'Next quiz in',played:'Played',win:'Win rate',cur:'Streak',best:'Best',time:'Time',copied:'Copied, send it to your friends',v:['Red card. Tomorrow\'s your day!','Warm-up. Better tomorrow!','Decent game.','Great job!','Almost perfect!','Perfect! A hat-trick and then some!'],tip:'<b>⭐ TIPRION</b> · free football tips on Telegram · 18+',
+  help:'How to play',rules:['5 new questions every day, the same for everyone.','You have 15 seconds per answer.','A new quiz starts every day at midnight.','Play daily to build your streak 🔥.','Share your result without spoilers.'],lang:'Quiz language',stats:'Statistics',dist:'Score distribution',close:'Close',sec:'s',yours:'Your answer'}};
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const dayN=s=>{const[y,m,d]=s.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)};
+function rng(seed){return()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}}
+function shuffle(a,r){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const ORDER=shuffle(POOL.map((_,i)=>i),rng(20261222));
+let S;try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
+S.lang=S.lang||(()=>{const n=(navigator.language||'').toLowerCase();return n.startsWith('cs')?'cs':n.startsWith('sk')?'sk':n?'en':'sk'})();
+S.days=S.days||{};S.streak=S.streak||0;S.best=S.best||0;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const L=()=>T[S.lang];
+const txt=s=>{const p=s.split('|');return p.length===3?p[LI[S.lang]]:s};
+
+let TODAY,NUM,QS,cur,timer,t0,left;
+function setup(){
+ TODAY=ds(new Date());NUM=Math.max(1,dayN(TODAY)-dayN(START)+1);
+ const base=((NUM-1)*PER)%ORDER.length,r=rng(NUM*7919);
+ QS=[...Array(PER)].map((_,k)=>{const q=POOL[ORDER[(base+k)%ORDER.length]];const o=shuffle([0,1,2,3],r);return{c:q[0],t:[q[1],q[2],q[3]],a:o.map(i=>q[4][i]),k:o.indexOf(0)}});
+}
+function streakNow(){ // séria platí, ak bola odohraná dnes alebo včera
+ if(!S.last)return 0;const g=dayN(TODAY)-dayN(S.last);return g<=1?S.streak:0}
+function show(id){for(const s of['sHome','sPlay','sDone'])$(s).hidden=s!==id;window.scrollTo(0,0)}
+function head(){$('streak').textContent='🔥 '+streakNow();$('bLang').textContent=S.lang.toUpperCase();document.documentElement.lang=S.lang}
+function home(){
+ head();const l=L(),d=S.days[TODAY];
+ $('hNum').textContent=l.q+(S.lang==='en'?'':' ')+NUM;
+ const now=new Date();$('hSub').textContent=now.toLocaleDateString(S.lang==='en'?'en-GB':S.lang==='cs'?'cs-CZ':'sk-SK',{weekday:'long',day:'numeric',month:'numeric'})+' · '+l.plays;
+ const wd=(now.getDay()+6)%7;let w='';
+ for(let i=0;i<7;i++){const x=new Date(now);x.setDate(now.getDate()-wd+i);const k=ds(x),dd=S.days[k];w+=`<span class="d${dd&&dd.done?' ok':''}${k===TODAY?' now':''}">${l.days[i]}</span>`}
+ $('week').innerHTML=w;
+ $('hCats').textContent=l.cats+' '+[...new Set(QS.map(q=>CATS[q.c][LI[S.lang]]))].join(' · ');
+ $('bPlay').textContent=d&&d.done?l.done:d&&d.r&&d.r.length?l.cont:l.play;
+ show('sHome');
+}
+function start(){
+ const d=S.days[TODAY];if(d&&d.done){done();return}
+ if(!d)S.days[TODAY]={r:[],p:[],t:0};save();cur=S.days[TODAY].r.length;ask();show('sPlay');
+}
+function prog(){const d=S.days[TODAY];$('prog').innerHTML=QS.map((_,j)=>`<i class="${j<d.r.length?(d.r[j]?'g':'r'):j===cur?'c':''}"></i>`).join('')}
+function ask(){
+ if(cur>=PER){finish();return}
+ const q=QS[cur],l=L();$('cat').textContent=CATS[q.c][LI[S.lang]];$('qn').textContent=(cur+1)+' / '+PER;
+ $('q').textContent=q.t[LI[S.lang]];$('fb').textContent='';$('fb').className='fb';
+ $('ans').innerHTML=q.a.map((a,j)=>`<button class="a" type="button" data-j="${j}"></button>`).join('');
+ [...$('ans').children].forEach((b,j)=>b.textContent=txt(q.a[j]));
+ prog();t0=performance.now();left=SEC;$('tm').classList.remove('low');
+ clearInterval(timer);timer=setInterval(tick,50);tick();
+}
+function tick(){left=SEC-(performance.now()-t0)/1000;$('bar').style.transform=`scaleX(${Math.max(0,left/SEC)})`;$('tm').classList.toggle('low',left<5);if(left<=0)pick(-1)}
+function pick(j){
+ clearInterval(timer);const q=QS[cur],d=S.days[TODAY],l=L(),b=[...$('ans').children];
+ if(!b.length||b[0].disabled)return;
+ b.forEach(e=>e.disabled=true);b[q.k].classList.add('g');if(j>=0&&j!==q.k)b[j].classList.add('r');
+ const ok=j===q.k;d.r.push(ok);d.p.push(j);d.t+=Math.min(SEC,(performance.now()-t0)/1000);save();
+ $('fb').textContent=ok?l.ok:j<0?l.late:l.bad;$('fb').className='fb '+(ok?'g':'r');
+ if(navigator.vibrate)try{navigator.vibrate(ok?20:[40,40,40])}catch(e){}
+ cur++;prog();setTimeout(ask,1200);
+}
+function finish(){
+ const d=S.days[TODAY];if(!d.done){d.done=true;
+  const g=S.last?dayN(TODAY)-dayN(S.last):9;S.streak=g===1?S.streak+1:g===0?S.streak:1;S.last=TODAY;S.best=Math.max(S.best,S.streak);save()}
+ done();
+}
+function score(){return S.days[TODAY].r.filter(Boolean).length}
+function done(){
+ head();const d=S.days[TODAY],l=L(),s=score();
+ $('dScore').textContent=s+'/'+PER;$('dVerdict').textContent=l.v[s];
+ $('dGrid').innerHTML=d.r.map(r=>`<i class="${r?'':'r'}"></i>`).join('');
+ $('dTime').textContent=l.time+' '+Math.round(d.t)+' '+l.sec;
+ const all=Object.values(S.days).filter(x=>x.done),pts=all.reduce((a,x)=>a+x.r.filter(Boolean).length,0);
+ $('dStats').innerHTML=[[all.length,l.played],[all.length?Math.round(pts/(all.length*PER)*100)+'%':'0%',l.win],[streakNow(),l.cur],[S.best,l.best]].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
+ $('dTip').innerHTML=l.tip;$('bShare').textContent=l.share;$('bRev').textContent=l.rev;$('dRev').hidden=true;$('dRev').innerHTML='';
+ show('sDone');count();
+}
+function review(){
+ const box=$('dRev'),l=L(),d=S.days[TODAY];
+ if(!box.hidden){box.hidden=true;$('bRev').textContent=l.rev;return}
+ box.innerHTML='';QS.forEach((q,j)=>{const e=document.createElement('div');e.className='rv'+(d.r[j]?'':' r');
+  const t=document.createElement('div');t.textContent=q.t[LI[S.lang]];const s=document.createElement('small');
+  s.textContent='✓ '+txt(q.a[q.k])+(d.r[j]?'':' · '+l.yours+': '+(d.p[j]>=0?txt(q.a[d.p[j]]):'—'));e.append(t,s);box.append(e)});
+ box.hidden=false;$('bRev').textContent=l.hide;
+}
+let cd;function count(){clearInterval(cd);const f=()=>{const n=new Date(),m=new Date(n);m.setHours(24,0,0,0);let x=Math.max(0,Math.floor((m-n)/1000));
+ if(ds(n)!==TODAY){setup();home();clearInterval(cd);return}
+ $('dNext').innerHTML=L().next+' <b>'+pad(Math.floor(x/3600))+':'+pad(Math.floor(x/60)%60)+':'+pad(x%60)+'</b>'};f();cd=setInterval(f,1000)}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2200)}
+async function share(){
+ const d=S.days[TODAY],s=score();
+ const text=`Matchday #${NUM} ⚽ ${s}/${PER}\n${d.r.map(r=>r?'🟩':'🟥').join('')} ⏱ ${Math.round(d.t)} s · 🔥 ${streakNow()}\n${URL_}`;
+ if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({text});return}catch(e){if(e.name==='AbortError')return}}
+ try{await navigator.clipboard.writeText(text);toast(L().copied)}catch(e){prompt('',text)}
+}
+function sheet(html){$('sh').innerHTML=html+`<button class="btn gh" type="button" id="xClose" style="margin-top:6px">${L().close}</button>`;$('ov').hidden=false;$('xClose').onclick=closeSheet}
+function closeSheet(){$('ov').hidden=true}
+$('ov').addEventListener('click',e=>{if(e.target.id==='ov')closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet();if(!$('sPlay').hidden&&/^[1-4]$/.test(e.key))pick(+e.key-1)});
+function langSheet(){
+ const opts=[['sk','🇸🇰','Slovenčina'],['cs','🇨🇿','Čeština'],['en','🇬🇧','English']];
+ sheet(`<h2>${L().lang}</h2><div class="langs">${opts.map(([k,f,n])=>`<button class="lg${S.lang===k?' on':''}" type="button" data-l="${k}"><span>${f}</span>${n}</button>`).join('')}</div>`);
+ $('sh').querySelectorAll('.lg').forEach(b=>b.onclick=()=>{S.lang=b.dataset.l;save();closeSheet();
+  if(!$('sPlay').hidden){$('q').textContent=QS[cur].t[LI[S.lang]];$('cat').textContent=CATS[QS[cur].c][LI[S.lang]];[...$('ans').children].forEach((x,j)=>x.textContent=txt(QS[cur].a[j]));head()}
+  else if(!$('sDone').hidden)done();else home()});
+}
+function helpSheet(){const l=L();sheet(`<h2>${l.help}</h2><ul>${l.rules.map(r=>`<li>${r}</li>`).join('')}</ul>`)}
+function statsSheet(){
+ const l=L(),all=Object.values(S.days).filter(x=>x.done),dist=[0,0,0,0,0,0];all.forEach(x=>dist[x.r.filter(Boolean).length]++);
+ const mx=Math.max(1,...dist),me=S.days[TODAY]&&S.days[TODAY].done?score():-1,pts=all.reduce((a,x)=>a+x.r.filter(Boolean).length,0);
+ sheet(`<h2>${l.stats}</h2><div class="stats" style="margin-top:0">${[[all.length,l.played],[all.length?Math.round(pts/(all.length*PER)*100)+'%':'0%',l.win],[streakNow(),l.cur],[S.best,l.best]].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('')}</div>
+ <p style="margin-top:16px;font-weight:700;color:#fff">${l.dist}</p><div class="dist">${dist.map((n,i)=>`<div><span style="width:14px">${i}</span><i class="${i===me?'me':''}" style="width:${8+n/mx*82}%">${n}</i></div>`).slice().reverse().join('')}</div>`);
+}
+$('bPlay').onclick=start;$('bShare').onclick=share;$('bRev').onclick=review;
+$('bLang').onclick=langSheet;$('bHelp').onclick=helpSheet;$('bStats').onclick=statsSheet;
+$('ans').addEventListener('click',e=>{const b=e.target.closest('.a');if(b&&!b.disabled)pick(+b.dataset.j)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ds(new Date())!==TODAY&&$('sPlay').hidden){setup();home()}});
+setup();
+if(!S.seen){S.seen=1;save();home();langSheet()}else home();
+window.__md={S,QS:()=>QS,pick,setup};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
