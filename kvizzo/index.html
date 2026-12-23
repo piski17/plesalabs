@@ -72,6 +72,8 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 .qtext{font:800 clamp(22px,4.6vw,40px)/1.22 Figtree,sans-serif;max-width:860px;margin:auto 0;padding:14px 0}
 .ans{font:400 clamp(22px,4.6vw,38px)/1.2 "Archivo Black",sans-serif;color:var(--or2);margin-bottom:10px}
 .who{color:var(--mut);margin-bottom:10px;font-weight:700}.who b{color:var(--ink)}
+.vmode{display:flex;gap:6px;flex-wrap:wrap}.vmode button{flex:1 1 0;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:inherit;font:700 13px Figtree,sans-serif;cursor:pointer;padding:6px 8px}.vmode button.on{background:var(--or);border-color:var(--or);color:#2a1006}
+#vmWrap{margin-top:14px}#vmWrap .small{display:block;margin-bottom:6px}
 .acts{width:100%;max-width:640px;display:grid;gap:10px}
 .buzz{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
 .bz{border:0;border-radius:16px;padding:16px 10px;font:800 17px Figtree,sans-serif;color:#1a0d14;cursor:pointer;min-height:60px}
@@ -146,6 +148,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
    <div class="cnt" id="cnt"></div>
    <p class="mode" id="mode"></p>
    <div class="names" id="names"></div>
+   <div id="vmWrap"></div>
   </div>
   <div class="go">
    <button class="btn" id="bStart" type="button" data-t="start"></button>
@@ -184,7 +187,7 @@ const LI={sk:0,cs:1,en:2};
 const T={
 sk:{sub:'vedomostná hra by Tvorio',howMany:'Koľko vás hrá?',start:'Začať hru',resume:'Pokračovať v rozohranej hre',rulesB:'Ako sa hrá',menu:'Menu',player:'Hráč',
  soloM:'Hráš sám: vyber otázku, povedz odpoveď nahlas a úprimne označ, či si vedel. Prekonaj svoj rekord.',partyM:'Hrajú 2 až 5 hráči. Prečítaš otázku, spustíš 5 sekúnd a kto odpovie prvý, tomu pripíšeš peniaze. Po zlej odpovedi môže odpovedať ďalší hráč.',
- round:'Kolo',pick:'Vyber si otázku',picks:'Vyberá',left:'ostáva',pts:'€',dd:'TRÚFAŠ SI?',answers:'Odpovedá',choose:'Vyber správnu odpoveď.',late:'Nikto nevedel. Nikto nič nezískal.',tBuzz:'Stlač, keď vieš',sayNow:'Povedz odpoveď nahlas!',sayNow2:'povedz odpoveď nahlas!',judgeSolo:'Odpovedal si správne?',noAns:'Nestihol odpovedať (0 €)',slow:'nestihol odpovedať. Bez peňazí.',tAns:'Na odpoveď',readSolo:'Prečítaj si otázku a stlač, keď vieš.',iKnow:'Viem!',again2:'Zle! Odpovedať môže ďalší hráč.',peek:'Podrž a pozri správnu odpoveď',sayAgain:'Prečítať znova',voiceL:'Hlas',noVoice:'Žiadny slovenský hlas',voiceTest:'Ahoj, takto znie tento hlas.',ttsL:'Čítanie otázok nahlas',on:'zapnuté',off:'vypnuté',readFirst:'Prečítaj otázku nahlas a stlač Spustiť. Potom beží 5 sekúnd na odpoveď.',startT:'Spustiť',tRead:'Čítanie',thinkSolo:'Povedz odpoveď nahlas, kým beží čas.',passTo:'Podaj zariadenie hráčovi:',imReady:'Som pripravený',pickSecret:'tajne vyber odpoveď.',sayAloud:'Odpovedz nahlas a potom odkry odpoveď.',show:'Ukázať odpoveď',who:'Kto odpovedal prvý? Ťuknite na jeho meno.',timeUp:'Čas vypršal!',ddWho:'Odpovedá len hráč na ťahu.',none:'Nikto nevie, ukázať odpoveď',
+ round:'Kolo',pick:'Vyber si otázku',picks:'Vyberá',left:'ostáva',pts:'€',dd:'TRÚFAŠ SI?',answers:'Odpovedá',choose:'Vyber správnu odpoveď.',late:'Nikto nevedel. Nikto nič nezískal.',tBuzz:'Stlač, keď vieš',sayNow:'Povedz odpoveď nahlas!',sayNow2:'povedz odpoveď nahlas!',judgeSolo:'Odpovedal si správne?',noAns:'Nestihol odpovedať (0 €)',slow:'nestihol odpovedať. Bez peňazí.',tAns:'Na odpoveď',readSolo:'Prečítaj si otázku a stlač, keď vieš.',iKnow:'Viem!',again2:'Zle! Odpovedať môže ďalší hráč.',peek:'Podrž a pozri správnu odpoveď',sayAgain:'Prečítať znova',hFor:'za',eur:'eur',hGo:'Čas beží!',hOk:'Správne! {n} získava {p} eur.',hBad:'Zle. {n} stráca {p} eur.',hNext:'Odpovedať môže ďalší hráč.',hAns:'Správna odpoveď je',hTime:'Čas vypršal.',hNone:'Nikto nevedel.',hPick:'Vyberá',hFin:'Finále.',vm0:'Vypnutý',vm1:'Číta otázky',vm2:'Moderuje hru',voiceL:'Hlas',vselL:'Ktorý hlas',noVoice:'Žiadny slovenský hlas',voiceTest:'Ahoj, takto znie tento hlas.',ttsL:'Čítanie otázok nahlas',on:'zapnuté',off:'vypnuté',readFirst:'Prečítaj otázku nahlas a stlač Spustiť. Potom beží 5 sekúnd na odpoveď.',startT:'Spustiť',tRead:'Čítanie',thinkSolo:'Povedz odpoveď nahlas, kým beží čas.',passTo:'Podaj zariadenie hráčovi:',imReady:'Som pripravený',pickSecret:'tajne vyber odpoveď.',sayAloud:'Odpovedz nahlas a potom odkry odpoveď.',show:'Ukázať odpoveď',who:'Kto odpovedal prvý? Ťuknite na jeho meno.',timeUp:'Čas vypršal!',ddWho:'Odpovedá len hráč na ťahu.',none:'Nikto nevie, ukázať odpoveď',
  answered:'Odpovedal(a)',wasOk:'Bola odpoveď správna?',ok:'Správne',bad:'Zle',back:'Späť na tabuľu',bet:'koľko eur staviaš?',onlyYou:'Odpovedať budeš len ty.',max:'Najviac',betGo:'Staviť a ukázať otázku',
  r2:'2. kolo',r2t:'Sumy rastú: 50 až 250 € za otázku.',cont:'Pokračovať',fin:'Finálna otázka',finBet:'koľko zo svojich peňazí staviaš?',noLook:'Ostatní sa nepozerajú.',confirm:'Potvrdiť stávku',
  finSay:'Každý si odpoveď napíše na papier alebo povie nahlas.',finSolo:'Odpovedz nahlas.',whoOk:'Kto odpovedal správne?',stake:'stávka',results:'Vyhlásiť výsledky',
@@ -192,7 +195,7 @@ sk:{sub:'vedomostná hra by Tvorio',howMany:'Koľko vás hrá?',start:'Začať h
  rulesT:'Ako sa hrá',rules:['Hrajú sa 2 kolá a finále. Každé kolo má tabuľu s 5 kategóriami z celého sveta a v každej 5 otázok.','1. kolo: 20, 40, 60, 80 a 100 €. 2. kolo: 50, 100, 150, 200 a 250 €. Čím vyššia suma, tým ťažšia otázka. Hrá sa o hracie peniaze, nie skutočné.','Hráč na ťahu vyberie tému a sumu. Ukáže sa otázka.','Moderátor prečíta otázku nahlas a stlačí Spustiť. Beží <b>5 sekúnd</b>. Kto odpovie najrýchlejšie, na toho ťukne. Správna odpoveď mu sumu pripíše. Zlá mu ju odpíše a ďalší hráči majú nových 5 sekúnd. Ak nikto nevie, nikto nič nezíska.','Skryté políčka <b>Trúfaš si?</b> (1 v prvom, 2 v druhom kole): odpovedá len hráč na ťahu a sám určí, koľko eur stavia.','Vo <b>finále</b> si každý tajne vsadí časť svojich peňazí a odpoveď si napíše na papier.']},
 cs:{sub:'vědomostní hra by Tvorio',howMany:'Kolik vás hraje?',start:'Začít hru',resume:'Pokračovat v rozehrané hře',rulesB:'Jak se hraje',menu:'Menu',player:'Hráč',
  soloM:'Hraješ sám: vyber otázku, řekni odpověď nahlas a upřímně označ, jestli jsi věděl. Překonej svůj rekord.',partyM:'Hrají 2 až 5 hráči. Přečteš otázku, spustíš 5 sekund a kdo odpoví první, tomu připíšeš peníze. Po špatné odpovědi může odpovídat další hráč.',
- round:'Kolo',pick:'Vyber si otázku',picks:'Vybírá',left:'zbývá',pts:'€',dd:'TROUFNEŠ SI?',answers:'Odpovídá',choose:'Vyber správnou odpověď.',late:'Nikdo nevěděl. Nikdo nic nezískal.',tBuzz:'Zmáčkni, když víš',sayNow:'Řekni odpověď nahlas!',sayNow2:'řekni odpověď nahlas!',judgeSolo:'Odpověděl jsi správně?',noAns:'Nestihl odpovědět (0 €)',slow:'nestihl odpovědět. Bez peněz.',tAns:'Na odpověď',readSolo:'Přečti si otázku a zmáčkni, když víš.',iKnow:'Vím!',again2:'Špatně! Odpovídat může další hráč.',peek:'Podrž a podívej se na správnou odpověď',sayAgain:'Přečíst znovu',voiceL:'Hlas',noVoice:'Žádný český hlas',voiceTest:'Ahoj, takhle zní tento hlas.',ttsL:'Čtení otázek nahlas',on:'zapnuto',off:'vypnuto',readFirst:'Přečti otázku nahlas a zmáčkni Spustit. Pak běží 5 sekund na odpověď.',startT:'Spustit',tRead:'Čtení',thinkSolo:'Řekni odpověď nahlas, dokud běží čas.',passTo:'Podej zařízení hráči:',imReady:'Jsem připraven',pickSecret:'tajně vyber odpověď.',sayAloud:'Odpověz nahlas a pak odkryj odpověď.',show:'Ukázat odpověď',who:'Kdo odpověděl první? Ťukněte na jeho jméno.',timeUp:'Čas vypršel!',ddWho:'Odpovídá jen hráč na tahu.',none:'Nikdo neví, ukázat odpověď',
+ round:'Kolo',pick:'Vyber si otázku',picks:'Vybírá',left:'zbývá',pts:'€',dd:'TROUFNEŠ SI?',answers:'Odpovídá',choose:'Vyber správnou odpověď.',late:'Nikdo nevěděl. Nikdo nic nezískal.',tBuzz:'Zmáčkni, když víš',sayNow:'Řekni odpověď nahlas!',sayNow2:'řekni odpověď nahlas!',judgeSolo:'Odpověděl jsi správně?',noAns:'Nestihl odpovědět (0 €)',slow:'nestihl odpovědět. Bez peněz.',tAns:'Na odpověď',readSolo:'Přečti si otázku a zmáčkni, když víš.',iKnow:'Vím!',again2:'Špatně! Odpovídat může další hráč.',peek:'Podrž a podívej se na správnou odpověď',sayAgain:'Přečíst znovu',hFor:'za',eur:'eur',hGo:'Čas běží!',hOk:'Správně! {n} získává {p} eur.',hBad:'Špatně. {n} ztrácí {p} eur.',hNext:'Odpovídat může další hráč.',hAns:'Správná odpověď je',hTime:'Čas vypršel.',hNone:'Nikdo nevěděl.',hPick:'Vybírá',hFin:'Finále.',vm0:'Vypnutý',vm1:'Čte otázky',vm2:'Moderuje hru',voiceL:'Hlas',vselL:'Který hlas',noVoice:'Žádný český hlas',voiceTest:'Ahoj, takhle zní tento hlas.',ttsL:'Čtení otázek nahlas',on:'zapnuto',off:'vypnuto',readFirst:'Přečti otázku nahlas a zmáčkni Spustit. Pak běží 5 sekund na odpověď.',startT:'Spustit',tRead:'Čtení',thinkSolo:'Řekni odpověď nahlas, dokud běží čas.',passTo:'Podej zařízení hráči:',imReady:'Jsem připraven',pickSecret:'tajně vyber odpověď.',sayAloud:'Odpověz nahlas a pak odkryj odpověď.',show:'Ukázat odpověď',who:'Kdo odpověděl první? Ťukněte na jeho jméno.',timeUp:'Čas vypršel!',ddWho:'Odpovídá jen hráč na tahu.',none:'Nikdo neví, ukázat odpověď',
  answered:'Odpověděl(a)',wasOk:'Byla odpověď správná?',ok:'Správně',bad:'Špatně',back:'Zpět na tabuli',bet:'kolik eur sázíš?',onlyYou:'Odpovídat budeš jen ty.',max:'Nejvíc',betGo:'Vsadit a ukázat otázku',
  r2:'2. kolo',r2t:'Částky rostou: 50 až 250 € za otázku.',cont:'Pokračovat',fin:'Finálová otázka',finBet:'kolik ze svých peněz sázíš?',noLook:'Ostatní se nedívají.',confirm:'Potvrdit sázku',
  finSay:'Každý si odpověď napíše na papír nebo řekne nahlas.',finSolo:'Odpověz nahlas.',whoOk:'Kdo odpověděl správně?',stake:'sázka',results:'Vyhlásit výsledky',
@@ -200,7 +203,7 @@ cs:{sub:'vědomostní hra by Tvorio',howMany:'Kolik vás hraje?',start:'Začít 
  rulesT:'Jak se hraje',rules:['Hrají se 2 kola a finále. Každé kolo má tabuli s 5 kategoriemi z celého světa a v každé 5 otázek.','1. kolo: 20, 40, 60, 80 a 100 €. 2. kolo: 50, 100, 150, 200 a 250 €. Čím vyšší částka, tím těžší otázka. Hraje se o herní peníze, ne skutečné.','Hráč na tahu vybere téma a částku. Ukáže se otázka.','Moderátor přečte otázku nahlas a zmáčkne Spustit. Běží <b>5 sekund</b>. Kdo odpoví nejrychleji, na toho ťukne. Správná odpověď mu částku připíše. Špatná mu ji odepíše a další hráči mají nových 5 sekund. Pokud nikdo neví, nikdo nic nezíská.','Skrytá políčka <b>Troufneš si?</b> (1 v prvním, 2 ve druhém kole): odpovídá jen hráč na tahu a sám určí, kolik eur sází.','Ve <b>finále</b> si každý tajně vsadí část svých peněz a odpověď si napíše na papír.']},
 en:{sub:'trivia game by Tvorio',howMany:'How many players?',start:'Start game',resume:'Continue saved game',rulesB:'How to play',menu:'Menu',player:'Player',
  soloM:'Solo: pick a question, say the answer out loud and honestly mark if you knew it. Beat your record.',partyM:'2 to 5 players. Read the question, start 5 seconds and give the money to whoever answers first. After a wrong answer, the next player may answer.',
- round:'Round',pick:'Pick a question',picks:'Picking:',left:'left',pts:'€',dd:'DARE YOU?',answers:'Answering:',choose:'Pick the correct answer.',late:'Nobody knew. Nobody wins anything.',tBuzz:'Buzz when you know',sayNow:'Say your answer out loud!',sayNow2:'say your answer out loud!',judgeSolo:'Did you get it right?',noAns:'Didn\'t answer in time (0 pts)',slow:'didn\'t answer in time. No money.',tAns:'To answer',readSolo:'Read the question and buzz when you know.',iKnow:'I know!',again2:'Wrong! The next player may answer.',peek:'Hold to see the correct answer',sayAgain:'Read again',voiceL:'Voice',noVoice:'No English voice',voiceTest:'Hi, this is how this voice sounds.',ttsL:'Read questions aloud',on:'on',off:'off',readFirst:'Read the question out loud and press Start. Then 5 seconds run to answer.',startT:'Start',tRead:'Reading',thinkSolo:'Say your answer out loud before time runs out.',passTo:'Pass the device to:',imReady:'I\'m ready',pickSecret:'secretly pick your answer.',sayAloud:'Answer out loud, then reveal the answer.',show:'Reveal answer',who:'Who answered first? Tap their name.',timeUp:'Time\'s up!',ddWho:'Only the player in turn answers.',none:'Nobody knows, reveal answer',
+ round:'Round',pick:'Pick a question',picks:'Picking:',left:'left',pts:'€',dd:'DARE YOU?',answers:'Answering:',choose:'Pick the correct answer.',late:'Nobody knew. Nobody wins anything.',tBuzz:'Buzz when you know',sayNow:'Say your answer out loud!',sayNow2:'say your answer out loud!',judgeSolo:'Did you get it right?',noAns:'Didn\'t answer in time (0 pts)',slow:'didn\'t answer in time. No money.',tAns:'To answer',readSolo:'Read the question and buzz when you know.',iKnow:'I know!',again2:'Wrong! The next player may answer.',peek:'Hold to see the correct answer',sayAgain:'Read again',hFor:'for',eur:'euros',hGo:'Time starts now!',hOk:'Correct! {n} wins {p} euros.',hBad:'Wrong. {n} loses {p} euros.',hNext:'The next player may answer.',hAns:'The correct answer is',hTime:'Time is up.',hNone:'Nobody knew.',hPick:'Picking now:',hFin:'Final.',vm0:'Off',vm1:'Reads questions',vm2:'Hosts the game',voiceL:'Voice',vselL:'Which voice',noVoice:'No English voice',voiceTest:'Hi, this is how this voice sounds.',ttsL:'Read questions aloud',on:'on',off:'off',readFirst:'Read the question out loud and press Start. Then 5 seconds run to answer.',startT:'Start',tRead:'Reading',thinkSolo:'Say your answer out loud before time runs out.',passTo:'Pass the device to:',imReady:'I\'m ready',pickSecret:'secretly pick your answer.',sayAloud:'Answer out loud, then reveal the answer.',show:'Reveal answer',who:'Who answered first? Tap their name.',timeUp:'Time\'s up!',ddWho:'Only the player in turn answers.',none:'Nobody knows, reveal answer',
  answered:'Answered by',wasOk:'Was the answer correct?',ok:'Correct',bad:'Wrong',back:'Back to the board',bet:'how many euros do you bet?',onlyYou:'Only you will answer.',max:'Max',betGo:'Bet and show question',
  r2:'Round 2',r2t:'Amounts go up: €50 to €250 per question.',cont:'Continue',fin:'Final question',finBet:'how much of your money do you bet?',noLook:'Everyone else look away.',confirm:'Confirm bet',
  finSay:'Everyone writes their answer down or says it out loud.',finSolo:'Answer out loud.',whoOk:'Who got it right?',stake:'bet',results:'Show results',
@@ -210,7 +213,8 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-let pref={n:2,names:[],lang:'',tts:true};try{pref=Object.assign(pref,JSON.parse(localStorage.getItem(KEY+'p'))||{})}catch(e){}
+let pref={n:2,names:[],lang:'',tts:1};try{pref=Object.assign(pref,JSON.parse(localStorage.getItem(KEY+'p'))||{})}catch(e){}
+if(pref.tts===true)pref.tts=1;if(pref.tts===false)pref.tts=0; // 0 vypnutý, 1 číta otázky, 2 moderuje hru
 if(!pref.lang){const n=(navigator.language||'').toLowerCase();pref.lang=n.startsWith('cs')?'cs':n.startsWith('sk')||!n?'sk':'en'}
 let G=null;try{G=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(G));localStorage.setItem(KEY+'p',JSON.stringify(pref))}catch(e){}};
@@ -230,6 +234,7 @@ function startScr(){
  $('mode').textContent=pref.n===1?l.soloM:l.partyM;
  $('names').innerHTML=[...Array(pref.n)].map((_,i)=>`<div class="nm"><span class="dot" style="background:${COL[i]}"></span><input id="pn${i}" maxlength="14" placeholder="${l.player} ${i+1}" aria-label="${l.player} ${i+1}"></div>`).join('');
  [...Array(pref.n)].forEach((_,i)=>$('pn'+i).value=pref.names[i]||'');
+ $('vmWrap').innerHTML=TTS?`<span class="small">🔊 ${l.voiceL}</span>${vmHtml('sVm')}`:'';vmBind('sVm');
  $('bResume').hidden=!(G&&!G.over);show('sStart');
 }
 $('cnt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;keepNames();pref.n=+b.dataset.n;startScr()});
@@ -261,10 +266,10 @@ $('bRules').onclick=rules;$('bTab').onclick=tabShow;$('bHelp').onclick=rules;
 function rules(){const l=L();sheet(`<h2>${l.rulesT}</h2><ul>${l.rules.map(r=>`<li>${r}</li>`).join('')}</ul>`)}
 function sheet(h){$('sh').innerHTML=h+`<button class="btn gh" type="button" id="xC">${L().close}</button>`;$('ov').hidden=false;$('xC').onclick=()=>$('ov').hidden=true}
 $('ov').addEventListener('click',e=>{if(e.target.id==='ov')$('ov').hidden=true});
-$('bMenu').onclick=()=>{const l=L();sheet(`<h2>${l.menu}</h2><div class="langs" id="mL" style="justify-content:flex-start;margin:0 0 14px">${[['sk','SK'],['cs','CZ'],['en','EN']].map(([k,n])=>`<button type="button" data-l="${k}" class="${pref.lang===k?'on':''}">${n}</button>`).join('')}</div><div style="display:grid;gap:10px;margin-bottom:10px"><button class="btn" type="button" id="mNew">${l.newG}</button><button class="btn gh" type="button" id="mSkip">${l.skipR}</button>${TTS?`<button class="btn gh" type="button" id="mTts">🔊 ${l.ttsL}: ${pref.tts?l.on:l.off}</button><label class="small" for="mVoice">${l.voiceL}</label><select id="mVoice" style="min-height:44px;border-radius:12px;background:var(--card);color:inherit;border:1.5px solid var(--line);padding:0 10px;font:inherit">${voicesFor().map(v=>`<option value="${esc(v.name)}" ${v.name===curVoice()?'selected':''}>${esc(v.name)}</option>`).join('')||`<option>${l.noVoice}</option>`}</select>`:''}</div>`);
+$('bMenu').onclick=()=>{const l=L();sheet(`<h2>${l.menu}</h2><div class="langs" id="mL" style="justify-content:flex-start;margin:0 0 14px">${[['sk','SK'],['cs','CZ'],['en','EN']].map(([k,n])=>`<button type="button" data-l="${k}" class="${pref.lang===k?'on':''}">${n}</button>`).join('')}</div><div style="display:grid;gap:10px;margin-bottom:10px"><button class="btn" type="button" id="mNew">${l.newG}</button><button class="btn gh" type="button" id="mSkip">${l.skipR}</button>${TTS?`<span class="small">🔊 ${l.voiceL}</span>${vmHtml('mVm')}<label class="small" for="mVoice">${l.vselL}</label><select id="mVoice" style="min-height:44px;border-radius:12px;background:var(--card);color:inherit;border:1.5px solid var(--line);padding:0 10px;font:inherit">${voicesFor().map(v=>`<option value="${esc(v.name)}" ${v.name===curVoice()?'selected':''}>${esc(v.name)}</option>`).join('')||`<option>${l.noVoice}</option>`}</select>`:''}</div>`);
  $('mNew').onclick=()=>{$('ov').hidden=true;startScr()};$('mSkip').onclick=()=>{$('ov').hidden=true;nextRound()};
- const mv=$('mVoice');if(mv)mv.onchange=()=>{pref.voice=mv.value;save();const o=pref.tts;pref.tts=true;say(l.voiceTest);pref.tts=o};
- const mt=$('mTts');if(mt)mt.onclick=()=>{pref.tts=!pref.tts;save();if(!pref.tts)hush();mt.textContent='🔊 '+l.ttsL+': '+(pref.tts?l.on:l.off)};
+ const mv=$('mVoice');if(mv)mv.onchange=()=>{pref.voice=mv.value;save();const o=pref.tts;pref.tts=1;say(l.voiceTest);pref.tts=o};
+ vmBind('mVm');
  $('mL').onclick=e=>{const b=e.target.closest('button');if(!b)return;pref.lang=b.dataset.l;save();$('ov').hidden=true;i18n();board()}};
 
 /* SKÓRE A TABUĽA */
@@ -280,13 +285,14 @@ function board(){
  const bd=$('board');bd.innerHTML=h;bd.classList.toggle('intro',intro);show('sBoard');
  if(intro){G.intro=false;save();B.forEach((_,i)=>setTimeout(()=>beep(520+i*90,.12),i*SP*1000+50));setTimeout(()=>bd.classList.remove('intro'),(4*SP+.25+.35+.5)*1000)}
  if(!left)setTimeout(nextRound,400);
+ else if(pref.tts===2&&!solo()){const t=(intro?l.round+' '+(G.round+1)+'. ':'')+l.hPick+' '+G.pl[G.turn].n+'.';setTimeout(()=>host(t),intro?3300:350)}
 }
 $('board').addEventListener('click',e=>{const b=e.target.closest('.cell');if(b&&!b.disabled)openQ(+b.dataset.c,+b.dataset.r)});
 function nextRound(){
  if(G.round===0){G.round=1;G.used=[];G.dd=ddCells(1);G.intro=true;save();const l=L();
   show('sQ');scores('scores2',-1);
   $('qv').innerHTML=`<div class="big"><div class="dd">${l.r2}</div><p class="who">${l.r2t}</p></div><div class="acts"><button class="btn" type="button" id="r2Go">${l.cont}</button></div>`;
-  $('r2Go').onclick=board;
+  host(l.r2+'. '+l.r2t);$('r2Go').onclick=()=>{hush();board()};
  }else finale();
 }
 
@@ -315,7 +321,7 @@ function tick(){
  if(left<=0){clearInterval(tmr);beep(220,.45);
   if(q.phase==='ans'){q.phase='judge';save();return renderQ()} // čas na odpoveď skončil: ukáže sa správna odpoveď a posúdi sa
   if(solo()){q.who=0;q.phase='judge';save();return renderQ()}
-  q.phase='over';q.end=0;save();renderQ()} // čas vypršal: moderátor ešte môže priradiť, kto stihol odpovedať
+  q.phase='over';q.end=0;host(L().hTime);save();renderQ()} // čas vypršal: moderátor ešte môže priradiť, kto stihol odpovedať
 }
 function renderQ(){
  const q=G.q,l=L(),cat=G.boards[G.round][q.c],item=cat.q[q.r],pts=q.dd?q.bet:V()[q.r],ans=esc(tx(item[1][0]));
@@ -333,7 +339,7 @@ function renderQ(){
   const hide=!solo()&&!q.dd&&canBuzz().length>1; // ostatní ešte môžu odpovedať: odpoveď je skrytá
   h+=(hide?`<button class="peek" type="button" id="pk"><span>👁 ${l.peek}</span><b>${ans}</b></button>`:`<div class="ans">${ans}</div>`)+`<p class="who">${solo()?l.judgeSolo:`${l.answered} <b style="color:${G.pl[q.who].c}">${esc(G.pl[q.who].n)}</b>. ${l.wasOk}`}</p><div class="acts"><div class="row"><button class="btn ok" type="button" id="jY">${l.ok} +${pts} €</button><button class="btn bad" type="button" id="jN">${l.bad} −${pts} €</button></div></div>`;
  }else if(q.phase==='read'){
-  if(!q.spoken){q.spoken=true;save();setTimeout(()=>say(item[0][li()]),250)}
+  if(!q.spoken){q.spoken=true;save();setTimeout(()=>say((pref.tts===2?(q.dd?l.dd+' ':'')+cat.n[li()]+', '+l.hFor+' '+pts+' '+l.eur+'. ':'')+item[0][li()]),250)}
   h+=`<p class="who">${l.readFirst}</p><div class="acts">${TTS?`<button class="btn gh" type="button" id="aSay">🔊 ${l.sayAgain}</button>`:''}<button class="btn" type="button" id="aGo">⏱ ${l.startT}</button></div>`;
  }else if(q.phase==='ans'){
   h+=`<p class="who" style="font-size:19px">${solo()?l.sayNow:`<b style="color:${G.pl[q.who].c}">${esc(G.pl[q.who].n)}</b>, ${l.sayNow2}`}</p><div class="acts"><button class="btn" type="button" id="aDone">${l.show}</button></div>`;
@@ -345,10 +351,10 @@ function renderQ(){
  }
  $('qv').innerHTML=h;show('sQ');
  const on=(id,f)=>{const el=$(id);if(el)el.onclick=f};
- on('aNone',()=>{q.shown=true;q.res='late';q.who=null;save();renderQ()});
+ on('aNone',()=>{q.shown=true;q.res='late';q.who=null;host(l.hNone+' '+l.hAns+' '+tx(item[1][0])+'.');save();renderQ()});
  const pk=$('pk');if(pk){const sh=v=>e=>{e.preventDefault();pk.classList.toggle('on',v)};pk.onpointerdown=sh(true);pk.onpointerup=pk.onpointerleave=pk.onpointercancel=sh(false);pk.oncontextmenu=e=>e.preventDefault()}
- on('aSay',()=>{const o=pref.tts;pref.tts=true;say(item[0][li()]);pref.tts=o});
- on('aGo',()=>{hush();clearInterval(tmr);phase('buzz');beep(660,.1);save();renderQ()});
+ on('aSay',()=>{const o=pref.tts;pref.tts=1;say(item[0][li()]);pref.tts=o});
+ on('aGo',()=>{hush();host(l.hGo);clearInterval(tmr);phase('buzz');beep(660,.1);save();renderQ()});
  on('aDone',()=>{clearInterval(tmr);q.phase='judge';save();renderQ()});
  on('jY',()=>judge('ok'));on('jN',()=>judge('bad'));
  on('aBack',done);
@@ -358,8 +364,10 @@ function renderQ(){
 function buzz(i){const q=G.q;if(q.shown||(q.phase!=='buzz'&&q.phase!=='over'&&q.phase!=='pick')||!canBuzz().includes(i))return;clearInterval(tmr);q.who=i;q.phase='judge';beep(1200,.12);save();renderQ()}
 function judge(r){
  const q=G.q,pts=q.dd?q.bet:V()[q.r],w=q.who;
- if(r==='ok'){G.pl[w].s+=pts;G.turn=w}else if(r==='bad'){G.pl[w].s-=pts;q.out.push(w);
-  if(!solo()&&!q.dd&&canBuzz().length){q.who=null;q.res='bad';buzzFx(false);beep(180,.3);phase('buzz');save();return renderQ()}} // ostatní majú ďalších 5 s
+ const l=L(),nm=G.pl[w].n,ans=tx(G.boards[G.round][q.c].q[q.r][1][0]);
+ if(r==='ok'){G.pl[w].s+=pts;G.turn=w;host(fm(l.hOk,{n:nm,p:pts}))}else if(r==='bad'){G.pl[w].s-=pts;q.out.push(w);
+  if(!solo()&&!q.dd&&canBuzz().length){host(fm(l.hBad,{n:nm,p:pts})+' '+l.hNext);q.who=null;q.res='bad';buzzFx(false);beep(180,.3);phase('buzz');save();return renderQ()}} // ostatní majú ďalších 5 s
+ if(r==='bad')host(fm(l.hBad,{n:nm,p:pts})+' '+l.hAns+' '+ans+'.');
  q.res=r;q.shown=true;buzzFx(r==='ok');save();renderQ();
 }
 function buzzFx(ok){if(navigator.vibrate)try{navigator.vibrate(ok?25:[40,40,40])}catch(e){}}
@@ -369,6 +377,10 @@ function say(t){if(!TTS||!pref.tts)return;try{speechSynthesis.cancel();const u=n
 const MALE=/lukas|lukáš|filip|antonin|antonín|jakub|ryan|guy|thomas|daniel|george|arthur|oliver|brian|christopher|eric|male|muž|\bman\b/i; // mužské hlasy (Edge, Windows, Chrome, iOS); bez nich sa hlas prehĺbi
 function voicesFor(){if(!TTS)return[];const lg=['sk','cs','en'][li()];try{return speechSynthesis.getVoices().filter(x=>x.lang.toLowerCase().startsWith(lg))}catch(e){return[]}}
 function curVoice(){const vs=voicesFor();const c=vs.find(x=>x.name===pref.voice)||vs.find(x=>MALE.test(x.name))||vs[0];return c?c.name:''}
+function host(t){if(pref.tts===2)say(t)} // len v režime Moderuje hru
+const fm=(t,o)=>t.replace(/\{(\w)\}/g,(_,k)=>o[k]);
+function vmHtml(id){const l=L();return `<div class="vmode" id="${id}" role="group" aria-label="${l.voiceL}">${[0,1,2].map(m=>`<button type="button" data-m="${m}" class="${pref.tts===m?'on':''}">${l['vm'+m]}</button>`).join('')}</div>`}
+function vmBind(id){const g=$(id);if(!g)return;g.onclick=e=>{const b=e.target.closest('button');if(!b)return;pref.tts=+b.dataset.m;save();hush();g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(pref.tts)say(L().voiceTest)}}
 function hush(){if(TTS)try{speechSynthesis.cancel()}catch(e){}}
 if(TTS)try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{}}catch(e){}
 function done(){clearInterval(tmr);hush();G.used.push(G.q.c*5+G.q.r);G.q=null;save();board()}
@@ -397,7 +409,7 @@ function finale(){
  }
  if(F.step===n){
   $('qv').innerHTML=`<div class="qcat">${l.fin} · ${esc(fin[0][li()])}</div><p class="qtext">${esc(fin[1][li()])}</p><p class="who">${n>1?l.finSay:l.finSolo}</p><div class="acts"><button class="btn" type="button" id="fS">${l.show}</button></div>`;
-  if(!F.spoken){F.spoken=true;save();setTimeout(()=>say(fin[1][li()]),250)}
+  if(!F.spoken){F.spoken=true;save();setTimeout(()=>say((pref.tts===2?l.hFin+' '+fin[0][li()]+'. ':'')+fin[1][li()]),250)}
   $('fS').onclick=()=>{hush();F.step++;save();finale()};return;
  }
  const all=G.pl.every((_,i)=>F.res[i]===true||F.res[i]===false);
@@ -417,7 +429,7 @@ function end(){
  <div class="rank">${rk.map((p,j)=>`<div class="rk"><span>${j+1}.</span><span class="dot" style="background:${p.c}"></span>${esc(p.n)}<span class="p">${p.s} €</span></div>`).join('')}</div>
  <button class="btn gh" type="button" id="eTab">📋 ${l.tabB}</button>
  <div class="go"><button class="btn" type="button" id="eAgain">${l.again}</button><button class="btn gh" type="button" id="eNew">${l.change}</button></div><p class="foot"><a href="../">by Tvorio</a></p>`;
- show('sEnd');confetti();
+ show('sEnd');confetti();host(tie?l.tie:rk[0].n+' '+l.wins+' '+rk[0].s+' '+l.eur+'.');
  $('eAgain').onclick=()=>{pref.n=G.pl.length;pref.names=G.pl.map(p=>p.n);save();$('names').innerHTML='';newGameKeep()};
  $('eNew').onclick=startScr;$('eTab').onclick=tabShow;
 }
