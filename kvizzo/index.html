@@ -169,7 +169,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 <div class="ov" id="ov" hidden><div class="sh" id="sh" role="dialog" aria-modal="true"></div></div>
 <div class="conf" id="conf"></div>
 
-<script src="otazky.js"></script>
+<script src="otazky.js"></script><script src="otazky2.js"></script>
 <script>
 {
 const KEY='trivio1',COL=['#ff7a1a','#4fc3f7','#58e08a','#ff6fb1','#ffd23f','#b39dff'];
@@ -228,12 +228,21 @@ function startScr(){
 }
 $('cnt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;keepNames();pref.n=+b.dataset.n;startScr()});
 function keepNames(){for(let i=0;i<pref.n;i++){const el=$('pn'+i);if(el)pref.names[i]=el.value.trim()}}
-function makeBoard(cats){const cells=[];for(let c=0;c<5;c++)for(let r=2;r<5;r++)cells.push(c*5+r);return cats.map(k=>({n:k.n,q:k.q.map(lv=>rnd(lv))}))}
+/* aby sa otázky v ďalších hrách neopakovali: pamätáme si použité otázky a témy */
+const SEEN='trivio1seen';
+function seenGet(){try{return JSON.parse(localStorage.getItem(SEEN))||{q:[],c:[]}}catch(e){return{q:[],c:[]}}}
+function seenSet(o){o.q=o.q.slice(-900);o.c=o.c.slice(-40);try{localStorage.setItem(SEEN,JSON.stringify(o))}catch(e){}}
+const qid=(k,x)=>k.n[2]+'|'+x[0][2];
+function makeBoard(cats,sn){return cats.map(k=>({n:k.n,q:k.q.map(lv=>{const fresh=lv.filter(x=>!sn.q.includes(qid(k,x)));const x=rnd(fresh.length?fresh:lv);sn.q.push(qid(k,x));return x})}))}
 function newGame(){
  keepNames();
  const pl=[...Array(pref.n)].map((_,i)=>({n:pref.names[i]||(L().player+' '+(i+1)),c:COL[i],s:0}));
- const order=shuf(KAT);
- G={pl,boards:[makeBoard(order.slice(0,5)),makeBoard(order.slice(5,10))],round:0,used:[],dd:ddCells(0),turn:Math.floor(Math.random()*pl.length),fin:rnd(FINALE),over:false,intro:true};
+ const sn=seenGet(),age=k=>{const i=sn.c.lastIndexOf(k.n[2]);return i<0?-1:i}; // témy z posledných hier idú na koniec
+ const order=shuf(shuf(KAT).sort((a,b)=>age(a)-age(b)).slice(0,10));
+ const boards=[makeBoard(order.slice(0,5),sn),makeBoard(order.slice(5,10),sn)];
+ order.forEach(k=>sn.c.push(k.n[2]));
+ const finF=FINALE.filter(f=>!sn.q.includes('F|'+f[1][2])),fin=rnd(finF.length?finF:FINALE);sn.q.push('F|'+fin[1][2]);seenSet(sn);
+ G={pl,boards,round:0,used:[],dd:ddCells(0),turn:Math.floor(Math.random()*pl.length),fin,over:false,intro:true};
  save();board();
 }
 function ddCells(r){const cells=[];for(let c=0;c<5;c++)for(let k=2;k<5;k++)cells.push(c*5+k);return shuf(cells).slice(0,DDN[r])}
