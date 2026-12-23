@@ -238,13 +238,16 @@ function keepNames(){for(let i=0;i<pref.n;i++){const el=$('pn'+i);if(el)pref.nam
 const SEEN='trivio1seen';
 function seenGet(){try{return JSON.parse(localStorage.getItem(SEEN))||{q:[],c:[]}}catch(e){return{q:[],c:[]}}}
 function seenSet(o){o.q=o.q.slice(-900);o.c=o.c.slice(-40);try{localStorage.setItem(SEEN,JSON.stringify(o))}catch(e){}}
+const GRP={Sport:'s','Football clubs':'s',Footballers:'s','Ice hockey':'s',Olympics:'s',Movies:'f',Actors:'f','Movie characters':'f',Music:'m','Singers and bands':'m'},grp=k=>GRP[k.n[2]]||'';
 const qid=(k,x)=>k.n[2]+'|'+x[0][2];
 function makeBoard(cats,sn){return cats.map(k=>({n:k.n,q:k.q.map(lv=>{const fresh=lv.filter(x=>!sn.q.includes(qid(k,x)));const x=rnd(fresh.length?fresh:lv);sn.q.push(qid(k,x));return x})}))}
 function newGame(){
  keepNames();
  const pl=[...Array(pref.n)].map((_,i)=>({n:pref.names[i]||(L().player+' '+(i+1)),c:COL[i],s:0}));
  const sn=seenGet(),age=k=>{const i=sn.c.lastIndexOf(k.n[2]);return i<0?-1:i}; // témy z posledných hier idú na koniec
- const order=shuf(shuf(KAT).sort((a,b)=>age(a)-age(b)).slice(0,10));
+ const pool=shuf(KAT).sort((a,b)=>age(a)-age(b)),rounds=[[],[]],taken=new Set();
+ for(const r of rounds)for(const k of pool){if(r.length>=5)break;if(taken.has(k))continue;const g=grp(k);if(g&&r.some(x=>grp(x)===g))continue;r.push(k);taken.add(k)} // v jednom kole najviac 1 športová a 1 filmová téma
+ const order=[...shuf(rounds[0]),...shuf(rounds[1])];
  const boards=[makeBoard(order.slice(0,5),sn),makeBoard(order.slice(5,10),sn)];
  order.forEach(k=>sn.c.push(k.n[2]));
  const finF=FINALE.filter(f=>!sn.q.includes('F|'+f[1][2])),fin=rnd(finF.length?finF:FINALE);sn.q.push('F|'+fin[1][2]);seenSet(sn);
