@@ -34,6 +34,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 .hero .logo small{font-size:12px;margin-top:10px}
 .stage{position:relative;height:150px;margin:18px auto 6px;width:min(320px,90%)}
 .tile{position:absolute;width:30%;aspect-ratio:1.25;border-radius:14px;background:linear-gradient(180deg,var(--or2),var(--or));display:grid;place-items:center;font:400 26px "Archivo Black",sans-serif;color:#2a1006;box-shadow:0 14px 24px rgba(0,0,0,.4)}
+.tile small{font-size:.6em;margin-left:.1em;opacity:.8}
 .box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;max-width:560px;width:100%;margin:14px auto 0}
 .box h2{font:800 18px Figtree,sans-serif;margin-bottom:12px}
 .cnt{display:flex;gap:8px;flex-wrap:wrap}
@@ -138,7 +139,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
   <div class="hero">
    <div class="logo">KVIZ<b>ZO</b><small data-t="sub"></small></div>
    <div class="langs" id="langs"></div>
-   <div class="stage"><div class="tile" style="left:2%;top:30px;transform:rotate(-10deg)">2</div><div class="tile" style="left:35%;top:4px;z-index:2">25</div><div class="tile" style="right:2%;top:30px;transform:rotate(9deg)">10</div></div>
+   <div class="stage"><div class="tile" style="left:2%;top:30px;transform:rotate(-10deg)"><span>20<small>€</small></span></div><div class="tile" style="left:35%;top:4px;z-index:2"><span>250<small>€</small></span></div><div class="tile" style="right:2%;top:30px;transform:rotate(9deg)"><span>100<small>€</small></span></div></div>
   </div>
   <div class="box">
    <h2 data-t="howMany"></h2>
