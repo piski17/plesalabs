@@ -156,7 +156,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
    <button class="btn gh" id="bTab" type="button" data-t="tabB"></button>
    <button class="btn gh" id="bRules" type="button" data-t="rulesB"></button>
   </div>
-  <p class="foot"><a href="../">by Tvorio</a></p>
+  <p class="foot"><span>by Tvorio</span></p>
  </section>
 
  <section class="scr" id="sBoard" hidden>
@@ -431,7 +431,7 @@ function end(){
  $('win').innerHTML=`<div class="trophy">🏆</div><h2>${solo()?rk[0].s+' '+l.points:tie?l.tie:esc(rk[0].n)+' '+l.wins}</h2>${rec}
  <div class="rank">${rk.map((p,j)=>`<div class="rk"><span>${j+1}.</span><span class="dot" style="background:${p.c}"></span>${esc(p.n)}<span class="p">${p.s} €</span></div>`).join('')}</div>
  <button class="btn gh" type="button" id="eTab">📋 ${l.tabB}</button>
- <div class="go"><button class="btn" type="button" id="eAgain">${l.again}</button><button class="btn gh" type="button" id="eNew">${l.change}</button></div><p class="foot"><a href="../">by Tvorio</a></p>`;
+ <div class="go"><button class="btn" type="button" id="eAgain">${l.again}</button><button class="btn gh" type="button" id="eNew">${l.change}</button></div><p class="foot"><span>by Tvorio</span></p>`;
  show('sEnd');confetti();host(tie?l.tie:rk[0].n+' '+l.wins+' '+rk[0].s+' '+l.eur+'.');
  $('eAgain').onclick=()=>{pref.n=G.pl.length;pref.names=G.pl.map(p=>p.n);save();$('names').innerHTML='';newGameKeep()};
  $('eNew').onclick=startScr;$('eTab').onclick=tabShow;
