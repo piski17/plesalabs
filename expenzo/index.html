@@ -249,7 +249,7 @@ function impHash(){const m=location.hash.match(/^#add=(.+)$/);if(!m)return;let L
  history.replaceState(null,'',location.pathname);if(!Array.isArray(L)||!L.length)return;const have=new Set(S.rec.map(r=>r.n.toLowerCase()));const nw=L.filter(x=>x&&x.n&&!have.has(String(x.n).toLowerCase()));
  if(!nw.length)return toast('Tieto platby už máš pridané');
  open(`<h2>Pridať ${nw.length} ${nw.length<5?'platby':'platieb'}?</h2><div class="grp">${nw.map(x=>`<div class="rw"><div class="t"><b>${esc(x.n)}</b><small>${(FQ.find(f=>f[0]===(x.f||1))||FQ[0])[1]} · ${x.day}. deň</small></div><div class="a">${x.a?eur(x.a):'doplniť'}</div></div>`).join('')}</div><button class="btn" id="iOk">Pridať do Expenza</button><button class="btn gh" data-shx>Zrušiť</button>`);
- $('iOk').onclick=()=>{nw.forEach(x=>S.rec.push({id:uid(),n:String(x.n).slice(0,30),a:+x.a||0,day:+x.day||1,c:x.c||'',f:+x.f||1,s:x.s||mk(now),paid:{}}));save();close();render();toast('Pridané ✓')}}
+ $('iOk').onclick=()=>{nw.forEach(x=>S.rec.push({id:uid(),n:String(x.n).slice(0,30),note:x.note?String(x.note).slice(0,80):'',a:+x.a||0,day:+x.day||1,c:x.c||'',f:+x.f||1,s:x.s||mk(now),paid:{}}));save();close();render();toast('Pridané ✓')}}
 $('bAdd').onclick=()=>recForm();
 render();impHash();addEventListener('hashchange',impHash);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
