@@ -200,7 +200,7 @@ function nextUnpaid(r){const k0=mi(st(r));let x=Math.max(k0,mi(mk(now)));while((
 function occ(r){const k=mk(now);if(dueIn(r,k)){const y=now.getFullYear(),m=now.getMonth();return{k,d:new Date(y,m,Math.min(r.day,new Date(y,m+1,0).getDate())),p:!!(r.paid||{})[k]}}const n=nextUnpaid(r);return n?{k:n.k,d:n.d,p:false}:null}
 function listAll(){const mo=S.rec.reduce((t,r)=>t+r.a/fq(r),0),yr=mo*12;
  const G=CE.map(c=>({c,L:S.rec.filter(r=>cat(r.c)[0]===c[0]).sort((a,b)=>a.n.localeCompare(b.n,'sk'))})).filter(g=>g.L.length);
- const it=r=>{const n=nextUnpaid(r)||nextDue(r);return `<div class="rw" data-rec="${r.id}" style="cursor:pointer"><div class="t"><b>${esc(r.n)}</b><small>${fqL(r)} · najbližšie ${n.d.getDate()}. ${n.d.getMonth()+1}. ${n.d.getFullYear()}</small></div><div class="a">${eur(r.a)}</div><span class="chev">›</span></div>`};
+ const it=r=>{const n=nextUnpaid(r)||nextDue(r);return `<div class="rw" data-rec="${r.id}" style="cursor:pointer"><div class="t"><b>${esc(r.n)}</b><small>${fqL(r)} · najbližšie ${n.d.getDate()}. ${n.d.getMonth()+1}. ${n.d.getFullYear()}</small></div><div class="a">${r.a?eur(r.a):'<small style="color:var(--warn)">doplniť sumu</small>'}</div><span class="chev">›</span></div>`};
  open(`<h2>Moje platby</h2>`+(S.rec.length?`<div class="tot"><div><small>Mesačne priemerne</small><b>${eur(mo)}</b></div><div><small>Ročne spolu</small><b>${eur(yr)}</b></div></div>`+G.map(g=>`<div class="gh2"><span>${g.c[2]} ${g.c[1]}</span><span>${eur(g.L.reduce((t,r)=>t+r.a/fq(r),0))} / mes.</span></div><div class="grp">${g.L.map(it).join('')}</div>`).join('')+`<p class="by">Ťukni na platbu, ak ju chceš upraviť alebo vymazať.</p>`:`<p class="empty">Zatiaľ nemáš žiadne platby.</p>`)+`<button class="btn" data-newrec>+ Pridať platbu</button>`)}
 function home(){if(!S.rec.length)return `<div class="hero"><div class="big" style="font-size:26px;line-height:1.2;margin:0 0 8px">Nezabudni na žiadnu platbu</div><div style="color:var(--mut);font-weight:600">Pridaj, čo platíš a ku ktorému dňu. Appka ti ukáže, čo je na rade.</div></div><button class="btn" data-newrec>+ Pridať prvú platbu</button>`;
  const t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
@@ -210,7 +210,7 @@ function home(){if(!S.rec.length)return `<div class="hero"><div class="big" styl
  const row=({r,n})=>{const days=Math.round((n.d-t0)/864e5),late=!n.p&&days<0,soon=!n.p&&days>=0&&days<=3;
   let pdt=n.p&&(r.paid||{})[n.k];if(typeof pdt!=='string'||pdt.length<10)pdt='';
   const when=n.p?'Zaplatené'+(pdt?' '+(+pdt.slice(8))+'. '+(+pdt.slice(5,7))+'.':''):late?'Po splatnosti':days===0?'Dnes':days===1?'Zajtra':days<=31?'O '+days+(days<5?' dni':' dní'):String(n.d.getDate())+'. '+(n.d.getMonth()+1)+'. '+n.d.getFullYear();
-  return `<div class="rw${n.p?' paid':late?' late':soon?' soon':''}"><div class="d" data-rec="${r.id}"><b>${n.d.getDate()}</b><small>${MS[n.d.getMonth()]}</small></div><div class="t" data-rec="${r.id}"><b><span class="ce">${cat(r.c)[2]}</span>${esc(r.n)}</b><small><span class="w">${when}</span>${fq(r)>1?' · '+fqL(r).toLowerCase():''}</small></div><div class="a">${eur(r.a)}</div><button class="ck" data-pay="${r.id}" data-k="${n.k}" aria-label="${n.p?'Zrušiť zaplatenie':'Označiť ako zaplatené'}">✓</button></div>`};
+  return `<div class="rw${n.p?' paid':late?' late':soon?' soon':''}"><div class="d" data-rec="${r.id}"><b>${n.d.getDate()}</b><small>${MS[n.d.getMonth()]}</small></div><div class="t" data-rec="${r.id}"><b><span class="ce">${cat(r.c)[2]}</span>${esc(r.n)}</b><small><span class="w">${when}</span>${fq(r)>1?' · '+fqL(r).toLowerCase():''}</small></div><div class="a">${r.a?eur(r.a):'<small style="color:var(--warn)">doplniť sumu</small>'}</div><button class="ck" data-pay="${r.id}" data-k="${n.k}" aria-label="${n.p?'Zrušiť zaplatenie':'Označiť ako zaplatené'}">✓</button></div>`};
  const sec=(t,a,c)=>a.length?`<div class="gh2 ${c||''}"><span>${t}</span><span>${a.length}</span></div><div class="grp">`+a.map(row).join('')+`</div>`:'';
  return `<div class="hd2"><small>${lf?'Zostáva zaplatiť v '+(['januári','februári','marci','apríli','máji','júni','júli','auguste','septembri','októbri','novembri','decembri'][now.getMonth()]):'Tento mesiac máš všetko zaplatené'}</small>
  <div class="bg${lf?'':' done'}">${lf?eur(lf):'✓ Hotovo'}</div>
@@ -257,7 +257,12 @@ document.addEventListener('click',e=>{const q=s=>e.target.closest(s);let b;
 document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.bud;if(!k)return;const v=num(e.target.value);if(v)S.bud[k]=v;else delete S.bud[k];save();render()});
 $('bAdd').onclick=()=>recForm();$('bList').onclick=listAll;$('bSet').onclick=settings;
 
-render();
+function impHash(){const m=location.hash.match(/^#add=(.+)$/);if(!m)return;let L;try{L=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1])))))}catch(e){return}
+ history.replaceState(null,'',location.pathname);if(!Array.isArray(L)||!L.length)return;const have=new Set(S.rec.map(r=>r.n.toLowerCase()));const nw=L.filter(x=>x&&x.n&&!have.has(String(x.n).toLowerCase()));
+ if(!nw.length)return toast('Tieto platby už máš pridané');
+ open(`<h2>Pridať ${nw.length} ${nw.length<5?'platby':'platieb'}?</h2><div class="grp">${nw.map(x=>`<div class="rw"><div class="t"><b>${esc(x.n)}</b><small>${(FQ.find(f=>f[0]===(x.f||1))||FQ[0])[1]} · ${x.day}. deň</small></div><div class="a">${x.a?eur(x.a):'doplniť'}</div></div>`).join('')}</div><button class="btn" id="iOk">Pridať do Expenza</button><button class="btn gh" data-shx>Zrušiť</button>`);
+ $('iOk').onclick=()=>{nw.forEach(x=>S.rec.push({id:uid(),n:String(x.n).slice(0,30),a:+x.a||0,day:+x.day||1,c:x.c||'ine',f:+x.f||1,s:x.s||mk(now),paid:{}}));save();close();render();toast('Pridané ✓')}}
+render();impHash();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 window.__ex={get S(){return S}};
 </script>
