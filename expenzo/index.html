@@ -6,14 +6,14 @@
 <title>Expenzo · prehľad financií</title>
 <meta name="description" content="Expenzo: pripomienky pravidelných platieb.">
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#050B18"><script>try{var t=localStorage.expenzoTh||'holo';if(t!=='noc')document.documentElement.dataset.th=t}catch(e){}</script>
+<meta name="theme-color" content="#E2D8C8"><script>try{var t=localStorage.expenzoTh||'pap';if(t!=='noc')document.documentElement.dataset.th=t}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,700;9..144,800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#F4F5F9;--card:#fff;--ink:#14161C;--mut:#8A8FA0;--line:#ECEEF3;--pri:#4F46E5;--pri2:#7C3AED;--ok:#16A34A;--bad:#DC2626;--warn:#EA580C}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
@@ -180,6 +180,43 @@ nav [data-nav=set]{display:none!important}nav{justify-content:space-evenly!impor
 .gi.gt2 .pl.ok{background:rgba(52,211,153,.16);color:#34D399}.gi.gt2 .pl.soon{background:rgba(251,191,36,.16);color:#FBBF24}.gi.gt2 .pl.late{background:rgba(251,113,133,.18);color:#FB7185}
 .gi.gt2 em{font-style:normal;font-size:12px;font-weight:700;color:var(--mut);font-variant-numeric:tabular-nums;margin-top:-2px}
 .gi.gt2:has(.pl.ok) .ic{opacity:.75}
+/* v37 Papier (tmavší) */
+html[data-th=pap]{--warn:#B3400F;--ok:#1F8A4C;--bad:#B42318;--a1:#E8553A;--a2:#C2410C;--a3:#C2410C;--a1r:232,85,58;--a2r:194,65,12;--hi:#FFE4D6;--on:#fff;--b0:#E2D8C8;--nav:#1F1C18;--shb:#ECE4D6;--ink:#1F1C18;--mut:#7A705F;--gl:#EDE5D7;--gb:#D2C5B0;--gr:linear-gradient(135deg,#EE6446,#D9472C);--gr90:linear-gradient(90deg,#EE6446,#D9472C)}
+html[data-th=pap],html[data-th=pap] body{background:#E2D8C8!important;color:#1F1C18}
+html[data-th=pap] header h1,html[data-th=pap] .bt .big,html[data-th=pap] .dam,html[data-th=pap] .sh h2,html[data-th=pap] .tiles b{font-family:Fraunces,Georgia,serif;letter-spacing:-.4px}
+html[data-th=pap] header small{color:#7A705F}
+html[data-th=pap] .av{background:#EDE5D7;border-color:#D2C5B0}
+html[data-th=pap] .bt.bb{background:#1F1C18!important;border-color:#1F1C18!important;color:#F3ECE0}
+html[data-th=pap] .bt.bb:before{background:radial-gradient(circle,rgba(232,85,58,.28),transparent 65%)}
+html[data-th=pap] .bt.bb small{color:#B8AE9D}html[data-th=pap] .bt .big{background:none;-webkit-text-fill-color:#F3ECE0;color:#F3ECE0}
+html[data-th=pap] .rg circle{stroke:#3A352E}html[data-th=pap] .rg circle.f{stroke:#EE6446}html[data-th=pap] .rg b{color:#F3ECE0}
+html[data-th=pap] .okc{background:#EE6446;color:#fff;box-shadow:none}
+html[data-th=pap] .sec h3{color:#1F1C18}html[data-th=pap] .sec span{color:#7A705F}html[data-th=pap] .sec button{color:#C2410C}
+html[data-th=pap] .cg,html[data-th=pap] .it,html[data-th=pap] .tiles div,html[data-th=pap] .hero,html[data-th=pap] .bt{background:#EDE5D7;border:1px solid #D2C5B0;backdrop-filter:none;-webkit-backdrop-filter:none;color:#1F1C18}
+html[data-th=pap] .cg.op{border-color:#C9B89C}
+html[data-th=pap] .ch b,html[data-th=pap] .it .t b,html[data-th=pap] .am{color:#1F1C18}html[data-th=pap] .ch small,html[data-th=pap] .it .t small,html[data-th=pap] .chev{color:#7A705F}
+html[data-th=pap] .ic:not(.lm){background:#E2D8C8!important}
+html[data-th=pap] .gi.gt2{background:#E5DBCB!important;border:1px solid #D6C9B4!important}html[data-th=pap] .gi.gt2:before{display:none}
+html[data-th=pap] .gi.gt2 .ic{box-shadow:0 6px 14px rgba(60,45,25,.22)}html[data-th=pap] .gi.gt2 b{color:#1F1C18}html[data-th=pap] .gi.gt2 em{color:#7A705F}
+html[data-th=pap] .gi.gt2 .pl{background:#D9CDB9;color:#6B6252}html[data-th=pap] .gi.gt2 .pl.ok{background:#CFE8D6;color:#17703F}html[data-th=pap] .gi.gt2 .pl.soon{background:#F6D6C2;color:#B3400F}html[data-th=pap] .gi.gt2 .pl.late{background:#F5CFCF;color:#B42318}
+html[data-th=pap] .soon,html[data-th=pap] .it small.soon,html[data-th=pap] .bt small.soon{color:#B3400F}html[data-th=pap] .late,html[data-th=pap] .it small.late{color:#B42318}html[data-th=pap] small.ok,html[data-th=pap] .it small.ok{color:#17703F}
+html[data-th=pap] .tiles b{background:none;-webkit-text-fill-color:#1F1C18}html[data-th=pap] .tiles div:after{display:none}html[data-th=pap] .tiles small{color:#7A705F}
+html[data-th=pap] nav{background:#1F1C18;border-color:#1F1C18;box-shadow:0 14px 30px rgba(40,30,15,.3)}html[data-th=pap] nav button{color:#9A907F}html[data-th=pap] nav button.on{color:#FF8A6B}
+html[data-th=pap] nav .p{background:#E8553A;color:#fff;box-shadow:0 10px 22px rgba(232,85,58,.4)}
+html[data-th=pap] .ov{background:rgba(40,30,15,.45)}
+html[data-th=pap] .sh{background:#ECE4D6;border-color:#D2C5B0;color:#1F1C18;backdrop-filter:none}
+html[data-th=pap] .sx{background:#DDD2C0;color:#5E5546}
+html[data-th=pap] input,html[data-th=pap] select{background:#F4EEE4;border-color:#D2C5B0;color:#1F1C18}html[data-th=pap] input:focus{background:#fff;border-color:#E8553A}html[data-th=pap] input::placeholder{color:#A39985}html[data-th=pap] input[type=date]{color-scheme:light}
+html[data-th=pap] .seg{background:#DDD2C0}html[data-th=pap] .seg button{color:#6B6252}html[data-th=pap] .seg button.on{background:#1F1C18;color:#F3ECE0}
+html[data-th=pap] .chip{background:#E2D8C8;color:#1F1C18}html[data-th=pap] .chip.on{background:#FBE1D6;border-color:#E8553A;color:#B3400F}
+html[data-th=pap] .btn{background:#E8553A;color:#fff}html[data-th=pap] .btn.gh{background:#DDD2C0;color:#1F1C18}html[data-th=pap] .btn.okb{background:#1F8A4C;color:#fff}html[data-th=pap] .btn.del{background:none;color:#B42318}
+html[data-th=pap] .nx{background:#E2D8C8}html[data-th=pap] .nx.ok{background:#D5EBDB}html[data-th=pap] .pill,html[data-th=pap] .nx .pill{background:#D2C5B0;color:#4A4338}
+html[data-th=pap] .grp{background:#E2D8C8}html[data-th=pap] .rw{border-top-color:#D2C5B0}
+html[data-th=pap] .note{background:#F2E2B8;color:#1F1C18}html[data-th=pap] .note small{color:#8A5A00}html[data-th=pap] .note.add{background:#E2D8C8;color:#C2410C}
+html[data-th=pap] .ic.add{background:#E2D8C8!important;color:#C2410C;border-color:#C9B89C}
+html[data-th=pap] .toast{background:#1F1C18;color:#F3ECE0}html[data-th=pap] .lbl,html[data-th=pap] .dmeta{color:#7A705F}
+html[data-th=pap] .thg button{background:#E2D8C8;color:#1F1C18}html[data-th=pap] .thg button.on{border-color:#E8553A}
+html[data-th=pap] .nb{background:#2A2620;border-color:#3A352E}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -256,10 +293,10 @@ function recForm(r){r=r||{n:'',a:'',day:Math.min(now.getDate(),28),c:'',f:1};let
   if(r.id)Object.assign(S.rec.find(x=>x.id===r.id),{n,a,day,c,f,s:s0,note});else S.rec.push({id:uid(),n,a,day,c,f,s:s0,note,paid:{}});save();close();render();toast('Uložené')};
  const x=$('rX');if(x)x.onclick=()=>{if(!x.dataset.ok){x.dataset.ok=1;x.textContent='Naozaj vymazať? Ťukni znova';return}S.rec=S.rec.filter(z=>z.id!==r.id);save();close();render()}}
 function pay(id,k){const r=S.rec.find(x=>x.id===id);if(!r)return;r.paid=r.paid||{};if(r.paid[k]){delete r.paid[k];toast('Zaplatenie zrušené')}else{r.paid[k]=today();toast('Zaplatené ✓')}save();render()}
-const THS=[['holo','Holo','#67E8F9','#FDBA74'],['noc','Noc','#38BDF8','#34D399'],['ame','Ametyst','#A78BFA','#F472B6'],['zla','Zlato','#F6DFA0','#C9A24A'],['sma','Smaragd','#34D399','#A3E635'],['zap','Západ','#FB923C','#F43F5E']];
+const THS=[['pap','Papier','#EDE5D7','#E8553A'],['holo','Holo','#67E8F9','#FDBA74'],['noc','Noc','#38BDF8','#34D399'],['ame','Ametyst','#A78BFA','#F472B6'],['zla','Zlato','#F6DFA0','#C9A24A'],['sma','Smaragd','#34D399','#A3E635'],['zap','Západ','#FB923C','#F43F5E']];
 function setTh(t){localStorage.expenzoTh=t;if(t==='noc')delete document.documentElement.dataset.th;else document.documentElement.dataset.th=t;document.querySelectorAll('.thg button').forEach(b=>b.classList.toggle('on',b.dataset.th===t))}
 function settings(){open(`<h2>Nastavenia</h2><p style="color:var(--mut);font-size:14px">Všetky údaje sú uložené iba v tomto zariadení. Zálohu si môžeš stiahnuť a nahrať do iného telefónu.</p>
- <b class="lbl" style="display:block;margin-top:8px">Vzhľad</b><div class="thg">${THS.map(t=>`<button data-th="${t[0]}" class="${(localStorage.expenzoTh||'holo')===t[0]?'on':''}"><i style="background:linear-gradient(135deg,${t[2]},${t[3]})"></i>${t[1]}</button>`).join('')}</div><button class="btn gh" id="sExp">⬇️ Stiahnuť zálohu</button><button class="btn gh" id="sImp">⬆️ Nahrať zálohu</button><input type="file" id="sFile" accept="application/json" hidden>
+ <b class="lbl" style="display:block;margin-top:8px">Vzhľad</b><div class="thg">${THS.map(t=>`<button data-th="${t[0]}" class="${(localStorage.expenzoTh||'pap')===t[0]?'on':''}"><i style="background:linear-gradient(135deg,${t[2]},${t[3]})"></i>${t[1]}</button>`).join('')}</div><button class="btn gh" id="sExp">⬇️ Stiahnuť zálohu</button><button class="btn gh" id="sImp">⬆️ Nahrať zálohu</button><input type="file" id="sFile" accept="application/json" hidden>
  <button class="btn del" id="sDel">Vymazať všetky údaje</button><button class="btn gh" id="sX">Zavrieť</button>`);
  $('sX').onclick=close;document.querySelectorAll('.thg button').forEach(b=>b.onclick=()=>setTh(b.dataset.th));$('sExp').onclick=()=>{const b=new Blob([JSON.stringify(S)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='expenzo-zaloha-'+today()+'.json';a.click()};
  $('sImp').onclick=()=>$('sFile').click();$('sFile').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const d=JSON.parse(t);if(!Array.isArray(d.tx))throw 0;S=Object.assign({tx:[],rec:[],bud:{}},d);save();close();render();toast('Záloha nahratá')}).catch(()=>toast('Súbor nie je záloha Expenzo'))};
