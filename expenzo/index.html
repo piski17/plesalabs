@@ -109,7 +109,7 @@ function itRec(r){const c=cat(r.c),p=(r.paid||{})[mk(M)],isNow=mk(M)===mk(now),l
  return `<div class="it"><div class="em" data-rec="${r.id}">${c[2]}</div><div class="t" data-rec="${r.id}"><b>${esc(r.n)}</b><small>${eur(r.a)} · ${fq(r)===1?dueDay(r)+'. v mesiaci':fqL(r)+' · '+dueDay(r)+'. '+MG[M.getMonth()]}${late?' · <span style="color:var(--bad)">po splatnosti</span>':''}</small></div>${p?`<button class="pill done" data-unpay="${r.id}">✓ Zaplatené</button>`:`<button class="pill go" data-pay="${r.id}">Zaplatiť</button>`}</div>`}
 const MS=['jan','feb','mar','apr','máj','jún','júl','aug','sep','okt','nov','dec'];
 function nextUnpaid(r){const k0=mi(st(r));let x=Math.max(k0,mi(mk(now)));while((x-k0)%fq(r))x++;for(let g=0;g<120;g++){const y=Math.floor(x/12),m=x%12,k=y+'-'+String(m+1).padStart(2,'0');if(!(r.paid||{})[k])return{k,d:new Date(y,m,Math.min(r.day,new Date(y,m+1,0).getDate()))};x+=fq(r)}return null}
-function occ(r){const k=mk(now);if(dueIn(r,k)){const y=now.getFullYear(),m=now.getMonth();return{k,d:new Date(y,m,Math.min(r.day,new Date(y,m+1,0).getDate())),p:!!(r.paid||{})[k]}}const n=nextUnpaid(r);return n?{k:n.k,d:n.d,p:false}:null}
+function occ(r){const k0=mi(st(r)),td=new Date(now.getFullYear(),now.getMonth(),now.getDate());let x=Math.max(k0,mi(mk(now)));while((x-k0)%fq(r))x++;for(let g=0;g<120;g++){const y=Math.floor(x/12),m=x%12,k=y+'-'+String(m+1).padStart(2,'0'),d=new Date(y,m,Math.min(r.day,new Date(y,m+1,0).getDate())),p=!!(r.paid||{})[k];if(!p||d>=td||k===mk(now))return{k,d,p};x+=fq(r)}return null}
 function open(h){$('sh').innerHTML='<button class="ib x sx" data-shx aria-label="Zavrieť">✕</button>'+h;$('ov').hidden=false}
 function close(){$('ov').hidden=true}
 $('ov').onclick=e=>{if(e.target.id==='ov')close()};
