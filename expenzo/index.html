@@ -168,7 +168,7 @@ input[type=date]{color-scheme:dark}
 .it.pd{opacity:.6}.it small.soon{color:#FBBF24}.it small.late{color:#FB7185}.it small.ok{color:#34D399}
 .cl{padding:0 10px 4px}.cl .it{background:rgba(255,255,255,.04)}
 .an .bento>*{animation:pop .4s cubic-bezier(.2,.8,.2,1) both}.an .bento>*:nth-child(2){animation-delay:.06s}.an .bento>*:nth-child(3){animation-delay:.12s}
-nav [data-nav=list],nav [data-nav=set]{display:none!important}nav{justify-content:space-evenly!important}.it .am small{color:var(--mut)!important;font-weight:600}
+nav [data-nav=set]{display:none!important}nav{justify-content:space-evenly!important}.it .am small{color:var(--mut)!important;font-weight:600}
 /* v34 krajsie dlazdice */
 .gi.gt2{position:relative;overflow:hidden;padding:18px 6px 14px;gap:8px;border-radius:24px;background:linear-gradient(165deg,color-mix(in srgb,var(--c) 26%,transparent),rgba(255,255,255,.035) 62%)!important;border:1px solid color-mix(in srgb,var(--c) 34%,transparent)!important}
 .gi.gt2:before{content:"";position:absolute;left:50%;top:-40px;width:120px;height:90px;transform:translateX(-50%);background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 45%,transparent),transparent);opacity:.55;pointer-events:none}
@@ -323,11 +323,11 @@ function vHome(){const h=hdr('Ahoj 👋','Moje platby',1);
  const gt=({r,n})=>{const[k]=stat(n);return `<button class="gi gt2" style="--c:${tint(r)}" data-item="${r.id}"><span class="gw">${icR(r)}<i class="dot ${k}"></i></span><b>${esc(r.n.replace(/^(E-mail|Doména)\s+/i,'').replace(/\s+[–-].*$/,'').split('@').pop())}</b><small class="pl ${k}">${n.p?'✓ zaplatené':n.d.getDate()+'. '+(n.d.getMonth()+1)+'.'}</small><em>${r.a?eur(r.a):'—'}</em></button>`};
  const G=CE.map(c=>({c,L:AL.filter(x=>x.r.c===c[0])})).filter(g=>g.L.length);const nn=AL.filter(x=>!x.r.c||!CE.some(c=>c[0]===x.r.c));if(nn.length)G.push({c:['_','Bez kategórie','📁','#94A3B8'],L:nn});
  return h+`<div class="bento">${big}</div><div class="sec"><h3>Moje kategórie</h3><span>${pl(AL.length)}</span></div>`+G.map(g=>{const op=OPEN.has(g.c[0]),m=g.L.reduce((t,x)=>t+x.r.a/fq(x.r),0),sk=g.L.some(x=>stat(x.n)[0]==='late')?'late':g.L.some(x=>stat(x.n)[0]==='soon')?'soon':'';return `<div class="cg${op?' op':''}"><button class="ch" data-cat="${g.c[0]}">${ic(g.c)}<span class="t"><b>${g.c[1]}</b><small>${pl(g.L.length)} · ${eur(m)} / mes.${sk?` · <span class="${sk}">${sk==='late'?'po splatnosti':'blíži sa splatnosť'}</span>`:''}</small></span><i class="chev">›</i></button>${op?`<div class="grid">${g.L.map(gt).join('')}</div>`:''}</div>`}).join('')+`<button class="btn gh" data-newrec>+ Pridať platbu</button>`}
-function vList(){const h=hdr(S.rec.length+' '+(S.rec.length===1?'platba':S.rec.length<5&&S.rec.length?'platby':'platieb'),'Splátky');
+function vList(){const h=hdr(S.rec.length+' '+(S.rec.length===1?'platba':S.rec.length<5&&S.rec.length?'platby':'platieb'),'Moje splátky');
  if(!S.rec.length)return h+`<p class="empty">Zatiaľ nemáš žiadne splátky.</p><button class="btn" data-newrec>+ Pridať platbu</button>`;
  const mo=S.rec.reduce((t,r)=>t+r.a/fq(r),0);
  const L=S.rec.map(r=>({r,n:occ(r)||nextDue(r)})).sort((a,b)=>a.n.d-b.n.d);
- return h+`<div class="tiles"><div><small>Mesačne priemerne</small><b>${eur(mo)}</b></div><div><small>Ročne spolu</small><b>${eur(mo*12)}</b></div></div><div class="sec"><h3>Všetky splátky</h3></div>`+
+ return h+`<div class="tiles"><div><small>Mesačne spolu</small><b>${eur(mo)}</b></div><div><small>Ročne spolu</small><b>${eur(mo*12)}</b></div></div><div class="sec"><h3>Všetky splátky</h3></div>`+
  L.map(({r,n})=>`<div class="it" data-item="${r.id}">${icR(r)}<div class="t"><b>${esc(r.n)}</b><small>${fqL(r)} · ${dl(n.d)}${n.d.getFullYear()!==now.getFullYear()?' '+n.d.getFullYear():''}</small></div><div class="am">${r.a?eur(r.a):'<span class="soon">doplniť</span>'}<small class="${stat(n)[0]}">${stat(n)[1]}</small></div></div>`).join('')}
 function vPaid(){const E=[];S.rec.forEach(r=>Object.entries(r.paid||{}).forEach(([k,d])=>E.push({r,k,d:typeof d==='string'&&d.length>=10?d:k+'-01'})));E.sort((a,b)=>b.d.localeCompare(a.d));
  const h=hdr('História platieb','Zaplatené');if(!E.length)return h+`<div class="hero"><div class="em">✅</div><b>Zatiaľ nič zaplatené</b><p>Keď zaplatíš, ťukni na platbu v Prehľade a označ ju. Objaví sa tu.</p></div>`;
