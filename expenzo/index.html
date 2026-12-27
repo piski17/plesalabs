@@ -110,6 +110,37 @@ input[type=date]{color-scheme:dark}
 .ic.add{background:rgba(255,255,255,.04)!important;color:#7DD3FC;border-color:rgba(125,211,252,.4)}
 .toast{background:rgba(52,211,153,.95);color:#04121f}
 .lbl{color:var(--mut)}
+/* v24 polish */
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(251,191,36,.0)}50%{box-shadow:0 0 0 5px rgba(251,191,36,.18)}}
+#view>*{animation:up .45s cubic-bezier(.2,.8,.2,1) both}#view>*:nth-child(2){animation-delay:.05s}#view>*:nth-child(3){animation-delay:.1s}#view>*:nth-child(4){animation-delay:.15s}#view>*:nth-child(5){animation-delay:.2s}#view>*:nth-child(n+6){animation-delay:.25s}
+.grid .gi{animation:pop .4s cubic-bezier(.2,.8,.2,1) both}.grid .gi:nth-child(2){animation-delay:.04s}.grid .gi:nth-child(3){animation-delay:.08s}.grid .gi:nth-child(4){animation-delay:.12s}.grid .gi:nth-child(5){animation-delay:.16s}.grid .gi:nth-child(n+6){animation-delay:.2s}
+.big,.dam,.am,.tiles b,.nr b{font-variant-numeric:tabular-nums}
+.sum{position:relative;overflow:hidden;border-radius:28px;padding:22px 20px 18px}
+.sum:before{content:"";position:absolute;width:220px;height:220px;right:-70px;top:-90px;border-radius:50%;background:radial-gradient(circle,rgba(56,189,248,.35),transparent 65%);pointer-events:none}
+.sum .big{background:linear-gradient(90deg,#fff,#BFF3FF);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sr{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;position:relative}
+.rg{position:relative;width:66px;height:66px;flex:none}.rg svg{width:100%;height:100%;transform:rotate(-90deg)}.rg circle{fill:none;stroke:rgba(255,255,255,.12);stroke-width:5}.rg circle.f{stroke:url(#gr);stroke:#34D399;stroke-linecap:round;transition:stroke-dasharray .8s}.rg b{position:absolute;inset:0;display:grid;place-items:center;font-size:14px;font-weight:800}
+.okb{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:26px;font-weight:800;color:#04121f;background:linear-gradient(135deg,#38BDF8,#34D399);box-shadow:0 8px 24px rgba(52,211,153,.35);animation:pop .5s .15s both}
+.nb{display:flex;align-items:center;gap:12px;width:100%;margin-top:16px;padding:10px 12px;border-radius:18px;background:rgba(4,12,28,.45);border:1px solid rgba(255,255,255,.1);color:var(--ink);text-align:left;font:inherit;cursor:pointer;position:relative}
+.nb .ic{width:42px;height:42px;border-radius:13px;font-size:19px}.nb .t{flex:1;min-width:0;display:flex;flex-direction:column}.nb .t small{color:var(--mut);font-size:12px;font-weight:600}.nb .t b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+.nr{display:flex;flex-direction:column;align-items:flex-end}.nr b{font-size:15px}.nr small{font-size:12px;font-weight:700;color:var(--mut)}
+.soon{color:#FBBF24}.late{color:#FB7185}small.ok{color:#34D399}
+.gi{transition:transform .15s,background .2s,border-color .2s}.gi:hover{background:rgba(255,255,255,.09);border-color:rgba(125,211,252,.35)}
+.gi .ic{box-shadow:0 8px 22px rgba(0,0,0,.35)}
+.gi:has(.dot.soon) .ic{animation:glow 2.2s infinite}.gi:has(.dot.late) .ic{box-shadow:0 0 0 3px rgba(251,113,133,.45)}
+.gi:has(.dot.ok) .ic{opacity:.72}.gi:has(.dot.ok) b{color:var(--mut)}
+.dot.ok{background:#34D399}.dot.ok:after{content:"✓";display:grid;place-items:center;height:100%;font-size:9px;font-weight:900;color:#04121f}
+.dot{width:18px;height:18px}
+.cg{border-radius:24px;transition:border-color .2s}.cg.op{border-color:rgba(125,211,252,.28)}
+.chev{transition:transform .25s}
+.it{transition:transform .15s,background .2s}.it:active,.nb:active{transform:scale(.98)}
+.tiles div{position:relative;overflow:hidden}.tiles div:after{content:"";position:absolute;right:-30px;bottom:-40px;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,rgba(52,211,153,.22),transparent 65%)}
+.tiles b{background:linear-gradient(90deg,#fff,#BFF3FF);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sh{animation:up .3s cubic-bezier(.2,.8,.2,1)}
+.det .ic{box-shadow:0 12px 30px rgba(0,0,0,.4);animation:pop .45s both}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -232,8 +263,10 @@ function vHome(){const h=hdr('Ahoj 👋','Moje platby',1);
  const cur=L.filter(x=>x.n.k===mk(now)),left=cur.filter(x=>!x.n.p),done=cur.filter(x=>x.n.p),later=L.filter(x=>x.n.k!==mk(now));
  const sm=a=>a.reduce((t,x)=>t+x.r.a,0),pd=sm(done),lf=sm(left),tot=pd+lf,pct=tot?Math.round(pd/tot*100):0;
  const MV=['januári','februári','marci','apríli','máji','júni','júli','auguste','septembri','októbri','novembri','decembri'][now.getMonth()];
- const top=cur.length?`<div class="sum"><small>${lf?'Zostáva zaplatiť v '+MV:'V '+MV+' máš všetko zaplatené'}</small><div class="big">${lf?eur(lf):'✓ Hotovo'}</div><div class="bar"><i style="width:${pct}%"></i></div><div class="row"><span>Zaplatené ${eur(pd)}</span><span>${done.length} z ${cur.length}</span></div></div>`
-  :`<div class="sum"><small>V ${MV} už nič neplatíš</small><div class="big">✓ Hotovo</div>${later[0]?`<div class="row"><span>Najbližšie: ${esc(later[0].r.n)}</span><span>${dl(later[0].n.d)}</span></div>`:''}</div>`;
+ const ring=p=>`<div class="rg" style="--p:${p}"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18"/><circle class="f" cx="22" cy="22" r="18" pathLength="100" stroke-dasharray="${p} 100"/></svg><b>${p}%</b></div>`;
+ const nxt=L.find(x=>!x.n.p);const nb=nxt?(()=>{const[k,t]=stat(nxt.n);return `<button class="nb" data-item="${nxt.r.id}">${icR(nxt.r)}<span class="t"><small>Najbližšia platba</small><b>${esc(nxt.r.n)}</b></span><span class="nr"><b>${nxt.r.a?eur(nxt.r.a):'—'}</b><small class="${k}">${k==='mut'?dl(nxt.n.d):t}</small></span></button>`})():'';
+ const top=cur.length?`<div class="sum"><div class="sr"><div><small>${lf?'Zostáva zaplatiť v '+MV:'V '+MV+' máš všetko zaplatené'}</small><div class="big">${lf?eur(lf):'✓ Hotovo'}</div></div>${ring(pct)}</div><div class="bar"><i style="width:${pct}%"></i></div><div class="row"><span>Zaplatené ${eur(pd)}</span><span>${done.length} z ${cur.length}</span></div>${nb}</div>`
+  :`<div class="sum"><div class="sr"><div><small>V ${MV} už nič neplatíš</small><div class="big">✓ Hotovo</div></div><div class="okb">✓</div></div>${nb}</div>`;
  const tile=({r,n})=>{const[k]=stat(n);return `<button class="gi" data-item="${r.id}"><span class="gw">${icR(r)}<i class="dot ${k}"></i></span><b>${esc(r.n)}</b><small class="${k==='mut'?'':k}">${n.p?'✓ zaplatené':n.d.getDate()+'. '+(n.d.getMonth()+1)+'.'}</small></button>`};
  const C=CE.map(c=>({c,L:L.filter(x=>x.r.c===c[0])})).filter(g=>g.L.length);const none=L.filter(x=>!x.r.c||!CE.some(c=>c[0]===x.r.c));if(none.length)C.push({c:['_','Bez kategórie','📁','#94A3B8'],L:none});
  return h+top+`<div class="sec"><h3>Moje kategórie</h3><span>${L.length} ${L.length===1?'platba':L.length<5?'platby':'platieb'}</span></div>`+C.map(g=>{const op=OPEN.has(g.c[0]),mo=g.L.reduce((t,x)=>t+x.r.a/fq(x.r),0),sk=g.L.some(x=>stat(x.n)[0]==='late')?'late':g.L.some(x=>stat(x.n)[0]==='soon')?'soon':'';return `<div class="cg${op?' op':''}"><button class="ch" data-cat="${g.c[0]}">${ic(g.c)}<span class="t"><b>${g.c[1]}</b><small>${g.L.length} ${g.L.length===1?'platba':g.L.length<5?'platby':'platieb'} · ${eur(mo)} / mes.${sk?` · <span class="${sk}">${sk==='late'?'po splatnosti':'blíži sa splatnosť'}</span>`:''}</small></span><i class="chev">›</i></button>${op?`<div class="grid">${g.L.map(tile).join('')}</div>`:''}</div>`}).join('')+`<button class="btn gh" data-newrec>+ Pridať platbu</button>`}
