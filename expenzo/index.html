@@ -109,6 +109,40 @@ header{display:flex;align-items:center;justify-content:space-between;padding:6px
 .bud .t{flex:1}
 .bud input{width:96px;padding:9px 10px;text-align:right}
 </style>
+<style id="v2">
+:root{--bg:#09090B;--card:#151518;--card2:#1E1E22;--line:#26262B;--ink:#F5F5F7;--mut:#8E8E96;--ok:#32D583;--bad:#FF5A5F;--warn:#FFB224}
+html,body{background:var(--bg)}
+body{padding-top:calc(env(safe-area-inset-top) + 14px)}
+header{padding:4px 2px 22px}.logo{font-size:19px}.logo img{width:30px;height:30px;border-radius:9px}.logo span{background:none;color:var(--ink)}
+.ib{background:var(--card);border:1px solid var(--line);filter:grayscale(1)}
+.hd2{padding:0 4px 22px}.hd2 small{color:var(--mut);font-size:14px;font-weight:600;text-transform:none}
+.hd2 .bg{font-size:46px;font-weight:800;letter-spacing:-1.5px;line-height:1.05;margin:4px 0 14px;font-variant-numeric:tabular-nums}
+.hd2 .bg.done{color:var(--ok)}
+.pr{height:6px;border-radius:9px;background:var(--card2);overflow:hidden}.pr i{display:block;height:100%;background:var(--ok);border-radius:9px;transition:width .4s}
+.hd2 .ln{display:flex;justify-content:space-between;margin-top:10px;color:var(--mut);font-size:13.5px;font-weight:600}.hd2 .ln b{color:var(--ink)}.hd2 .ln .g{color:var(--ok)}
+.gh2{display:flex;justify-content:space-between;color:var(--mut);font-size:12.5px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;margin:6px 6px 8px}
+.gh2.gt{color:var(--ok)}
+.grp{background:var(--card);border:1px solid var(--line);border-radius:18px;margin-bottom:20px;overflow:hidden}
+.rw{display:flex;align-items:center;gap:14px;padding:14px 14px 14px 16px;border-top:1px solid var(--line)}.rw:first-child{border-top:0}
+.rw .d{width:38px;text-align:center;flex:none;cursor:pointer}.rw .d b{display:block;font-size:20px;font-weight:800;line-height:1}.rw .d small{font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.5px}
+.rw .t{flex:1;min-width:0;cursor:pointer}.rw .t b{display:block;font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rw .t small{color:var(--mut);font-size:13px}
+.rw .a{font-weight:800;font-size:16px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ck{width:30px;height:30px;border-radius:50%;border:2px solid #3A3A42;flex:none;display:grid;place-items:center;color:transparent;font-size:15px;font-weight:900;transition:.15s}
+.ck:hover{border-color:var(--ok);color:var(--ok)}
+.rw.soon .w{color:var(--warn);font-weight:700}.rw.late .w{color:var(--bad);font-weight:700}.rw.late .d b{color:var(--bad)}
+.rw.paid .ck{background:var(--ok);border-color:var(--ok);color:#06210f}.rw.paid .t b,.rw.paid .a,.rw.paid .d b{color:var(--mut)}.rw.paid .a{text-decoration:line-through;text-decoration-thickness:1.5px}.rw.paid .w{color:var(--ok);font-weight:700}
+.fab{width:60px;height:60px;border-radius:50%;background:var(--ink);color:#09090B;font-size:32px;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.btn{background:var(--ink);color:#09090B;border-radius:14px}.btn.gh{background:var(--card2);color:var(--ink)}.btn.del{background:none;color:var(--bad)}
+.seg{background:var(--bg);border:1px solid var(--line)}.seg button.on{background:var(--ink);color:#09090B}
+input,select{background:var(--bg);border:1px solid #33333A;font-size:16px;padding:14px}input:focus,select:focus{border-color:var(--ink)}input::placeholder{color:#5f5f68}
+.lbl{color:#B4B4BC}
+.ov{background:rgba(0,0,0,.75);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.sh{background:var(--card);border:1px solid var(--line);border-bottom:0}
+@media(min-width:700px){.ov{align-items:center}.sh{border-radius:24px;border-bottom:1px solid var(--line);max-width:480px;padding:24px}}
+.hero{background:var(--card);border:1px solid var(--line);color:var(--ink)}.hero:after{display:none}
+.toast{background:var(--ok);color:#06210f;border:0;font-weight:700}
+.by{margin-top:6px}.by b{background:none;color:var(--mut)}
+</style>
 </head>
 <body>
 <header><div class="logo"><img src="icon.svg" alt=""><span>Expenzo</span></div><button class="ib" id="bSet" aria-label="Nastavenia">⚙️</button></header>
@@ -116,7 +150,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:6px
 <main id="view"></main>
 <p class="by" style="margin-bottom:40px">Expenzo <b>by Tvorio</b> · údaje sú iba v tomto zariadení</p>
 <button class="fab" id="bAdd" aria-label="Pridať platbu">+</button>
-<div class="ov" id="ov" hidden><div class="shd" id="sh"></div></div>
+<div class="ov" id="ov" hidden><div class="sh" id="sh"></div></div>
 <script>
 const $=id=>document.getElementById(id);
 const CE=[['byv','Bývanie','🏠','#8B5CF6'],['ene','Energie','⚡','#FBBF24'],['jed','Potraviny','🛒','#34D399'],['res','Reštaurácie','🍽️','#F97316'],['dop','Doprava a auto','🚗','#60A5FA'],['tel','Telefón a internet','📱','#22D3EE'],['pre','Predplatné','📺','#E879F9'],['poi','Poistky','🛡️','#A3E635'],['zdr','Zdravie','💊','#F43F5E'],['zab','Zábava','🎉','#F472B6'],['obl','Oblečenie','👕','#C084FC'],['spo','Šport','⚽','#4ADE80'],['dar','Darčeky','🎁','#FB923C'],['ine','Iné','📦','#94A3B8']];
@@ -156,20 +190,20 @@ function itRec(r){const c=cat(r.c),p=(r.paid||{})[mk(M)],isNow=mk(M)===mk(now),l
 const MS=['jan','feb','mar','apr','máj','jún','júl','aug','sep','okt','nov','dec'];
 function nextUnpaid(r){const k0=mi(st(r));let x=Math.max(k0,mi(mk(now)));while((x-k0)%fq(r))x++;for(let g=0;g<120;g++){const y=Math.floor(x/12),m=x%12,k=y+'-'+String(m+1).padStart(2,'0');if(!(r.paid||{})[k])return{k,d:new Date(y,m,Math.min(r.day,new Date(y,m+1,0).getDate()))};x+=fq(r)}return null}
 function occ(r){const k=mk(now);if(dueIn(r,k)){const y=now.getFullYear(),m=now.getMonth();return{k,d:new Date(y,m,Math.min(r.day,new Date(y,m+1,0).getDate())),p:!!(r.paid||{})[k]}}const n=nextUnpaid(r);return n?{k:n.k,d:n.d,p:false}:null}
-function home(){if(!S.rec.length)return `<div class="hero"><div class="big" style="font-size:26px;line-height:1.2;margin:0 0 8px">Nezabudni na žiadnu platbu</div><div style="font-weight:600;opacity:.9">Pridaj, čo platíš a ku ktorému dňu. Appka ti ukáže, čo je na rade.</div></div><button class="btn" data-newrec>+ Pridať prvú platbu</button>`;
+function home(){if(!S.rec.length)return `<div class="hero"><div class="big" style="font-size:26px;line-height:1.2;margin:0 0 8px">Nezabudni na žiadnu platbu</div><div style="color:var(--mut);font-weight:600">Pridaj, čo platíš a ku ktorému dňu. Appka ti ukáže, čo je na rade.</div></div><button class="btn" data-newrec>+ Pridať prvú platbu</button>`;
  const t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
  const L=S.rec.map(r=>({r,n:occ(r)})).filter(x=>x.n).sort((a,b)=>a.n.d-b.n.d);
  const cur=L.filter(x=>x.n.k===mk(now)),left=cur.filter(x=>!x.n.p),done=cur.filter(x=>x.n.p),later=L.filter(x=>x.n.k!==mk(now));
  const sm=a=>a.reduce((t,x)=>t+x.r.a,0),pd=sm(done),lf=sm(left),tot=pd+lf,pct=tot?Math.round(pd/tot*100):0;
  const row=({r,n})=>{const days=Math.round((n.d-t0)/864e5),late=!n.p&&days<0,soon=!n.p&&days>=0&&days<=3;
-  let pdt=n.p&&(r.paid||{})[n.k];if(typeof pdt!=='string'||pdt.length<10)pdt='';const when=n.p?'zaplatené'+(pdt?' '+(+pdt.slice(8))+'. '+(+pdt.slice(5,7))+'.':''):late?'po splatnosti':days===0?'dnes':days===1?'zajtra':days<=31?'o '+days+(days<5?' dni':' dní'):n.d.getFullYear()!==now.getFullYear()?String(n.d.getFullYear()):'';
-  return `<div class="pay${n.p?' paid':late?' late':soon?' soon':''}"><div class="dt" data-rec="${r.id}"><b>${n.d.getDate()}.</b><small>${MS[n.d.getMonth()]}</small></div><div class="t" data-rec="${r.id}"><b>${esc(r.n)}</b><small>${eur(r.a)}${fq(r)>1?' · '+fqL(r).toLowerCase():''}${when?' · <span class="w">'+when+'</span>':''}</small></div><button class="ok" data-pay="${r.id}" data-k="${n.k}" aria-label="${n.p?'Zrušiť zaplatenie':'Zaplatené'}">✓</button></div>`};
- const sec=(t,a,c)=>a.length?`<h2 class="ttl ${c||''}">${t}<span>${a.length}</span></h2>`+a.map(row).join(''):'';
- return `<div class="sum"><div class="shd"><small>${MN[now.getMonth()]} ${now.getFullYear()}</small><span>${done.length}/${cur.length} splátok</span></div>
- <div class="bar"><i style="width:${pct}%"></i></div>
- <div class="st"><div class="g"><small>✓ Zaplatené</small><b>${eur(pd)}</b></div><div><small>Zostáva</small><b>${lf?eur(lf):'0 € 🎉'}</b></div></div></div>`+
- sec('Na zaplatenie',left)+sec('Zaplatené',done,'gt')+sec('Neskôr',later)+
- `<p class="by" style="margin-top:14px">Ťukni na ✓, keď zaplatíš. Ťuknutím na platbu ju upravíš.</p>`}
+  let pdt=n.p&&(r.paid||{})[n.k];if(typeof pdt!=='string'||pdt.length<10)pdt='';
+  const when=n.p?'Zaplatené'+(pdt?' '+(+pdt.slice(8))+'. '+(+pdt.slice(5,7))+'.':''):late?'Po splatnosti':days===0?'Dnes':days===1?'Zajtra':days<=31?'O '+days+(days<5?' dni':' dní'):String(n.d.getDate())+'. '+(n.d.getMonth()+1)+'. '+n.d.getFullYear();
+  return `<div class="rw${n.p?' paid':late?' late':soon?' soon':''}"><div class="d" data-rec="${r.id}"><b>${n.d.getDate()}</b><small>${MS[n.d.getMonth()]}</small></div><div class="t" data-rec="${r.id}"><b>${esc(r.n)}</b><small><span class="w">${when}</span>${fq(r)>1?' · '+fqL(r).toLowerCase():''}</small></div><div class="a">${eur(r.a)}</div><button class="ck" data-pay="${r.id}" data-k="${n.k}" aria-label="${n.p?'Zrušiť zaplatenie':'Označiť ako zaplatené'}">✓</button></div>`};
+ const sec=(t,a,c)=>a.length?`<div class="gh2 ${c||''}"><span>${t}</span><span>${a.length}</span></div><div class="grp">`+a.map(row).join('')+`</div>`:'';
+ return `<div class="hd2"><small>${lf?'Zostáva zaplatiť v '+(['januári','februári','marci','apríli','máji','júni','júli','auguste','septembri','októbri','novembri','decembri'][now.getMonth()]):'Tento mesiac máš všetko zaplatené'}</small>
+ <div class="bg${lf?'':' done'}">${lf?eur(lf):'✓ Hotovo'}</div>
+ ${tot?`<div class="pr"><i style="width:${pct}%"></i></div><div class="ln"><span><span class="g">Zaplatené ${eur(pd)}</span> z ${eur(tot)}</span><span><b>${done.length}</b> z ${cur.length} platieb</span></div>`:''}</div>`+
+ sec('Na zaplatenie',left)+sec('Zaplatené',done,'gt')+sec('Neskôr',later)}
 function render(){$('view').innerHTML=home()}
 function open(h){$('sh').innerHTML='<button class="ib x sx" data-shx aria-label="Zavrieť">✕</button>'+h;$('ov').hidden=false}
 function close(){$('ov').hidden=true}
