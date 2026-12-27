@@ -6,14 +6,14 @@
 <title>Expenzo · prehľad financií</title>
 <meta name="description" content="Expenzo: pripomienky pravidelných platieb.">
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#E2D8C8"><script>try{var t=localStorage.expenzoTh||'pap';if(t!=='noc')document.documentElement.dataset.th=t}catch(e){}</script>
+<meta name="theme-color" content="#141518"><script>try{var t=localStorage.expenzoTh||'gra';if(t!=='noc')document.documentElement.dataset.th=t}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,700;9..144,800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#F4F5F9;--card:#fff;--ink:#14161C;--mut:#8A8FA0;--line:#ECEEF3;--pri:#4F46E5;--pri2:#7C3AED;--ok:#16A34A;--bad:#DC2626;--warn:#EA580C}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
@@ -217,6 +217,32 @@ html[data-th=pap] .ic.add{background:#E2D8C8!important;color:#C2410C;border-colo
 html[data-th=pap] .toast{background:#1F1C18;color:#F3ECE0}html[data-th=pap] .lbl,html[data-th=pap] .dmeta{color:#7A705F}
 html[data-th=pap] .thg button{background:#E2D8C8;color:#1F1C18}html[data-th=pap] .thg button.on{border-color:#E8553A}
 html[data-th=pap] .nb{background:#2A2620;border-color:#3A352E}
+.nx1{background:#1F1C18;color:#F3ECE0;border-radius:24px;padding:16px 16px 14px;margin-bottom:12px;cursor:pointer;position:relative;overflow:hidden}
+.nx1:before{content:"";position:absolute;right:-50px;top:-70px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(var(--a1r),.35),transparent 65%)}
+.nx1 small{color:#B8AE9D;font-weight:700;font-size:12.5px;text-transform:uppercase;letter-spacing:.6px}
+.nxr{display:flex;align-items:center;gap:12px;margin-top:10px;position:relative}.nxr .t{flex:1;min-width:0}.nxr .t b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nxr .t span{color:#B8AE9D;font-size:13px;font-weight:600}
+.nxr .am{text-align:right;font-weight:800;font-size:18px;white-space:nowrap}.nxr .am em{display:block;font-style:normal;font-size:12px;font-weight:800;margin-top:3px;padding:2px 9px;border-radius:99px;background:rgba(255,255,255,.1);color:#F3ECE0}
+.nxr .am em.soon{background:rgba(251,191,36,.2);color:#FCD34D!important}.nxr .am em.late{background:rgba(251,113,133,.22);color:#FDA4AF!important}
+/* v39 Grafit */
+html[data-th=gra]{--warn:#FFD166;--ok:#9DFFCF;--bad:#FF7A85;--a1:#9DFFCF;--a2:#5EEAD4;--a3:#9DFFCF;--a1r:157,255,207;--a2r:94,234,212;--hi:#D9FFF0;--on:#0D2A1D;--g1:transparent;--g2:transparent;--g3:transparent;--b0:#141518;--nav:#1C1E22;--shb:#1C1E22;--ink:#ECEDEF;--mut:#868B95;--gl:#1C1E22;--gb:#2A2D33;--gr:#9DFFCF;--gr90:#9DFFCF}
+html[data-th=gra],html[data-th=gra] body{background:#141518!important;font-family:'Space Grotesk',system-ui,sans-serif}
+html[data-th=gra] button,html[data-th=gra] input,html[data-th=gra] select{font-family:inherit}
+html[data-th=gra] header h1{letter-spacing:-1px}
+html[data-th=gra] .av,html[data-th=gra] .cg,html[data-th=gra] .it,html[data-th=gra] .tiles div,html[data-th=gra] .hero,html[data-th=gra] .bt,html[data-th=gra] .sh,html[data-th=gra] nav{backdrop-filter:none;-webkit-backdrop-filter:none;background:#1C1E22;border:1px solid #2A2D33;box-shadow:none}
+html[data-th=gra] .bt.bb{background:#1C1E22!important;border-color:#2A2D33!important}html[data-th=gra] .bt.bb:before,html[data-th=gra] .tiles div:after,html[data-th=gra] .nx1:before,html[data-th=gra] .gi.gt2:before{display:none}
+html[data-th=gra] .bt .big{font-size:48px;letter-spacing:-2px;background:none;-webkit-text-fill-color:#9DFFCF;color:#9DFFCF}
+html[data-th=gra] .rg circle{stroke:#2A2D33}html[data-th=gra] .rg circle.f{stroke:#9DFFCF}
+html[data-th=gra] .tiles b{background:none;-webkit-text-fill-color:#ECEDEF;letter-spacing:-.8px}
+html[data-th=gra] .gi.gt2{background:#22252A!important;border:1px solid #2A2D33!important}html[data-th=gra] .gi.gt2 .ic{border-radius:50%;box-shadow:none}html[data-th=gra] .gi.gt2 .ic:after{display:none}
+html[data-th=gra] .gi.gt2 .pl{background:#2E3137;color:#8B909A}html[data-th=gra] .gi.gt2 .pl.ok{background:rgba(157,255,207,.13);color:#9DFFCF}html[data-th=gra] .gi.gt2 .pl.soon{background:rgba(255,209,102,.14);color:#FFD166}
+html[data-th=gra] .ic:not(.lm){background:#26292F!important}html[data-th=gra] .cl .it,html[data-th=gra] .grp,html[data-th=gra] .nx,html[data-th=gra] .seg,html[data-th=gra] .chip,html[data-th=gra] input,html[data-th=gra] select,html[data-th=gra] .thg button{background:#22252A}
+html[data-th=gra] nav{border-radius:22px}html[data-th=gra] nav button{color:#6F747E}html[data-th=gra] nav button.on{color:#9DFFCF}
+html[data-th=gra] nav .p{background:#9DFFCF;color:#0D2A1D;border-radius:18px;box-shadow:0 8px 20px rgba(157,255,207,.25)}
+html[data-th=gra] .btn{background:#9DFFCF;color:#0D2A1D}html[data-th=gra] .btn.gh{background:#22252A;color:#ECEDEF;border:1px solid #2A2D33}html[data-th=gra] .btn.okb{background:#9DFFCF;color:#0D2A1D}
+html[data-th=gra] .seg button.on{background:#9DFFCF;color:#0D2A1D}html[data-th=gra] .chip.on{background:rgba(157,255,207,.12);border-color:#9DFFCF;color:#9DFFCF}
+html[data-th=gra] .nx1{background:#1C1E22;border:1px solid #9DFFCF55}html[data-th=gra] .nx1 small,html[data-th=gra] .nxr .t span{color:#868B95}
+html[data-th=gra] .okc{background:#9DFFCF;color:#0D2A1D;box-shadow:none}
+html[data-th=gra] .toast{background:#9DFFCF;color:#0D2A1D}html[data-th=gra] .ov{background:rgba(0,0,0,.6)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -293,10 +319,10 @@ function recForm(r){r=r||{n:'',a:'',day:Math.min(now.getDate(),28),c:'',f:1};let
   if(r.id)Object.assign(S.rec.find(x=>x.id===r.id),{n,a,day,c,f,s:s0,note});else S.rec.push({id:uid(),n,a,day,c,f,s:s0,note,paid:{}});save();close();render();toast('Uložené')};
  const x=$('rX');if(x)x.onclick=()=>{if(!x.dataset.ok){x.dataset.ok=1;x.textContent='Naozaj vymazať? Ťukni znova';return}S.rec=S.rec.filter(z=>z.id!==r.id);save();close();render()}}
 function pay(id,k){const r=S.rec.find(x=>x.id===id);if(!r)return;r.paid=r.paid||{};if(r.paid[k]){delete r.paid[k];toast('Zaplatenie zrušené')}else{r.paid[k]=today();toast('Zaplatené ✓')}save();render()}
-const THS=[['pap','Papier','#EDE5D7','#E8553A'],['holo','Holo','#67E8F9','#FDBA74'],['noc','Noc','#38BDF8','#34D399'],['ame','Ametyst','#A78BFA','#F472B6'],['zla','Zlato','#F6DFA0','#C9A24A'],['sma','Smaragd','#34D399','#A3E635'],['zap','Západ','#FB923C','#F43F5E']];
+const THS=[['gra','Grafit','#2A2D33','#9DFFCF'],['pap','Papier','#EDE5D7','#E8553A'],['holo','Holo','#67E8F9','#FDBA74'],['noc','Noc','#38BDF8','#34D399'],['ame','Ametyst','#A78BFA','#F472B6'],['zla','Zlato','#F6DFA0','#C9A24A'],['sma','Smaragd','#34D399','#A3E635'],['zap','Západ','#FB923C','#F43F5E']];
 function setTh(t){localStorage.expenzoTh=t;if(t==='noc')delete document.documentElement.dataset.th;else document.documentElement.dataset.th=t;document.querySelectorAll('.thg button').forEach(b=>b.classList.toggle('on',b.dataset.th===t))}
 function settings(){open(`<h2>Nastavenia</h2><p style="color:var(--mut);font-size:14px">Všetky údaje sú uložené iba v tomto zariadení. Zálohu si môžeš stiahnuť a nahrať do iného telefónu.</p>
- <b class="lbl" style="display:block;margin-top:8px">Vzhľad</b><div class="thg">${THS.map(t=>`<button data-th="${t[0]}" class="${(localStorage.expenzoTh||'pap')===t[0]?'on':''}"><i style="background:linear-gradient(135deg,${t[2]},${t[3]})"></i>${t[1]}</button>`).join('')}</div><button class="btn gh" id="sExp">⬇️ Stiahnuť zálohu</button><button class="btn gh" id="sImp">⬆️ Nahrať zálohu</button><input type="file" id="sFile" accept="application/json" hidden>
+ <b class="lbl" style="display:block;margin-top:8px">Vzhľad</b><div class="thg">${THS.map(t=>`<button data-th="${t[0]}" class="${(localStorage.expenzoTh||'gra')===t[0]?'on':''}"><i style="background:linear-gradient(135deg,${t[2]},${t[3]})"></i>${t[1]}</button>`).join('')}</div><button class="btn gh" id="sExp">⬇️ Stiahnuť zálohu</button><button class="btn gh" id="sImp">⬆️ Nahrať zálohu</button><input type="file" id="sFile" accept="application/json" hidden>
  <button class="btn del" id="sDel">Vymazať všetky údaje</button><button class="btn gh" id="sX">Zavrieť</button>`);
  $('sX').onclick=close;document.querySelectorAll('.thg button').forEach(b=>b.onclick=()=>setTh(b.dataset.th));$('sExp').onclick=()=>{const b=new Blob([JSON.stringify(S)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='expenzo-zaloha-'+today()+'.json';a.click()};
  $('sImp').onclick=()=>$('sFile').click();$('sFile').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const d=JSON.parse(t);if(!Array.isArray(d.tx))throw 0;S=Object.assign({tx:[],rec:[],bud:{}},d);save();close();render();toast('Záloha nahratá')}).catch(()=>toast('Súbor nie je záloha Expenzo'))};
@@ -363,8 +389,9 @@ function vHome(){const h=hdr('Ahoj 👋','Moje platby',1);
 function vList(){const h=hdr(S.rec.length+' '+(S.rec.length===1?'platba':S.rec.length<5&&S.rec.length?'platby':'platieb'),'Moje splátky');
  if(!S.rec.length)return h+`<p class="empty">Zatiaľ nemáš žiadne splátky.</p><button class="btn" data-newrec>+ Pridať platbu</button>`;
  const mo=S.rec.reduce((t,r)=>t+r.a/fq(r),0);
- const L=S.rec.map(r=>({r,n:occ(r)||nextDue(r)})).sort((a,b)=>a.n.d-b.n.d);
- return h+`<div class="tiles"><div><small>Mesačne spolu</small><b>${eur(mo)}</b></div><div><small>Ročne spolu</small><b>${eur(mo*12)}</b></div></div><div class="sec"><h3>Všetky splátky</h3></div>`+
+ const L=S.rec.map(r=>({r,n:occ(r)||nextDue(r)})).sort((a,b)=>(a.n.p-b.n.p)||(a.n.d-b.n.d));const f=L.find(x=>!x.n.p);
+ const hl=f?(()=>{const[k,t]=stat(f.n);return `<div class="nx1" data-item="${f.r.id}"><small>Najskôr treba zaplatiť</small><div class="nxr">${icR(f.r)}<div class="t"><b>${esc(f.r.n)}</b><span>${dl(f.n.d)}${f.n.d.getFullYear()!==now.getFullYear()?' '+f.n.d.getFullYear():''}</span></div><div class="am">${f.r.a?eur(f.r.a):'—'}<em class="${k}">${t}</em></div></div></div>`})():'';
+ return h+hl+`<div class="tiles"><div><small>Mesačne spolu</small><b>${eur(mo)}</b></div><div><small>Ročne spolu</small><b>${eur(mo*12)}</b></div></div><div class="sec"><h3>Všetky splátky</h3></div>`+
  L.map(({r,n})=>`<div class="it" data-item="${r.id}">${icR(r)}<div class="t"><b>${esc(r.n)}</b><small>${fqL(r)} · ${dl(n.d)}${n.d.getFullYear()!==now.getFullYear()?' '+n.d.getFullYear():''}</small></div><div class="am">${r.a?eur(r.a):'<span class="soon">doplniť</span>'}<small class="${stat(n)[0]}">${stat(n)[1]}</small></div></div>`).join('')}
 function vPaid(){const E=[];S.rec.forEach(r=>Object.entries(r.paid||{}).forEach(([k,d])=>E.push({r,k,d:typeof d==='string'&&d.length>=10?d:k+'-01'})));E.sort((a,b)=>b.d.localeCompare(a.d));
  const h=hdr('História platieb','Zaplatené');if(!E.length)return h+`<div class="hero"><div class="em">✅</div><b>Zatiaľ nič zaplatené</b><p>Keď zaplatíš, ťukni na platbu v Prehľade a označ ju. Objaví sa tu.</p></div>`;
