@@ -6,14 +6,14 @@
 <title>Expenzo · prehľad financií</title>
 <meta name="description" content="Expenzo: pripomienky pravidelných platieb.">
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#F4F5F9">
+<meta name="theme-color" content="#050B18">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#F4F5F9;--card:#fff;--ink:#14161C;--mut:#8A8FA0;--line:#ECEEF3;--pri:#4F46E5;--pri2:#7C3AED;--ok:#16A34A;--bad:#DC2626;--warn:#EA580C}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
@@ -77,6 +77,39 @@ input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);b
 .cg .grid{padding:0 12px 14px}.cg .gi{background:var(--bg);box-shadow:none}
 .note{display:block;width:100%;text-align:left;background:#FFFBEB;border-radius:16px;padding:12px 14px;margin-top:14px;font-weight:600;font-size:15px}.note small{display:block;color:#B45309;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.4px}
 .note.add{background:var(--bg);color:var(--pri);font-weight:700;text-align:center}
+
+/* Sklo a noc */
+:root{--bg:#050B18;--card:rgba(255,255,255,.06);--ink:#EAF2FF;--mut:#8FA3C0;--line:rgba(255,255,255,.1);--pri:#38BDF8;--pri2:#34D399;--ok:#34D399;--bad:#FB7185;--warn:#FBBF24;--gl:rgba(255,255,255,.06);--gb:rgba(255,255,255,.11)}
+html{background:#050B18}
+body{font-family:'Outfit',system-ui,sans-serif;background:radial-gradient(900px 600px at 10% -10%,rgba(30,58,138,.85),transparent 60%),radial-gradient(700px 500px at 110% 35%,rgba(14,116,144,.55),transparent 60%),radial-gradient(600px 500px at -10% 100%,rgba(76,29,149,.35),transparent 60%),#050B18;background-attachment:fixed;color:var(--ink)}
+header small{color:var(--mut)}
+.av{background:var(--gl);border:1px solid var(--gb);box-shadow:none;backdrop-filter:blur(12px)}
+.sum{background:linear-gradient(135deg,rgba(56,189,248,.18),rgba(52,211,153,.12));border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 20px 50px rgba(0,0,0,.35);color:var(--ink)}
+.sum .bar{background:rgba(255,255,255,.12)}.sum .bar i{background:linear-gradient(90deg,#38BDF8,#34D399)}
+.it,.cg,.tiles div,.hero,.gi{background:var(--gl);border:1px solid var(--gb);box-shadow:none;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.cg .gi{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.08)}
+.ic:not(.lm){background:rgba(255,255,255,.08)!important}.ic.lm{box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.SVCKEEP{}
+.dot{border-color:#0b1730;background:#5b6b86}
+.sec h3{color:var(--ink)}.sec button{color:var(--pri)}
+nav{left:50%;bottom:calc(env(safe-area-inset-bottom) + 14px);width:calc(100% - 28px);max-width:492px;border-radius:26px;background:rgba(15,25,45,.72);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 14px 40px rgba(0,0,0,.45);padding:8px 6px}
+nav button{color:#7d8fab}nav button.on{color:#7DD3FC}
+nav .p{background:linear-gradient(135deg,#38BDF8,#34D399);color:#04121f;margin-top:-30px;border-radius:50%;box-shadow:0 10px 26px rgba(56,189,248,.45)}
+body{padding-bottom:calc(env(safe-area-inset-bottom) + 130px)}
+.ov{background:rgba(2,6,16,.6)}
+.sh{background:rgba(12,22,42,.92);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);color:var(--ink)}
+.sx{background:rgba(255,255,255,.08);color:var(--mut)}
+input,select{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1);color:var(--ink)}input:focus{background:rgba(255,255,255,.09);border-color:#38BDF8}input::placeholder{color:#5f7290}
+input[type=date]{color-scheme:dark}
+.seg{background:rgba(255,255,255,.06)}.seg button.on{background:rgba(56,189,248,.18);color:#7DD3FC;box-shadow:none}
+.chip{background:rgba(255,255,255,.06);color:var(--ink)}.chip.on{background:rgba(56,189,248,.16);border-color:#38BDF8;color:#7DD3FC}
+.btn{background:linear-gradient(135deg,#38BDF8,#34D399);color:#04121f}.btn.gh{background:rgba(255,255,255,.07);color:var(--ink)}.btn.okb{background:#34D399;color:#04121f}.btn.del{background:none;color:var(--bad)}
+.nx{background:rgba(255,255,255,.06)}.nx.ok{background:rgba(52,211,153,.12)}.nx .pill,.pill{background:rgba(255,255,255,.08)}
+.grp{background:rgba(255,255,255,.05)}.rw{border-top-color:rgba(255,255,255,.07)}
+.note{background:rgba(251,191,36,.10);color:var(--ink)}.note small{color:#FBBF24}.note.add{background:rgba(255,255,255,.06);color:#7DD3FC}
+.ic.add{background:rgba(255,255,255,.04)!important;color:#7DD3FC;border-color:rgba(125,211,252,.4)}
+.toast{background:rgba(52,211,153,.95);color:#04121f}
+.lbl{color:var(--mut)}
 </style>
 </head>
 <body>
