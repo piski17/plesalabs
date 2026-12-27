@@ -75,6 +75,10 @@ header{display:flex;align-items:center;justify-content:space-between;padding:6px
 .pay.paid{background:rgba(45,212,191,.10);border-color:rgba(45,212,191,.45)}.pay.paid .dt{background:var(--ok);color:#06231f}.pay.paid .t b{color:var(--ok)}.pay.paid .w{color:var(--ok);font-weight:700}.pay.paid .ok{background:var(--ok);color:#06231f;border-color:transparent}
 .sum{display:flex;align-items:center;justify-content:space-between;background:var(--grad);border-radius:20px;padding:16px 18px;margin:4px 0 6px;color:#fff}.sum small{display:block;font-weight:600;opacity:.85;text-transform:capitalize}.sum b{font-size:19px;font-weight:800}.sum span{font-size:22px;font-weight:800;background:rgba(255,255,255,.18);padding:8px 12px;border-radius:14px}
 .ttl{font-size:15px!important;color:var(--mut);text-transform:uppercase;letter-spacing:.6px;margin:18px 4px 10px!important}
+.sum .shd{display:flex;justify-content:space-between;align-items:center}.sum .shd span{font-weight:800;background:rgba(255,255,255,.2);padding:5px 10px;border-radius:12px;font-size:14px}
+.sum{display:block!important}.bar{height:10px;background:rgba(0,0,0,.22);border-radius:9px;margin:12px 0;overflow:hidden}.bar i{display:block;height:100%;background:#fff;border-radius:9px;transition:width .4s}
+.st{display:flex;gap:10px}.st>div{flex:1;background:rgba(0,0,0,.18);border-radius:14px;padding:10px 12px}.st small{text-transform:none!important}.st b{font-size:20px!important}
+.ttl{display:flex;align-items:center;gap:8px}.ttl span{background:var(--card,#1a1c24);color:var(--mut);font-size:12px;padding:2px 8px;border-radius:9px;letter-spacing:0}.ttl.gt{color:var(--ok)!important}
 .fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 22px);width:64px;height:64px;border-radius:20px;background:var(--grad);color:#fff;font-size:34px;box-shadow:0 12px 30px rgba(139,92,246,.5);z-index:10;display:grid;place-items:center}details summary{list-style:none;cursor:pointer}details summary::-webkit-details-marker{display:none}details summary h3{margin:0}details[open] summary h3{margin-bottom:0}.dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 14px);width:min(528px,calc(100% - 24px));background:rgba(24,26,34,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:24px;display:flex;align-items:center;padding:6px;z-index:10}
 .dock button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:700;color:var(--mut);padding:7px 0;border-radius:16px}
 .dock button em{font-style:normal;font-size:19px;filter:grayscale(1);opacity:.7}
@@ -112,7 +116,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:6px
 <main id="view"></main>
 <p class="by" style="margin-bottom:40px">Expenzo <b>by Tvorio</b> · údaje sú iba v tomto zariadení</p>
 <button class="fab" id="bAdd" aria-label="Pridať platbu">+</button>
-<div class="ov" id="ov" hidden><div class="sh" id="sh"></div></div>
+<div class="ov" id="ov" hidden><div class="shd" id="sh"></div></div>
 <script>
 const $=id=>document.getElementById(id);
 const CE=[['byv','Bývanie','🏠','#8B5CF6'],['ene','Energie','⚡','#FBBF24'],['jed','Potraviny','🛒','#34D399'],['res','Reštaurácie','🍽️','#F97316'],['dop','Doprava a auto','🚗','#60A5FA'],['tel','Telefón a internet','📱','#22D3EE'],['pre','Predplatné','📺','#E879F9'],['poi','Poistky','🛡️','#A3E635'],['zdr','Zdravie','💊','#F43F5E'],['zab','Zábava','🎉','#F472B6'],['obl','Oblečenie','👕','#C084FC'],['spo','Šport','⚽','#4ADE80'],['dar','Darčeky','🎁','#FB923C'],['ine','Iné','📦','#94A3B8']];
@@ -155,12 +159,16 @@ function occ(r){const k=mk(now);if(dueIn(r,k)){const y=now.getFullYear(),m=now.g
 function home(){if(!S.rec.length)return `<div class="hero"><div class="big" style="font-size:26px;line-height:1.2;margin:0 0 8px">Nezabudni na žiadnu platbu</div><div style="font-weight:600;opacity:.9">Pridaj, čo platíš a ku ktorému dňu. Appka ti ukáže, čo je na rade.</div></div><button class="btn" data-newrec>+ Pridať prvú platbu</button>`;
  const t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
  const L=S.rec.map(r=>({r,n:occ(r)})).filter(x=>x.n).sort((a,b)=>a.n.d-b.n.d);
- const cur=L.filter(x=>x.n.k===mk(now)),left=cur.filter(x=>!x.n.p),later=L.filter(x=>x.n.k!==mk(now));
+ const cur=L.filter(x=>x.n.k===mk(now)),left=cur.filter(x=>!x.n.p),done=cur.filter(x=>x.n.p),later=L.filter(x=>x.n.k!==mk(now));
+ const sm=a=>a.reduce((t,x)=>t+x.r.a,0),pd=sm(done),lf=sm(left),tot=pd+lf,pct=tot?Math.round(pd/tot*100):0;
  const row=({r,n})=>{const days=Math.round((n.d-t0)/864e5),late=!n.p&&days<0,soon=!n.p&&days>=0&&days<=3;
-  const when=n.p?'zaplatené':late?'po splatnosti':days===0?'dnes':days===1?'zajtra':days<=31?'o '+days+(days<5?' dni':' dní'):n.d.getFullYear()!==now.getFullYear()?String(n.d.getFullYear()):'';
+  let pdt=n.p&&(r.paid||{})[n.k];if(typeof pdt!=='string'||pdt.length<10)pdt='';const when=n.p?'zaplatené'+(pdt?' '+(+pdt.slice(8))+'. '+(+pdt.slice(5,7))+'.':''):late?'po splatnosti':days===0?'dnes':days===1?'zajtra':days<=31?'o '+days+(days<5?' dni':' dní'):n.d.getFullYear()!==now.getFullYear()?String(n.d.getFullYear()):'';
   return `<div class="pay${n.p?' paid':late?' late':soon?' soon':''}"><div class="dt" data-rec="${r.id}"><b>${n.d.getDate()}.</b><small>${MS[n.d.getMonth()]}</small></div><div class="t" data-rec="${r.id}"><b>${esc(r.n)}</b><small>${eur(r.a)}${fq(r)>1?' · '+fqL(r).toLowerCase():''}${when?' · <span class="w">'+when+'</span>':''}</small></div><button class="ok" data-pay="${r.id}" data-k="${n.k}" aria-label="${n.p?'Zrušiť zaplatenie':'Zaplatené'}">✓</button></div>`};
- return `<div class="sum"><div><small>${MN[now.getMonth()]}</small><b>${left.length?'Zostáva zaplatiť '+eur(left.reduce((a,x)=>a+x.r.a,0)):'Všetko zaplatené 🎉'}</b></div><span>${cur.length-left.length}/${cur.length}</span></div>`+
- (cur.length?`<h2 class="ttl">Tento mesiac</h2>`+cur.map(row).join(''):'')+(later.length?`<h2 class="ttl">Neskôr</h2>`+later.map(row).join(''):'')+
+ const sec=(t,a,c)=>a.length?`<h2 class="ttl ${c||''}">${t}<span>${a.length}</span></h2>`+a.map(row).join(''):'';
+ return `<div class="sum"><div class="shd"><small>${MN[now.getMonth()]} ${now.getFullYear()}</small><span>${done.length}/${cur.length} splátok</span></div>
+ <div class="bar"><i style="width:${pct}%"></i></div>
+ <div class="st"><div class="g"><small>✓ Zaplatené</small><b>${eur(pd)}</b></div><div><small>Zostáva</small><b>${lf?eur(lf):'0 € 🎉'}</b></div></div></div>`+
+ sec('Na zaplatenie',left)+sec('Zaplatené',done,'gt')+sec('Neskôr',later)+
  `<p class="by" style="margin-top:14px">Ťukni na ✓, keď zaplatíš. Ťuknutím na platbu ju upravíš.</p>`}
 function render(){$('view').innerHTML=home()}
 function open(h){$('sh').innerHTML='<button class="ib x sx" data-shx aria-label="Zavrieť">✕</button>'+h;$('ov').hidden=false}
