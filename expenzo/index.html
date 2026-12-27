@@ -128,7 +128,7 @@ header{padding:4px 2px 22px}.logo{font-size:19px}.logo img{width:30px;height:30p
 .rw .t{flex:1;min-width:0;cursor:pointer}.rw .t b{display:block;font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rw .t small{color:var(--mut);font-size:13px}
 .rw .a{font-weight:800;font-size:16px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .ck{width:30px;height:30px;border-radius:50%;border:2px solid #3A3A42;flex:none;display:grid;place-items:center;color:transparent;font-size:15px;font-weight:900;transition:.15s}
-.ck:hover{border-color:var(--ok);color:var(--ok)}
+@media(hover:hover){.rw:not(.paid) .ck:hover{border-color:#6b6b75}}.rw.paid .ck:hover{opacity:.85}
 .rw.soon .w{color:var(--warn);font-weight:700}.rw.late .w{color:var(--bad);font-weight:700}.rw.late .d b{color:var(--bad)}
 .rw.paid .ck{background:var(--ok);border-color:var(--ok);color:#06210f}.rw.paid .t b,.rw.paid .a,.rw.paid .d b{color:var(--mut)}.rw.paid .a{text-decoration:line-through;text-decoration-thickness:1.5px}.rw.paid .w{color:var(--ok);font-weight:700}
 .fab{width:60px;height:60px;border-radius:50%;background:var(--ink);color:#09090B;font-size:32px;box-shadow:0 10px 30px rgba(0,0,0,.6)}
@@ -230,7 +230,7 @@ function recForm(r){r=r||{n:'',a:'',day:Math.min(now.getDate(),28),c:'byv',f:1};
  $('rS').onclick=()=>{const n=$('rN').value.trim(),a=num($('rA').value),dv=$('rD').value||ds,day=+dv.slice(8,10)||1,s0=dv.slice(0,7);if(!n)return $('rN').focus();if(!a)return $('rA').focus();
   if(r.id)Object.assign(S.rec.find(x=>x.id===r.id),{n,a,day,c,f,s:s0});else S.rec.push({id:uid(),n,a,day,c,f,s:s0,paid:{}});save();close();render();toast('Uložené')};
  const x=$('rX');if(x)x.onclick=()=>{if(!x.dataset.ok){x.dataset.ok=1;x.textContent='Naozaj vymazať? Ťukni znova';return}S.rec=S.rec.filter(z=>z.id!==r.id);save();close();render()}}
-function pay(id,k){const r=S.rec.find(x=>x.id===id);if(!r)return;r.paid=r.paid||{};if(r.paid[k])delete r.paid[k];else{r.paid[k]=today();toast('Zaplatené ✓')}save();render()}
+function pay(id,k){const r=S.rec.find(x=>x.id===id);if(!r)return;r.paid=r.paid||{};if(r.paid[k]){delete r.paid[k];toast('Zaplatenie zrušené')}else{r.paid[k]=today();toast('Zaplatené ✓')}save();render()}
 function settings(){open(`<h2>Nastavenia</h2><p style="color:var(--mut);font-size:14px">Všetky údaje sú uložené iba v tomto zariadení. Zálohu si môžeš stiahnuť a nahrať do iného telefónu.</p>
  <button class="btn gh" id="sExp">⬇️ Stiahnuť zálohu</button><button class="btn gh" id="sImp">⬆️ Nahrať zálohu</button><input type="file" id="sFile" accept="application/json" hidden>
  <button class="btn del" id="sDel">Vymazať všetky údaje</button><button class="btn gh" id="sX">Zavrieť</button>`);
