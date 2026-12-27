@@ -114,8 +114,8 @@ input[type=date]{color-scheme:dark}
 @keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
 @keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(251,191,36,.0)}50%{box-shadow:0 0 0 5px rgba(251,191,36,.18)}}
-#view>*{animation:up .45s cubic-bezier(.2,.8,.2,1) both}#view>*:nth-child(2){animation-delay:.05s}#view>*:nth-child(3){animation-delay:.1s}#view>*:nth-child(4){animation-delay:.15s}#view>*:nth-child(5){animation-delay:.2s}#view>*:nth-child(n+6){animation-delay:.25s}
-.grid .gi{animation:pop .4s cubic-bezier(.2,.8,.2,1) both}.grid .gi:nth-child(2){animation-delay:.04s}.grid .gi:nth-child(3){animation-delay:.08s}.grid .gi:nth-child(4){animation-delay:.12s}.grid .gi:nth-child(5){animation-delay:.16s}.grid .gi:nth-child(n+6){animation-delay:.2s}
+#view.an>*{animation:up .45s cubic-bezier(.2,.8,.2,1) both}#view.an>*:nth-child(2){animation-delay:.05s}#view.an>*:nth-child(3){animation-delay:.1s}#view.an>*:nth-child(4){animation-delay:.15s}#view.an>*:nth-child(5){animation-delay:.2s}#view.an>*:nth-child(n+6){animation-delay:.25s}
+.an .grid .gi{animation:pop .4s cubic-bezier(.2,.8,.2,1) both}.an .grid .gi:nth-child(2){animation-delay:.04s}.an .grid .gi:nth-child(3){animation-delay:.08s}.an .grid .gi:nth-child(4){animation-delay:.12s}.an .grid .gi:nth-child(5){animation-delay:.16s}.an .grid .gi:nth-child(n+6){animation-delay:.2s}
 .big,.dam,.am,.tiles b,.nr b{font-variant-numeric:tabular-nums}
 .sum{position:relative;overflow:hidden;border-radius:28px;padding:22px 20px 18px}
 .sum:before{content:"";position:absolute;width:220px;height:220px;right:-70px;top:-90px;border-radius:50%;background:radial-gradient(circle,rgba(56,189,248,.35),transparent 65%);pointer-events:none}
@@ -138,8 +138,8 @@ input[type=date]{color-scheme:dark}
 .it{transition:transform .15s,background .2s}.it:active,.nb:active{transform:scale(.98)}
 .tiles div{position:relative;overflow:hidden}.tiles div:after{content:"";position:absolute;right:-30px;bottom:-40px;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,rgba(52,211,153,.22),transparent 65%)}
 .tiles b{background:linear-gradient(90deg,#fff,#BFF3FF);-webkit-background-clip:text;background-clip:text;color:transparent}
-.sh{animation:up .3s cubic-bezier(.2,.8,.2,1)}
-.det .ic{box-shadow:0 12px 30px rgba(0,0,0,.4);animation:pop .45s both}
+
+.det .ic{box-shadow:0 12px 30px rgba(0,0,0,.4)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -292,7 +292,7 @@ function itemSheet(id){const r=S.rec.find(x=>x.id===id);if(!r)return;const n=occ
  (hist.length?`<p class="lbl">Zaplatené</p><div class="grp">${hist.map(([kk,d])=>`<div class="rw"><div class="t"><b>${typeof d==='string'&&d.length>=10?(+d.slice(8))+'. '+MG[+d.slice(5,7)-1]+' '+d.slice(0,4):MN[+kk.slice(5)-1]+' '+kk.slice(0,4)}</b></div><div class="a ok">✓ ${eur(r.a)}</div></div>`).join('')}</div>`:'')+
  `<button class="btn gh" id="dEd">Upraviť platbu</button>`);
  $('dPay').onclick=()=>{pay(r.id,n.k);itemSheet(id)};$('dEd').onclick=()=>recForm(r);const dn=$('dNote');if(dn)dn.onclick=()=>{recForm(r);setTimeout(()=>$('rO')&&$('rO').focus(),50)}}
-function render(){if(V==='set'){V=window.__pv||'home';settings()}window.__pv=V;$('view').innerHTML=V==='list'?vList():V==='paid'?vPaid():vHome();document.querySelectorAll('nav [data-nav]').forEach(b=>b.classList.toggle('on',b.dataset.nav===V))}
+function render(){if(V==='set'){V=window.__pv||'home';settings()}const vw=$('view');vw.classList.toggle('an',window.__lv!==V);window.__lv=V;window.__pv=V;vw.innerHTML=V==='list'?vList():V==='paid'?vPaid():vHome();document.querySelectorAll('nav [data-nav]').forEach(b=>b.classList.toggle('on',b.dataset.nav===V))}
 function impHash(){const m=location.hash.match(/^#add=(.+)$/);if(!m)return;let L;try{L=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1])))))}catch(e){return}
  history.replaceState(null,'',location.pathname);if(!Array.isArray(L)||!L.length)return;const have=new Set(S.rec.map(r=>r.n.toLowerCase()));const nw=L.filter(x=>x&&x.n&&!have.has(String(x.n).toLowerCase()));
  if(!nw.length)return toast('Tieto platby už máš pridané');
