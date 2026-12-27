@@ -169,6 +169,17 @@ input[type=date]{color-scheme:dark}
 .cl{padding:0 10px 4px}.cl .it{background:rgba(255,255,255,.04)}
 .an .bento>*{animation:pop .4s cubic-bezier(.2,.8,.2,1) both}.an .bento>*:nth-child(2){animation-delay:.06s}.an .bento>*:nth-child(3){animation-delay:.12s}
 nav [data-nav=list],nav [data-nav=set]{display:none!important}nav{justify-content:space-evenly!important}.it .am small{color:var(--mut)!important;font-weight:600}
+/* v34 krajsie dlazdice */
+.gi.gt2{position:relative;overflow:hidden;padding:18px 6px 14px;gap:8px;border-radius:24px;background:linear-gradient(165deg,color-mix(in srgb,var(--c) 26%,transparent),rgba(255,255,255,.035) 62%)!important;border:1px solid color-mix(in srgb,var(--c) 34%,transparent)!important}
+.gi.gt2:before{content:"";position:absolute;left:50%;top:-40px;width:120px;height:90px;transform:translateX(-50%);background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 45%,transparent),transparent);opacity:.55;pointer-events:none}
+.gi.gt2 .ic{position:relative;box-shadow:0 10px 24px color-mix(in srgb,var(--c) 35%,rgba(0,0,0,.4)),inset 0 1px 0 rgba(255,255,255,.25)}
+.gi.gt2 .ic:after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.22),transparent 45%);pointer-events:none}
+.gi.gt2 .dot{display:none}
+.gi.gt2 b{color:var(--ink);font-size:13.5px}
+.gi.gt2 .pl{margin-top:-2px;padding:3px 9px;border-radius:99px;background:rgba(255,255,255,.08);font-size:11.5px;font-weight:700;color:var(--mut)}
+.gi.gt2 .pl.ok{background:rgba(52,211,153,.16);color:#34D399}.gi.gt2 .pl.soon{background:rgba(251,191,36,.16);color:#FBBF24}.gi.gt2 .pl.late{background:rgba(251,113,133,.18);color:#FB7185}
+.gi.gt2 em{font-style:normal;font-size:12px;font-weight:700;color:var(--mut);font-variant-numeric:tabular-nums;margin-top:-2px}
+.gi.gt2:has(.pl.ok) .ic{opacity:.75}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -255,7 +266,7 @@ function settings(){open(`<h2>Nastavenia</h2><p style="color:var(--mut);font-siz
  const x=$('sDel');x.onclick=()=>{if(!x.dataset.ok){x.dataset.ok=1;x.textContent='Naozaj vymazať všetko? Ťukni znova';return}S={tx:[],rec:[],bud:{}};save();close();render()}}
 document.addEventListener('click',e=>{const q=s=>e.target.closest(s);let b;
  if(b=q('[data-nav]')){V=b.dataset.nav;close();render();scrollTo(0,0)}
- else if(b=q('[data-cat]')){const k=b.dataset.cat;OPEN.has(k)?OPEN.delete(k):OPEN.add(k);localStorage.setItem('expenzoOpen',JSON.stringify([...OPEN]));render()}
+ else if(b=q('[data-cat]')){const k=b.dataset.cat;OPEN.has(k)?OPEN.delete(k):OPEN.add(k);localStorage.setItem('expenzoOpen2',JSON.stringify([...OPEN]));render()}
  else if(b=q('[data-item]'))itemSheet(b.dataset.item);
  else if(q('[data-shx]'))close();
  else if(b=q('[data-pay]'))pay(b.dataset.pay,b.dataset.k);
@@ -264,7 +275,7 @@ document.addEventListener('click',e=>{const q=s=>e.target.closest(s);let b;
 document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.bud;if(!k)return;const v=num(e.target.value);if(v)S.bud[k]=v;else delete S.bud[k];save();render()});
 
 
-const OPEN=new Set(JSON.parse(localStorage.getItem('expenzoOpen')||'[]'));
+const OPEN=new Set(JSON.parse(localStorage.getItem('expenzoOpen2')||'["_"]'));
 const ic=c=>`<div class="ic" style="background:${c[3]}22">${c[2]}</div>`;
 const SG={
 srv:'<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><circle cx="7" cy="7.5" r=".9" fill="currentColor"/><circle cx="7" cy="16.5" r=".9" fill="currentColor"/><path d="M11 7.5h6M11 16.5h6"/>',
@@ -308,7 +319,10 @@ function vHome(){const h=hdr('Ahoj 👋','Moje platby',1);
  const C=CE.map(c=>({c,L:L.filter(x=>x.r.c===c[0])})).filter(g=>g.L.length);
  const cats=C.length?`<div class="sec"><h3>Moje kategórie</h3></div>`+C.map(g=>{const op=OPEN.has(g.c[0]),m=g.L.reduce((t,x)=>t+x.r.a/fq(x.r),0);return `<div class="cg${op?' op':''}"><button class="ch" data-cat="${g.c[0]}">${ic(g.c)}<span class="t"><b>${g.c[1]}</b><small>${pl(g.L.length)} · ${eur(m)} / mes.</small></span><i class="chev">›</i></button>${op?`<div class="cl">${g.L.map(row).join('')}</div>`:''}</div>`}).join(''):'';
  const row2=({r,n})=>{const[k,t]=stat(n);return `<div class="it${n.p?' pd':''}" data-item="${r.id}">${icR(r)}<div class="t"><b>${esc(r.n)}</b><small class="${k}">${k==='mut'?dl(n.d)+(n.d.getFullYear()!==now.getFullYear()?' '+n.d.getFullYear():''):t}</small></div><div class="am">${r.a?eur(r.a):'<span class="soon">doplniť</span>'}<small>${fqL(r).toLowerCase()}</small></div></div>`};
- return h+`<div class="bento">${big}</div><div class="sec"><h3>Moje platby</h3><span>${pl(AL.length)}</span></div>`+AL.map(row2).join('')+`<button class="btn gh" data-newrec>+ Pridať platbu</button>`}
+ const tint=r=>{const m=SVC.find(x=>x[0].test(r.n))||(r.note?SVC.slice(1,3).find(x=>x[0].test(r.note)):null);if(!m)return '#94A3B8';const h=m[2].replace('#',''),v=parseInt(h.length===3?h.replace(/./g,'$&$&'):h,16),L=((v>>16)*.3+((v>>8)&255)*.59+(v&255)*.11);return L<60?(m[3]==='#fff'?'#94A3B8':m[3]):m[2]};
+ const gt=({r,n})=>{const[k]=stat(n);return `<button class="gi gt2" style="--c:${tint(r)}" data-item="${r.id}"><span class="gw">${icR(r)}<i class="dot ${k}"></i></span><b>${esc(r.n.replace(/^(E-mail|Doména)\s+/i,'').replace(/\s+[–-].*$/,'').split('@').pop())}</b><small class="pl ${k}">${n.p?'✓ zaplatené':n.d.getDate()+'. '+(n.d.getMonth()+1)+'.'}</small><em>${r.a?eur(r.a):'—'}</em></button>`};
+ const G=CE.map(c=>({c,L:AL.filter(x=>x.r.c===c[0])})).filter(g=>g.L.length);const nn=AL.filter(x=>!x.r.c||!CE.some(c=>c[0]===x.r.c));if(nn.length)G.push({c:['_','Bez kategórie','📁','#94A3B8'],L:nn});
+ return h+`<div class="bento">${big}</div><div class="sec"><h3>Moje kategórie</h3><span>${pl(AL.length)}</span></div>`+G.map(g=>{const op=OPEN.has(g.c[0]),m=g.L.reduce((t,x)=>t+x.r.a/fq(x.r),0),sk=g.L.some(x=>stat(x.n)[0]==='late')?'late':g.L.some(x=>stat(x.n)[0]==='soon')?'soon':'';return `<div class="cg${op?' op':''}"><button class="ch" data-cat="${g.c[0]}">${ic(g.c)}<span class="t"><b>${g.c[1]}</b><small>${pl(g.L.length)} · ${eur(m)} / mes.${sk?` · <span class="${sk}">${sk==='late'?'po splatnosti':'blíži sa splatnosť'}</span>`:''}</small></span><i class="chev">›</i></button>${op?`<div class="grid">${g.L.map(gt).join('')}</div>`:''}</div>`}).join('')+`<button class="btn gh" data-newrec>+ Pridať platbu</button>`}
 function vList(){const h=hdr(S.rec.length+' '+(S.rec.length===1?'platba':S.rec.length<5&&S.rec.length?'platby':'platieb'),'Splátky');
  if(!S.rec.length)return h+`<p class="empty">Zatiaľ nemáš žiadne splátky.</p><button class="btn" data-newrec>+ Pridať platbu</button>`;
  const mo=S.rec.reduce((t,r)=>t+r.a/fq(r),0);
