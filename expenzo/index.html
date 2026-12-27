@@ -84,7 +84,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:6px
 .btn.gh{background:var(--card2);color:var(--ink)}
 .btn.del{background:none;color:var(--bad);font-weight:700;margin-top:6px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:var(--card2);border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-weight:600;z-index:30;font-size:14px}
+.vh{display:flex;align-items:center;justify-content:space-between;margin:2px 2px 12px}.vh h2{font-size:22px;font-weight:800;letter-spacing:-.3px}.x{font-size:16px;color:var(--mut);font-weight:700}.sh{position:relative}.sx{position:absolute;right:14px;top:14px;background:var(--card2)}.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:var(--card2);border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-weight:600;z-index:30;font-size:14px}
 .by{text-align:center;color:var(--mut);font-size:12px;margin-top:18px}
 .by b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .bud{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
@@ -162,8 +162,8 @@ function budView(){const sp={};mTx().filter(t=>t.t==='e').forEach(t=>sp[t.c]=(sp
  return (set.length?`<div class="card"><h3>Tento mesiac <small>${eur(used)} z ${eur(tot)}</small></h3>${set.map(c=>{const l=S.bud[c[0]],u=sp[c[0]]||0,p=Math.min(100,u/l*100);return `<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:14px"><span>${c[2]} ${c[1]}</span><b style="color:${u>l?'var(--bad)':'var(--ink)'}">${eur(u)} / ${eur(l)}</b></div><div class="bar"><i class="${u>l?'over':''}" style="width:${p}%"></i></div>${u>l?`<small style="color:var(--bad)">Prekročené o ${eur(u-l)}</small>`:`<small style="color:var(--mut)">Zostáva ${eur(l-u)}</small>`}</div>`}).join('')}</div>`:'')+
  `<div class="card"><h3>Mesačné limity <small>nechaj prázdne = bez limitu</small></h3>${CE.map(c=>`<div class="bud"><div class="em">${c[2]}</div><div class="t">${c[1]}</div><input inputmode="decimal" placeholder="—" data-bud="${c[0]}" value="${S.bud[c[0]]||''}"></div>`).join('')}</div>`}
 function render(){$('mName').textContent=MN[M.getMonth()]+' '+M.getFullYear();
- $('view').innerHTML=V==='home'?home():V==='tx'?txView():V==='rec'?recView():budView();document.querySelectorAll('.dock [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===V))}
-function open(h){$('sh').innerHTML=h;$('ov').hidden=false}
+ const TT={tx:'Pohyby',rec:'Platby',bud:'Rozpočet'};$('view').innerHTML=(V==='home'?'':`<div class="vh"><h2>${TT[V]}</h2><button class="ib x" data-close aria-label="Zavrieť">✕</button></div>`)+(V==='home'?home():V==='tx'?txView():V==='rec'?recView():budView());document.querySelectorAll('.dock [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===V))}
+function open(h){$('sh').innerHTML='<button class="ib x sx" data-shx aria-label="Zavrieť">✕</button>'+h;$('ov').hidden=false}
 function close(){$('ov').hidden=true}
 $('ov').onclick=e=>{if(e.target.id==='ov')close()};
 function chips(list,sel,attr){return `<div class="chips">${list.map(c=>`<button type="button" class="chip${c[0]===sel?' on':''}" data-${attr}="${c[0]}">${c[2]} ${c[1]}</button>`).join('')}</div>`}
@@ -197,7 +197,8 @@ function settings(){open(`<h2>Nastavenia</h2><p style="color:var(--mut);font-siz
  $('sImp').onclick=()=>$('sFile').click();$('sFile').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const d=JSON.parse(t);if(!Array.isArray(d.tx))throw 0;S=Object.assign({tx:[],rec:[],bud:{}},d);save();close();render();toast('Záloha nahratá')}).catch(()=>toast('Súbor nie je záloha Expenzo'))};
  const x=$('sDel');x.onclick=()=>{if(!x.dataset.ok){x.dataset.ok=1;x.textContent='Naozaj vymazať všetko? Ťukni znova';return}S={tx:[],rec:[],bud:{}};save();close();render()}}
 document.addEventListener('click',e=>{const q=s=>e.target.closest(s);let b;
- if(b=q('.dock [data-v]')){V=b.dataset.v;render();scrollTo(0,0)}
+ if(q('[data-shx]'))close();else if(q('[data-close]')){V='home';render();scrollTo(0,0)}
+ else if(b=q('.dock [data-v]')){V=b.dataset.v;render();scrollTo(0,0)}
  else if(b=q('[data-pay]'))pay(b.dataset.pay);else if(b=q('[data-unpay]'))unpay(b.dataset.unpay);
  else if(b=q('[data-rec]'))recForm(S.rec.find(r=>r.id===b.dataset.rec));
  else if(b=q('[data-tx]'))txForm(Object.assign({},S.tx.find(t=>t.id===b.dataset.tx)));
