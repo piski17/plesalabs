@@ -73,7 +73,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:6px
 @keyframes up{from{transform:translateY(40px);opacity:0}}
 .sh h2{font-size:19px;margin-bottom:14px}
 .seg{display:flex;background:var(--card2);border-radius:14px;padding:4px;margin-bottom:14px}
-.seg button{flex:1;padding:10px;border-radius:11px;font-weight:700;color:var(--mut)}
+.seg button{flex:1;padding:10px 4px;font-size:13.5px;border-radius:11px;font-weight:700;color:var(--mut)}
 .seg button.on{background:var(--grad);color:#fff}
 .bigin{font-size:34px;font-weight:800;text-align:center;padding:14px;letter-spacing:-.5px}
 .lbl{color:var(--mut);font-size:12.5px;font-weight:700;margin:12px 2px 6px;text-transform:uppercase;letter-spacing:.4px}
@@ -125,27 +125,37 @@ const num=v=>{const n=parseFloat(String(v).replace(/\s/g,'').replace(',','.'));r
 const MN=['január','február','marec','apríl','máj','jún','júl','august','september','október','november','december'],MG=['januára','februára','marca','apríla','mája','júna','júla','augusta','septembra','októbra','novembra','decembra'],WD=['nedeľa','pondelok','utorok','streda','štvrtok','piatok','sobota'];
 const dim=d=>new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
 function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),1800)}
+const FQ=[[1,'Mesačne'],[3,'Štvrťročne'],[6,'Polročne'],[12,'Ročne']];
+const mi=k=>{const[y,m]=k.split('-').map(Number);return y*12+m-1};
+const fq=r=>r.f||1, st=r=>r.s||'2000-01';
+const dueIn=(r,k)=>{const d=mi(k)-mi(st(r));return d>=0&&d%fq(r)===0};
+const recM=()=>S.rec.filter(r=>dueIn(r,mk(M)));
+const nextDue=r=>{let x=Math.max(mi(st(r)),mi(mk(now)));const k0=mi(st(r));while((x-k0)%fq(r))x++;const k=Math.floor(x/12)+'-'+String(x%12+1).padStart(2,'0');return{k,d:new Date(Math.floor(x/12),x%12,Math.min(r.day,new Date(Math.floor(x/12),x%12+1,0).getDate()))}};
+const fqL=r=>(FQ.find(x=>x[0]===fq(r))||FQ[0])[1];
 const mTx=()=>S.tx.filter(t=>t.d.startsWith(mk(M)));
 function sums(){const tx=mTx();const inc=tx.filter(t=>t.t==='i').reduce((a,t)=>a+t.a,0),exp=tx.filter(t=>t.t==='e').reduce((a,t)=>a+t.a,0);
- const due=S.rec.filter(r=>!(r.paid||{})[mk(M)]);return{inc,exp,left:inc-exp,due,dueSum:due.reduce((a,r)=>a+r.a,0),tx}}
+ const due=recM().filter(r=>!(r.paid||{})[mk(M)]);return{inc,exp,left:inc-exp,due,dueSum:due.reduce((a,r)=>a+r.a,0),tx}}
 function byCat(tx){const m={};tx.filter(t=>t.t==='e').forEach(t=>m[t.c]=(m[t.c]||0)+t.a);return Object.entries(m).sort((a,b)=>b[1]-a[1])}
 function donut(rows,total){if(!total)return'';let a=0;const R=54,C=2*Math.PI*R;
  return `<svg width="132" height="132" viewBox="0 0 132 132"><circle cx="66" cy="66" r="${R}" fill="none" stroke="#20232D" stroke-width="16"/>${rows.map(([c,v])=>{const l=v/total*C,s=`<circle cx="66" cy="66" r="${R}" fill="none" stroke="${cat(c)[3]}" stroke-width="16" stroke-dasharray="${Math.max(l-2,0.1)} ${C}" stroke-dashoffset="${-a}" transform="rotate(-90 66 66)"/>`;a+=l;return s}).join('')}<text x="66" y="62" text-anchor="middle" fill="#9097A6" font-size="11" font-weight="600">výdavky</text><text x="66" y="80" text-anchor="middle" fill="#F4F5F8" font-size="15" font-weight="800">${Math.round(total).toLocaleString('sk-SK')} €</text></svg>`}
 function dueDay(r){return Math.min(r.day,dim(M))}
 function itTx(t){const c=cat(t.c);return `<div class="it" data-tx="${t.id}"><div class="em">${c[2]}</div><div class="t"><b>${esc(t.n||c[1])}</b><small>${c[1]}${t.r?' · pravidelná platba':''}</small></div><div class="amt ${t.t==='i'?'pos':'neg'}">${t.t==='i'?'+':'−'}${eur(t.a)}</div></div>`}
 function itRec(r){const c=cat(r.c),p=(r.paid||{})[mk(M)],isNow=mk(M)===mk(now),late=!p&&isNow&&dueDay(r)<now.getDate();
- return `<div class="it"><div class="em" data-rec="${r.id}">${c[2]}</div><div class="t" data-rec="${r.id}"><b>${esc(r.n)}</b><small>${eur(r.a)} · ${dueDay(r)}. v mesiaci${late?' · <span style="color:var(--bad)">po splatnosti</span>':''}</small></div>${p?`<button class="pill done" data-unpay="${r.id}">✓ Zaplatené</button>`:`<button class="pill go" data-pay="${r.id}">Zaplatiť</button>`}</div>`}
+ return `<div class="it"><div class="em" data-rec="${r.id}">${c[2]}</div><div class="t" data-rec="${r.id}"><b>${esc(r.n)}</b><small>${eur(r.a)} · ${fq(r)===1?dueDay(r)+'. v mesiaci':fqL(r)+' · '+dueDay(r)+'. '+MG[M.getMonth()]}${late?' · <span style="color:var(--bad)">po splatnosti</span>':''}</small></div>${p?`<button class="pill done" data-unpay="${r.id}">✓ Zaplatené</button>`:`<button class="pill go" data-pay="${r.id}">Zaplatiť</button>`}</div>`}
 function home(){const s=sums(),rows=byCat(s.tx),isNow=mk(M)===mk(now);
  const soon=isNow?s.due.filter(r=>dueDay(r)-now.getDate()<=3).sort((a,b)=>dueDay(a)-dueDay(b)):[];
+ const big=S.rec.filter(r=>fq(r)>1).map(r=>({r,n:nextDue(r)})).filter(x=>{const dd=(x.n.d-now)/864e5;return dd>3&&dd<=45&&!(x.r.paid||{})[x.n.k]}).sort((a,b)=>a.n.d-b.n.d);
  return (soon.length?`<div class="alert">🔔 <div>${soon.length===1?'Blíži sa splatnosť':'Blíži sa splatnosť '+soon.length+' platieb'}: ${soon.slice(0,3).map(r=>esc(r.n)+' ('+dueDay(r)+'.)').join(', ')}</div></div>`:'')+
- `<div class="hero"><small>Zostáva tento mesiac</small><div class="big">${eur(s.left)}</div><div class="row"><div>Príjmy<span>${eur(s.inc)}</span></div><div>Výdavky<span>${eur(s.exp)}</span></div><div>Ešte zaplatiť<span>${eur(s.dueSum)}</span></div></div></div>`+
+ (big.length?`<div class="alert" style="background:rgba(139,92,246,.1);border-color:rgba(139,92,246,.35);color:#DDD6FE">📅 <div>Čoskoro: ${big.slice(0,3).map(x=>esc(x.r.n)+' '+eur(x.r.a)+' ('+x.n.d.getDate()+'. '+(x.n.d.getMonth()+1)+'.)').join(', ')}</div></div>`:'')+`<div class="hero"><small>Zostáva tento mesiac</small><div class="big">${eur(s.left)}</div><div class="row"><div>Príjmy<span>${eur(s.inc)}</span></div><div>Výdavky<span>${eur(s.exp)}</span></div><div>Ešte zaplatiť<span>${eur(s.dueSum)}</span></div></div></div>`+
  `<div class="card"><h3>Kam idú peniaze</h3>${rows.length?`<div class="dn">${donut(rows,s.exp)}<div class="lg">${rows.slice(0,6).map(([c,v])=>`<div><i style="background:${cat(c)[3]}"></i><span>${cat(c)[1]}</span><b>${Math.round(v/s.exp*100)} %</b></div>`).join('')}</div></div>`:'<p class="empty">Zatiaľ žiadne výdavky v tomto mesiaci. Pridaj prvý cez tlačidlo +.</p>'}</div>`+
- `<div class="card"><h3>Pravidelné platby <small>${S.rec.length-s.due.length}/${S.rec.length} zaplatené</small></h3>${S.rec.length?S.rec.slice().sort((a,b)=>a.day-b.day).map(itRec).join(''):'<p class="empty">Pridaj nájom, energie, telefón či predplatné a appka ti pripomenie splatnosť.<br><br><button class="pill go" data-go="rec">Pridať platbu</button></p>'}</div>`+
+ `<div class="card"><h3>Platby v tomto mesiaci <small>${recM().length-s.due.length}/${recM().length} zaplatené</small></h3>${recM().length?recM().slice().sort((a,b)=>a.day-b.day).map(itRec).join(''):S.rec.length?'<p class="empty">Tento mesiac nemáš žiadnu splatnú platbu.</p>':'<p class="empty">Pridaj nájom, energie, telefón či predplatné a appka ti pripomenie splatnosť.<br><br><button class="pill go" data-go="rec">Pridať platbu</button></p>'}</div>`+
  `<div class="card"><h3>Posledné pohyby</h3>${s.tx.length?s.tx.slice().sort((a,b)=>b.d.localeCompare(a.d)||b.id.localeCompare(a.id)).slice(0,5).map(itTx).join(''):'<p class="empty">Žiadne pohyby.</p>'}</div>`}
 function txView(){const tx=mTx().sort((a,b)=>b.d.localeCompare(a.d)||b.id.localeCompare(a.id));if(!tx.length)return'<div class="card"><p class="empty">V tomto mesiaci zatiaľ nič. Ťukni na + a pridaj výdavok alebo príjem.</p></div>';
  const g={};tx.forEach(t=>(g[t.d]=g[t.d]||[]).push(t));
  return Object.entries(g).map(([d,a])=>{const dt=new Date(d+'T12:00');return `<p class="day">${WD[dt.getDay()]}, ${dt.getDate()}. ${MG[dt.getMonth()]}</p><div class="card" style="padding:6px 16px">${a.map(itTx).join('')}</div>`}).join('')}
-function recView(){const s=sums();return `<div class="card"><h3>Pravidelné platby <small>spolu ${eur(S.rec.reduce((a,r)=>a+r.a,0))}/mes.</small></h3>${S.rec.length?S.rec.slice().sort((a,b)=>a.day-b.day).map(itRec).join(''):'<p class="empty">Zatiaľ žiadne pravidelné platby.</p>'}</div><button class="btn" data-newrec>+ Pridať pravidelnú platbu</button>${S.rec.length?`<p class="by" style="margin-top:10px">Ťukni na platbu a môžeš ju upraviť. Zostáva zaplatiť: <b>${eur(s.dueSum)}</b></p>`:''}`}
+function recView(){const s=sums(),now_=recM(),oth=S.rec.filter(r=>!dueIn(r,mk(M))).map(r=>({r,n:nextDue(r)})).sort((a,b)=>a.n.d-b.n.d);
+ return `<div class="card"><h3>Splatné v tomto mesiaci <small>priemerne ${eur(S.rec.reduce((a,r)=>a+r.a/fq(r),0))}/mes.</small></h3>${now_.length?now_.slice().sort((a,b)=>a.day-b.day).map(itRec).join(''):'<p class="empty">'+(S.rec.length?'Tento mesiac nič nie je splatné.':'Zatiaľ žiadne pravidelné platby.')+'</p>'}</div>`+
+ (oth.length?`<div class="card"><h3>Ďalšie platby</h3>${oth.map(({r,n})=>{const c=cat(r.c);return `<div class="it" data-rec="${r.id}"><div class="em">${c[2]}</div><div class="t"><b>${esc(r.n)}</b><small>${fqL(r)} · ${eur(r.a)}</small></div><div class="amt" style="color:var(--mut);font-size:13px;text-align:right">ďalšia<br><b style="color:var(--ink)">${n.d.getDate()}. ${n.d.getMonth()+1}. ${n.d.getFullYear()}</b></div></div>`}).join('')}</div>`:'')+`<button class="btn" data-newrec>+ Pridať pravidelnú platbu</button>${S.rec.length?`<p class="by" style="margin-top:10px">Ťukni na platbu a môžeš ju upraviť. Zostáva zaplatiť: <b>${eur(s.dueSum)}</b></p>`:''}`}
 function budView(){const sp={};mTx().filter(t=>t.t==='e').forEach(t=>sp[t.c]=(sp[t.c]||0)+t.a);
  const set=CE.filter(c=>S.bud[c[0]]),tot=set.reduce((a,c)=>a+S.bud[c[0]],0),used=set.reduce((a,c)=>a+(sp[c[0]]||0),0);
  return (set.length?`<div class="card"><h3>Tento mesiac <small>${eur(used)} z ${eur(tot)}</small></h3>${set.map(c=>{const l=S.bud[c[0]],u=sp[c[0]]||0,p=Math.min(100,u/l*100);return `<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:14px"><span>${c[2]} ${c[1]}</span><b style="color:${u>l?'var(--bad)':'var(--ink)'}">${eur(u)} / ${eur(l)}</b></div><div class="bar"><i class="${u>l?'over':''}" style="width:${p}%"></i></div>${u>l?`<small style="color:var(--bad)">Prekročené o ${eur(u-l)}</small>`:`<small style="color:var(--mut)">Zostáva ${eur(l-u)}</small>`}</div>`}).join('')}</div>`:'')+
@@ -167,13 +177,15 @@ function txForm(t){t=t||{t:'e',c:'jed',d:mk(M)===mk(now)?today():mk(M)+'-01',a:'
   $('fS').onclick=()=>{const a=num($('fA').value);if(!a){$('fA').focus();return toast('Zadaj sumu')}const d=$('fD').value||today();
    if(t.id)Object.assign(S.tx.find(x=>x.id===t.id),{t:ty,c,a,d,n:$('fN').value.trim()});else S.tx.push({id:uid(),t:ty,c,a,d,n:$('fN').value.trim()});save();close();render();toast('Uložené')};
   const x=$('fX');if(x)x.onclick=()=>{if(!x.dataset.ok){x.dataset.ok=1;x.textContent='Naozaj vymazať? Ťukni znova';return}const o=S.tx.find(z=>z.id===t.id);if(o&&o.r){const r=S.rec.find(z=>z.id===o.r);if(r&&r.paid)for(const k in r.paid)if(r.paid[k]===o.id)delete r.paid[k]}S.tx=S.tx.filter(z=>z.id!==t.id);save();close();render()}};draw()}
-function recForm(r){r=r||{n:'',a:'',day:Math.min(now.getDate(),28),c:'byv'};let c=r.c;
+function recForm(r){r=r||{n:'',a:'',day:Math.min(now.getDate(),28),c:'byv',f:1};let c=r.c,f=fq(r);const nd=r.id?nextDue(r).d:new Date(now.getFullYear(),now.getMonth(),r.day);const ds=nd.getFullYear()+'-'+String(nd.getMonth()+1).padStart(2,'0')+'-'+String(nd.getDate()).padStart(2,'0');
  open(`<h2>${r.id?'Upraviť platbu':'Nová pravidelná platba'}</h2><p class="lbl">Názov</p><input id="rN" placeholder="napr. Nájom, Netflix, Elektrina" value="${esc(r.n)}" maxlength="30">
- <div class="two"><div><p class="lbl">Suma mesačne</p><input id="rA" inputmode="decimal" placeholder="0,00 €" value="${r.a?String(r.a).replace('.',','):''}"></div><div><p class="lbl">Deň splatnosti</p><input id="rD" type="number" min="1" max="31" value="${r.day}"></div></div>
+ <p class="lbl">Ako často</p><div class="seg" id="rF">${FQ.map(x=>`<button type="button" data-f="${x[0]}" class="${x[0]===f?'on':''}">${x[1]}</button>`).join('')}</div>
+ <div class="two"><div><p class="lbl">Suma</p><input id="rA" inputmode="decimal" placeholder="0,00 €" value="${r.a?String(r.a).replace('.',','):''}"></div><div><p class="lbl">Najbližšia splatnosť</p><input id="rD" type="date" value="${ds}"></div></div>
  <p class="lbl">Kategória</p>${chips(CE,c,'c')}<button class="btn" id="rS">Uložiť</button>${r.id?'<button class="btn del" id="rX">Vymazať platbu</button>':''}`);
  $('sh').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{c=b.dataset.c;$('sh').querySelectorAll('[data-c]').forEach(x=>x.classList.toggle('on',x===b))});
- $('rS').onclick=()=>{const n=$('rN').value.trim(),a=num($('rA').value),day=Math.max(1,Math.min(31,parseInt($('rD').value)||1));if(!n)return $('rN').focus();if(!a)return $('rA').focus();
-  if(r.id)Object.assign(S.rec.find(x=>x.id===r.id),{n,a,day,c});else S.rec.push({id:uid(),n,a,day,c,paid:{}});save();close();render();toast('Uložené')};
+ $('sh').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{f=+b.dataset.f;$('sh').querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('on',x===b))});
+ $('rS').onclick=()=>{const n=$('rN').value.trim(),a=num($('rA').value),dv=$('rD').value||ds,day=+dv.slice(8,10)||1,s0=dv.slice(0,7);if(!n)return $('rN').focus();if(!a)return $('rA').focus();
+  if(r.id)Object.assign(S.rec.find(x=>x.id===r.id),{n,a,day,c,f,s:s0});else S.rec.push({id:uid(),n,a,day,c,f,s:s0,paid:{}});save();close();render();toast('Uložené')};
  const x=$('rX');if(x)x.onclick=()=>{if(!x.dataset.ok){x.dataset.ok=1;x.textContent='Naozaj vymazať? Ťukni znova';return}S.rec=S.rec.filter(z=>z.id!==r.id);save();close();render()}}
 function pay(id){const r=S.rec.find(x=>x.id===id);if(!r)return;const k=mk(M),d=k+'-'+String(dueDay(r)).padStart(2,'0');const t={id:uid(),t:'e',c:r.c,a:r.a,d:k===mk(now)?today():d,n:r.n,r:r.id};S.tx.push(t);r.paid=r.paid||{};r.paid[k]=t.id;save();render();toast('Zaplatené ✓')}
 function unpay(id){const r=S.rec.find(x=>x.id===id);if(!r)return;const k=mk(M),tid=(r.paid||{})[k];S.tx=S.tx.filter(t=>t.id!==tid);delete r.paid[k];save();render()}
