@@ -89,7 +89,7 @@ header small{color:var(--mut)}
 .it,.cg,.tiles div,.hero,.gi{background:var(--gl);border:1px solid var(--gb);box-shadow:none;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 .cg .gi{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.08)}
 .ic:not(.lm){background:rgba(255,255,255,.08)!important}.ic.lm{box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
-.SVCKEEP{}
+.SVCKEEP{}.ic .sv{width:54%;height:54%}.ic.lg{background:#fff!important;overflow:hidden}.ic.lg img{width:62%;height:62%;object-fit:contain;border-radius:6px}
 .dot{border-color:#0b1730;background:#5b6b86}
 .sec h3{color:var(--ink)}.sec button{color:var(--pri)}
 nav{left:50%;bottom:calc(env(safe-area-inset-bottom) + 14px);width:calc(100% - 28px);max-width:492px;border-radius:26px;background:rgba(15,25,45,.72);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 14px 40px rgba(0,0,0,.45);padding:8px 6px}
@@ -204,8 +204,23 @@ document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.datase
 
 const OPEN=new Set(JSON.parse(localStorage.getItem('expenzoOpen')||'[]'));
 const ic=c=>`<div class="ic" style="background:${c[3]}22">${c[2]}</div>`;
-const SVC=[[/render/i,'R','#111827','#fff'],[/upstash/i,'U','#00E9A3','#052e22'],[/webglobe|dom[eé]na|e-?mail|office mail/i,'W','#E8F0FF','#1D4ED8'],[/claude|anthropic/i,'✳','#D97757','#fff'],[/api-?football|football/i,'⚽','#0F172A','#fff'],[/resend/i,'R','#000','#fff'],[/netflix/i,'N','#000','#E50914'],[/spotify/i,'♫','#1DB954','#fff'],[/youtube/i,'▶','#FF0000','#fff'],[/google/i,'G','#fff','#4285F4'],[/chatgpt|openai/i,'◎','#10A37F','#fff'],[/github/i,'GH','#24292F','#fff'],[/telekom/i,'T','#E20074','#fff'],[/orange/i,'O','#FF7900','#fff'],[/4ka/i,'4','#FF5A00','#fff']];
-const icR=r=>{const m=SVC.find(x=>x[0].test(r.n));return m?`<div class="ic lm" style="background:${m[2]};color:${m[3]}">${m[1]}</div>`:ic(cat(r.c))};
+const SG={
+srv:'<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><circle cx="7" cy="7.5" r=".9" fill="currentColor"/><circle cx="7" cy="16.5" r=".9" fill="currentColor"/><path d="M11 7.5h6M11 16.5h6"/>',
+db:'<ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v13c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-13"/><path d="M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/>',
+web:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/>',
+mail:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/>',
+ai:'<path d="M12 2.5c.7 4.8 2.7 6.8 7.5 7.5-4.8.7-6.8 2.7-7.5 7.5-.7-4.8-2.7-6.8-7.5-7.5 4.8-.7 6.8-2.7 7.5-7.5z" fill="currentColor"/><path d="M19 15.5c.3 2 1.1 2.8 3 3-1.9.3-2.7 1.1-3 3-.3-1.9-1.1-2.7-3-3 1.9-.2 2.7-1 3-3z" fill="currentColor" stroke="none"/>',
+ball:'<circle cx="12" cy="12" r="9"/><path d="M12 7.2l3.6 2.6-1.4 4.2H9.8L8.4 9.8z" fill="currentColor"/><path d="M12 7.2V3.2M15.6 9.8l3.8-1.3M14.2 14l2.4 3.4M9.8 14l-2.4 3.4M8.4 9.8L4.6 8.5"/>',
+send:'<path d="M21 3L10 14M21 3l-6.5 18-4.5-7-7-4.5z"/>',
+code:'<path d="M8.5 7L3.5 12l5 5M15.5 7l5 5-5 5M13.5 4.5l-3 15"/>',
+play:'<rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="M10 9v6l5-3z" fill="currentColor"/>',
+note:'<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
+chat:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8.5 10.5h7"/>',
+tel:'<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/>'};
+const SVC=[[/dom[eé]na|domain|e-?mail|office mail|icewarp|webglobe|@/i,'web','#1D4ED8','#fff','webglobe.sk'],[/render/i,'srv','#111827','#fff','render.com'],[/upstash/i,'db','#00C98B','#04281d','upstash.com'],[/claude|anthropic/i,'ai','#D97757','#fff','claude.ai'],[/api-?football/i,'ball','#16A34A','#fff','api-football.com'],[/resend/i,'send','#000','#fff','resend.com'],[/netflix/i,'play','#000','#E50914','netflix.com'],[/spotify/i,'note','#1DB954','#fff','spotify.com'],[/youtube/i,'play','#FF0000','#fff','youtube.com'],[/chatgpt|openai/i,'chat','#10A37F','#fff','chatgpt.com'],[/github/i,'code','#24292F','#fff','github.com'],[/telekom/i,'tel','#E20074','#fff','telekom.sk'],[/orange/i,'tel','#FF7900','#fff','orange.sk'],[/4ka/i,'tel','#FF5A00','#fff','4ka.sk'],[/o2/i,'tel','#0019A5','#fff','o2.sk'],[/football|futbal/i,'ball','#16A34A','#fff'],[/server|hosting/i,'srv','#111827','#fff'],[/mobil|tarif/i,'tel','#E20074','#fff']];
+const svI=k=>`<svg class="sv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${SG[k]}</svg>`;
+window.__icF=(im)=>{const d=im.parentNode;d.classList.remove('lg');d.style.background=d.dataset.bg;d.innerHTML=svI(d.dataset.k)};
+const icR=r=>{const m=SVC.find(x=>x[0].test(r.n));if(!m)return ic(cat(r.c));if(m[4])return `<div class="ic lm lg" data-k="${m[1]}" data-bg="${m[2]}" style="color:${m[3]}"><img src="https://www.google.com/s2/favicons?domain=${m[4]}&sz=128" alt="" loading="lazy" onerror="__icF(this)" onload="if(this.naturalWidth<32)__icF(this)"></div>`;return `<div class="ic lm" style="background:${m[2]};color:${m[3]}">${svI(m[1])}</div>`};
 const dl=d=>d.getDate()+'. '+MG[d.getMonth()];
 const t0=()=>new Date(now.getFullYear(),now.getMonth(),now.getDate());
 function stat(n){const days=Math.round((n.d-t0())/864e5);if(n.p)return['ok','✓ Zaplatené'];if(days<0)return['late','Po splatnosti'];if(days===0)return['soon','Dnes'];if(days===1)return['soon','Zajtra'];return[days<=3?'soon':'mut',days<=60?'o '+days+(days<5?' dni':' dní'):String(n.d.getFullYear())]}
