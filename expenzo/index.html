@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Expenzo · prehľad financií</title>
+<meta name="description" content="Expenzo: pravidelné platby, výdavky, príjmy a rozpočty na jednom mieste. Údaje zostávajú iba v tvojom telefóne.">
+<meta name="theme-color" content="#0E0F14">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0E0F14;--card:#181A22;--card2:#20232D;--line:rgba(255,255,255,.08);--ink:#F4F5F8;--mut:#9097A6;--a1:#8B5CF6;--a2:#F472B6;--ok:#2DD4BF;--bad:#FB7185;--warn:#FBBF24;--grad:linear-gradient(135deg,var(--a1),var(--a2))}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--ink);font:15px/1.45 'Plus Jakarta Sans',system-ui,sans-serif}
+body{min-height:100vh;padding:calc(env(safe-area-inset-top) + 8px) 16px calc(env(safe-area-inset-bottom) + 110px);max-width:560px;margin:0 auto}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+input,select{font:inherit;color:var(--ink);background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;width:100%;outline:none}
+input:focus,select:focus{border-color:var(--a1)}
+header{display:flex;align-items:center;justify-content:space-between;padding:6px 0 14px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:21px;letter-spacing:-.3px}
+.logo img{width:34px;height:34px;border-radius:10px}
+.logo span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ib{width:40px;height:40px;border-radius:12px;background:var(--card);display:grid;place-items:center;font-size:18px}
+.mon{display:flex;align-items:center;justify-content:space-between;background:var(--card);border-radius:16px;padding:6px;margin-bottom:14px}
+.mon b{font-size:16px;text-transform:capitalize}
+.mon button{width:40px;height:40px;border-radius:12px;font-size:20px;color:var(--mut)}
+.hero{border-radius:22px;padding:20px;background:var(--grad);color:#fff;position:relative;overflow:hidden;margin-bottom:12px}
+.hero:after{content:'';position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.12)}
+.hero small{opacity:.85;font-weight:600}
+.hero .big{font-size:36px;font-weight:800;letter-spacing:-1px;margin:2px 0 12px}
+.hero .row{display:flex;gap:18px;font-size:13px;font-weight:600}
+.hero .row div span{display:block;font-size:17px;font-weight:800}
+.card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:12px}
+.card h3{font-size:15px;font-weight:700;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+.card h3 small{color:var(--mut);font-weight:600}
+.empty{color:var(--mut);text-align:center;padding:14px 4px;font-size:14px}
+.it{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.it:first-of-type{border-top:0}
+.em{width:40px;height:40px;border-radius:12px;background:var(--card2);display:grid;place-items:center;font-size:19px;flex:none}
+.it .t{flex:1;min-width:0}
+.it .t b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it .t small{color:var(--mut);font-size:12.5px}
+.amt{font-weight:700;white-space:nowrap}
+.neg{color:var(--ink)}.pos{color:var(--ok)}
+.pill{padding:7px 12px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap}
+.pill.go{background:var(--grad);color:#fff}
+.pill.done{background:rgba(45,212,191,.14);color:var(--ok)}
+.alert{display:flex;gap:10px;align-items:center;background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.3);color:#FDE68A;border-radius:14px;padding:12px 14px;margin-bottom:12px;font-size:14px;font-weight:600}
+.dn{display:flex;gap:16px;align-items:center}
+.dn svg{flex:none}
+.lg{flex:1;display:grid;gap:7px;font-size:13px}
+.lg div{display:flex;align-items:center;gap:8px}
+.lg i{width:10px;height:10px;border-radius:3px;flex:none}
+.lg span{flex:1;color:var(--mut)}
+.bar{height:8px;border-radius:99px;background:var(--card2);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--grad)}
+.bar i.over{background:var(--bad)}
+.day{color:var(--mut);font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin:16px 4px 6px}
+.dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 14px);width:min(528px,calc(100% - 24px));background:rgba(24,26,34,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:24px;display:flex;align-items:center;padding:6px;z-index:10}
+.dock button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:700;color:var(--mut);padding:7px 0;border-radius:16px}
+.dock button em{font-style:normal;font-size:19px;filter:grayscale(1);opacity:.7}
+.dock button.on{color:var(--ink)}.dock button.on em{filter:none;opacity:1}
+.dock .add{flex:none;width:56px;height:56px;margin:-26px 6px 0;border-radius:18px;background:var(--grad);color:#fff;font-size:30px;font-weight:400;box-shadow:0 10px 26px rgba(139,92,246,.45);display:grid;place-items:center}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.ov[hidden]{display:none}
+.sh{background:var(--card);width:100%;max-width:560px;border-radius:26px 26px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom) + 20px);max-height:92vh;overflow:auto;animation:up .22s ease}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sh h2{font-size:19px;margin-bottom:14px}
+.seg{display:flex;background:var(--card2);border-radius:14px;padding:4px;margin-bottom:14px}
+.seg button{flex:1;padding:10px;border-radius:11px;font-weight:700;color:var(--mut)}
+.seg button.on{background:var(--grad);color:#fff}
+.bigin{font-size:34px;font-weight:800;text-align:center;padding:14px;letter-spacing:-.5px}
+.lbl{color:var(--mut);font-size:12.5px;font-weight:700;margin:12px 2px 6px;text-transform:uppercase;letter-spacing:.4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:8px 12px;border-radius:999px;background:var(--card2);border:1px solid var(--line);font-size:13.5px;font-weight:600}
+.chip.on{background:rgba(139,92,246,.2);border-color:var(--a1)}
+.btn{display:block;width:100%;padding:15px;border-radius:15px;background:var(--grad);color:#fff;font-weight:800;font-size:16px;margin-top:16px}
+.btn.gh{background:var(--card2);color:var(--ink)}
+.btn.del{background:none;color:var(--bad);font-weight:700;margin-top:6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:var(--card2);border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-weight:600;z-index:30;font-size:14px}
+.by{text-align:center;color:var(--mut);font-size:12px;margin-top:18px}
+.by b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.bud{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.bud:first-of-type{border-top:0}
+.bud .t{flex:1}
+.bud input{width:96px;padding:9px 10px;text-align:right}
+</style>
+</head>
+<body>
+<header><div class="logo"><img src="icon.svg" alt=""><span>Expenzo</span></div><button class="ib" id="bSet" aria-label="Nastavenia">⚙️</button></header>
+<div class="mon"><button id="mPrev" aria-label="Predchádzajúci mesiac">‹</button><b id="mName"></b><button id="mNext" aria-label="Ďalší mesiac">›</button></div>
+<main id="view"></main>
+<p class="by">Expenzo <b>by Tvorio</b> · údaje sú iba v tomto zariadení</p>
+<nav class="dock">
+ <button data-v="home" class="on"><em>📊</em>Prehľad</button>
+ <button data-v="tx"><em>📋</em>Pohyby</button>
+ <button class="add" id="bAdd" aria-label="Pridať">+</button>
+ <button data-v="rec"><em>🔁</em>Platby</button>
+ <button data-v="bud"><em>🎯</em>Rozpočet</button>
+</nav>
+<div class="ov" id="ov" hidden><div class="sh" id="sh"></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const CE=[['byv','Bývanie','🏠','#8B5CF6'],['ene','Energie','⚡','#FBBF24'],['jed','Potraviny','🛒','#34D399'],['res','Reštaurácie','🍽️','#F97316'],['dop','Doprava a auto','🚗','#60A5FA'],['tel','Telefón a internet','📱','#22D3EE'],['pre','Predplatné','📺','#E879F9'],['poi','Poistky','🛡️','#A3E635'],['zdr','Zdravie','💊','#F43F5E'],['zab','Zábava','🎉','#F472B6'],['obl','Oblečenie','👕','#C084FC'],['spo','Šport','⚽','#4ADE80'],['dar','Darčeky','🎁','#FB923C'],['ine','Iné','📦','#94A3B8']];
+const CI=[['vyp','Výplata','💼','#2DD4BF'],['bon','Bonus','⭐','#FBBF24'],['pri','Iný príjem','💰','#34D399']];
+const cat=id=>CE.concat(CI).find(c=>c[0]===id)||CE.at(-1);
+const K='expenzo1';
+let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+S=Object.assign({tx:[],rec:[],bud:{}},S||{});
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){toast('Nepodarilo sa uložiť')}};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const now=new Date();let M=new Date(now.getFullYear(),now.getMonth(),1),V='home';
+const mk=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+const today=()=>{const d=new Date();return mk(d)+'-'+String(d.getDate()).padStart(2,'0')};
+const eur=(n,s)=>(s&&n>0?'+':'')+(Math.round(n*100)/100).toLocaleString('sk-SK',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+const esc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+const num=v=>{const n=parseFloat(String(v).replace(/\s/g,'').replace(',','.'));return isFinite(n)?Math.abs(n):0};
+const MN=['január','február','marec','apríl','máj','jún','júl','august','september','október','november','december'],MG=['januára','februára','marca','apríla','mája','júna','júla','augusta','septembra','októbra','novembra','decembra'],WD=['nedeľa','pondelok','utorok','streda','štvrtok','piatok','sobota'];
+const dim=d=>new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
+function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),1800)}
+const mTx=()=>S.tx.filter(t=>t.d.startsWith(mk(M)));
+function sums(){const tx=mTx();const inc=tx.filter(t=>t.t==='i').reduce((a,t)=>a+t.a,0),exp=tx.filter(t=>t.t==='e').reduce((a,t)=>a+t.a,0);
+ const due=S.rec.filter(r=>!(r.paid||{})[mk(M)]);return{inc,exp,left:inc-exp,due,dueSum:due.reduce((a,r)=>a+r.a,0),tx}}
+function byCat(tx){const m={};tx.filter(t=>t.t==='e').forEach(t=>m[t.c]=(m[t.c]||0)+t.a);return Object.entries(m).sort((a,b)=>b[1]-a[1])}
+function donut(rows,total){if(!total)return'';let a=0;const R=54,C=2*Math.PI*R;
+ return `<svg width="132" height="132" viewBox="0 0 132 132"><circle cx="66" cy="66" r="${R}" fill="none" stroke="#20232D" stroke-width="16"/>${rows.map(([c,v])=>{const l=v/total*C,s=`<circle cx="66" cy="66" r="${R}" fill="none" stroke="${cat(c)[3]}" stroke-width="16" stroke-dasharray="${Math.max(l-2,0.1)} ${C}" stroke-dashoffset="${-a}" transform="rotate(-90 66 66)"/>`;a+=l;return s}).join('')}<text x="66" y="62" text-anchor="middle" fill="#9097A6" font-size="11" font-weight="600">výdavky</text><text x="66" y="80" text-anchor="middle" fill="#F4F5F8" font-size="15" font-weight="800">${Math.round(total).toLocaleString('sk-SK')} €</text></svg>`}
+function dueDay(r){return Math.min(r.day,dim(M))}
+function itTx(t){const c=cat(t.c);return `<div class="it" data-tx="${t.id}"><div class="em">${c[2]}</div><div class="t"><b>${esc(t.n||c[1])}</b><small>${c[1]}${t.r?' · pravidelná platba':''}</small></div><div class="amt ${t.t==='i'?'pos':'neg'}">${t.t==='i'?'+':'−'}${eur(t.a)}</div></div>`}
+function itRec(r){const c=cat(r.c),p=(r.paid||{})[mk(M)],isNow=mk(M)===mk(now),late=!p&&isNow&&dueDay(r)<now.getDate();
+ return `<div class="it"><div class="em" data-rec="${r.id}">${c[2]}</div><div class="t" data-rec="${r.id}"><b>${esc(r.n)}</b><small>${eur(r.a)} · ${dueDay(r)}. v mesiaci${late?' · <span style="color:var(--bad)">po splatnosti</span>':''}</small></div>${p?`<button class="pill done" data-unpay="${r.id}">✓ Zaplatené</button>`:`<button class="pill go" data-pay="${r.id}">Zaplatiť</button>`}</div>`}
+function home(){const s=sums(),rows=byCat(s.tx),isNow=mk(M)===mk(now);
+ const soon=isNow?s.due.filter(r=>dueDay(r)-now.getDate()<=3).sort((a,b)=>dueDay(a)-dueDay(b)):[];
+ return (soon.length?`<div class="alert">🔔 <div>${soon.length===1?'Blíži sa splatnosť':'Blíži sa splatnosť '+soon.length+' platieb'}: ${soon.slice(0,3).map(r=>esc(r.n)+' ('+dueDay(r)+'.)').join(', ')}</div></div>`:'')+
+ `<div class="hero"><small>Zostáva tento mesiac</small><div class="big">${eur(s.left)}</div><div class="row"><div>Príjmy<span>${eur(s.inc)}</span></div><div>Výdavky<span>${eur(s.exp)}</span></div><div>Ešte zaplatiť<span>${eur(s.dueSum)}</span></div></div></div>`+
+ `<div class="card"><h3>Kam idú peniaze</h3>${rows.length?`<div class="dn">${donut(rows,s.exp)}<div class="lg">${rows.slice(0,6).map(([c,v])=>`<div><i style="background:${cat(c)[3]}"></i><span>${cat(c)[1]}</span><b>${Math.round(v/s.exp*100)} %</b></div>`).join('')}</div></div>`:'<p class="empty">Zatiaľ žiadne výdavky v tomto mesiaci. Pridaj prvý cez tlačidlo +.</p>'}</div>`+
+ `<div class="card"><h3>Pravidelné platby <small>${S.rec.length-s.due.length}/${S.rec.length} zaplatené</small></h3>${S.rec.length?S.rec.slice().sort((a,b)=>a.day-b.day).map(itRec).join(''):'<p class="empty">Pridaj nájom, energie, telefón či predplatné a appka ti pripomenie splatnosť.<br><br><button class="pill go" data-go="rec">Pridať platbu</button></p>'}</div>`+
+ `<div class="card"><h3>Posledné pohyby</h3>${s.tx.length?s.tx.slice().sort((a,b)=>b.d.localeCompare(a.d)||b.id.localeCompare(a.id)).slice(0,5).map(itTx).join(''):'<p class="empty">Žiadne pohyby.</p>'}</div>`}
+function txView(){const tx=mTx().sort((a,b)=>b.d.localeCompare(a.d)||b.id.localeCompare(a.id));if(!tx.length)return'<div class="card"><p class="empty">V tomto mesiaci zatiaľ nič. Ťukni na + a pridaj výdavok alebo príjem.</p></div>';
+ const g={};tx.forEach(t=>(g[t.d]=g[t.d]||[]).push(t));
+ return Object.entries(g).map(([d,a])=>{const dt=new Date(d+'T12:00');return `<p class="day">${WD[dt.getDay()]}, ${dt.getDate()}. ${MG[dt.getMonth()]}</p><div class="card" style="padding:6px 16px">${a.map(itTx).join('')}</div>`}).join('')}
+function recView(){const s=sums();return `<div class="card"><h3>Pravidelné platby <small>spolu ${eur(S.rec.reduce((a,r)=>a+r.a,0))}/mes.</small></h3>${S.rec.length?S.rec.slice().sort((a,b)=>a.day-b.day).map(itRec).join(''):'<p class="empty">Zatiaľ žiadne pravidelné platby.</p>'}</div><button class="btn" data-newrec>+ Pridať pravidelnú platbu</button>${S.rec.length?`<p class="by" style="margin-top:10px">Ťukni na platbu a môžeš ju upraviť. Zostáva zaplatiť: <b>${eur(s.dueSum)}</b></p>`:''}`}
+function budView(){const sp={};mTx().filter(t=>t.t==='e').forEach(t=>sp[t.c]=(sp[t.c]||0)+t.a);
+ const set=CE.filter(c=>S.bud[c[0]]),tot=set.reduce((a,c)=>a+S.bud[c[0]],0),used=set.reduce((a,c)=>a+(sp[c[0]]||0),0);
+ return (set.length?`<div class="card"><h3>Tento mesiac <small>${eur(used)} z ${eur(tot)}</small></h3>${set.map(c=>{const l=S.bud[c[0]],u=sp[c[0]]||0,p=Math.min(100,u/l*100);return `<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:14px"><span>${c[2]} ${c[1]}</span><b style="color:${u>l?'var(--bad)':'var(--ink)'}">${eur(u)} / ${eur(l)}</b></div><div class="bar"><i class="${u>l?'over':''}" style="width:${p}%"></i></div>${u>l?`<small style="color:var(--bad)">Prekročené o ${eur(u-l)}</small>`:`<small style="color:var(--mut)">Zostáva ${eur(l-u)}</small>`}</div>`}).join('')}</div>`:'')+
+ `<div class="card"><h3>Mesačné limity <small>nechaj prázdne = bez limitu</small></h3>${CE.map(c=>`<div class="bud"><div class="em">${c[2]}</div><div class="t">${c[1]}</div><input inputmode="decimal" placeholder="—" data-bud="${c[0]}" value="${S.bud[c[0]]||''}"></div>`).join('')}</div>`}
+function render(){$('mName').textContent=MN[M.getMonth()]+' '+M.getFullYear();
+ $('view').innerHTML=V==='home'?home():V==='tx'?txView():V==='rec'?recView():budView();document.querySelectorAll('.dock [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===V))}
+function open(h){$('sh').innerHTML=h;$('ov').hidden=false}
+function close(){$('ov').hidden=true}
+$('ov').onclick=e=>{if(e.target.id==='ov')close()};
+function chips(list,sel,attr){return `<div class="chips">${list.map(c=>`<button type="button" class="chip${c[0]===sel?' on':''}" data-${attr}="${c[0]}">${c[2]} ${c[1]}</button>`).join('')}</div>`}
+function txForm(t){t=t||{t:'e',c:'jed',d:mk(M)===mk(now)?today():mk(M)+'-01',a:'',n:''};let ty=t.t,c=t.c;
+ const draw=()=>{open(`<h2>${t.id?'Upraviť pohyb':'Nový pohyb'}</h2><div class="seg"><button data-ty="e" class="${ty==='e'?'on':''}">Výdavok</button><button data-ty="i" class="${ty==='i'?'on':''}">Príjem</button></div>
+ <input class="bigin" id="fA" inputmode="decimal" placeholder="0,00 €" value="${t.a?String(t.a).replace('.',','):''}"><p class="lbl">Kategória</p>${chips(ty==='e'?CE:CI,c,'c')}
+ <div class="two"><div><p class="lbl">Dátum</p><input type="date" id="fD" value="${t.d}"></div><div><p class="lbl">Poznámka</p><input id="fN" placeholder="napr. Lidl" value="${esc(t.n||'')}" maxlength="40"></div></div>
+ <button class="btn" id="fS">Uložiť</button>${t.id?'<button class="btn del" id="fX">Vymazať</button>':''}`);
+  $('sh').querySelectorAll('[data-ty]').forEach(b=>b.onclick=()=>{t.a=$('fA').value;t.d=$('fD').value;t.n=$('fN').value;ty=b.dataset.ty;c=ty==='e'?'jed':'vyp';draw()});
+  $('sh').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{c=b.dataset.c;$('sh').querySelectorAll('[data-c]').forEach(x=>x.classList.toggle('on',x===b))});
+  if(!t.id)setTimeout(()=>$('fA').focus(),250);
+  $('fS').onclick=()=>{const a=num($('fA').value);if(!a){$('fA').focus();return toast('Zadaj sumu')}const d=$('fD').value||today();
+   if(t.id)Object.assign(S.tx.find(x=>x.id===t.id),{t:ty,c,a,d,n:$('fN').value.trim()});else S.tx.push({id:uid(),t:ty,c,a,d,n:$('fN').value.trim()});save();close();render();toast('Uložené')};
+  const x=$('fX');if(x)x.onclick=()=>{if(!x.dataset.ok){x.dataset.ok=1;x.textContent='Naozaj vymazať? Ťukni znova';return}const o=S.tx.find(z=>z.id===t.id);if(o&&o.r){const r=S.rec.find(z=>z.id===o.r);if(r&&r.paid)for(const k in r.paid)if(r.paid[k]===o.id)delete r.paid[k]}S.tx=S.tx.filter(z=>z.id!==t.id);save();close();render()}};draw()}
+function recForm(r){r=r||{n:'',a:'',day:Math.min(now.getDate(),28),c:'byv'};let c=r.c;
+ open(`<h2>${r.id?'Upraviť platbu':'Nová pravidelná platba'}</h2><p class="lbl">Názov</p><input id="rN" placeholder="napr. Nájom, Netflix, Elektrina" value="${esc(r.n)}" maxlength="30">
+ <div class="two"><div><p class="lbl">Suma mesačne</p><input id="rA" inputmode="decimal" placeholder="0,00 €" value="${r.a?String(r.a).replace('.',','):''}"></div><div><p class="lbl">Deň splatnosti</p><input id="rD" type="number" min="1" max="31" value="${r.day}"></div></div>
+ <p class="lbl">Kategória</p>${chips(CE,c,'c')}<button class="btn" id="rS">Uložiť</button>${r.id?'<button class="btn del" id="rX">Vymazať platbu</button>':''}`);
+ $('sh').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{c=b.dataset.c;$('sh').querySelectorAll('[data-c]').forEach(x=>x.classList.toggle('on',x===b))});
+ $('rS').onclick=()=>{const n=$('rN').value.trim(),a=num($('rA').value),day=Math.max(1,Math.min(31,parseInt($('rD').value)||1));if(!n)return $('rN').focus();if(!a)return $('rA').focus();
+  if(r.id)Object.assign(S.rec.find(x=>x.id===r.id),{n,a,day,c});else S.rec.push({id:uid(),n,a,day,c,paid:{}});save();close();render();toast('Uložené')};
+ const x=$('rX');if(x)x.onclick=()=>{if(!x.dataset.ok){x.dataset.ok=1;x.textContent='Naozaj vymazať? Ťukni znova';return}S.rec=S.rec.filter(z=>z.id!==r.id);save();close();render()}}
+function pay(id){const r=S.rec.find(x=>x.id===id);if(!r)return;const k=mk(M),d=k+'-'+String(dueDay(r)).padStart(2,'0');const t={id:uid(),t:'e',c:r.c,a:r.a,d:k===mk(now)?today():d,n:r.n,r:r.id};S.tx.push(t);r.paid=r.paid||{};r.paid[k]=t.id;save();render();toast('Zaplatené ✓')}
+function unpay(id){const r=S.rec.find(x=>x.id===id);if(!r)return;const k=mk(M),tid=(r.paid||{})[k];S.tx=S.tx.filter(t=>t.id!==tid);delete r.paid[k];save();render()}
+function settings(){open(`<h2>Nastavenia</h2><p style="color:var(--mut);font-size:14px">Všetky údaje sú uložené iba v tomto zariadení. Zálohu si môžeš stiahnuť a nahrať do iného telefónu.</p>
+ <button class="btn gh" id="sExp">⬇️ Stiahnuť zálohu</button><button class="btn gh" id="sImp">⬆️ Nahrať zálohu</button><input type="file" id="sFile" accept="application/json" hidden>
+ <button class="btn del" id="sDel">Vymazať všetky údaje</button><button class="btn gh" id="sX">Zavrieť</button>`);
+ $('sX').onclick=close;$('sExp').onclick=()=>{const b=new Blob([JSON.stringify(S)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='expenzo-zaloha-'+today()+'.json';a.click()};
+ $('sImp').onclick=()=>$('sFile').click();$('sFile').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const d=JSON.parse(t);if(!Array.isArray(d.tx))throw 0;S=Object.assign({tx:[],rec:[],bud:{}},d);save();close();render();toast('Záloha nahratá')}).catch(()=>toast('Súbor nie je záloha Expenzo'))};
+ const x=$('sDel');x.onclick=()=>{if(!x.dataset.ok){x.dataset.ok=1;x.textContent='Naozaj vymazať všetko? Ťukni znova';return}S={tx:[],rec:[],bud:{}};save();close();render()}}
+document.addEventListener('click',e=>{const q=s=>e.target.closest(s);let b;
+ if(b=q('.dock [data-v]')){V=b.dataset.v;render();scrollTo(0,0)}
+ else if(b=q('[data-pay]'))pay(b.dataset.pay);else if(b=q('[data-unpay]'))unpay(b.dataset.unpay);
+ else if(b=q('[data-rec]'))recForm(S.rec.find(r=>r.id===b.dataset.rec));
+ else if(b=q('[data-tx]'))txForm(Object.assign({},S.tx.find(t=>t.id===b.dataset.tx)));
+ else if(q('[data-newrec]'))recForm();else if(b=q('[data-go]')){V=b.dataset.go;render();recForm()}});
+document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.bud;if(!k)return;const v=num(e.target.value);if(v)S.bud[k]=v;else delete S.bud[k];save();render()});
+$('bAdd').onclick=()=>txForm();$('bSet').onclick=settings;
+$('mPrev').onclick=()=>{M=new Date(M.getFullYear(),M.getMonth()-1,1);render()};$('mNext').onclick=()=>{M=new Date(M.getFullYear(),M.getMonth()+1,1);render()};
+render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+window.__ex={get S(){return S}};
+</script>
+</body>
+</html>
