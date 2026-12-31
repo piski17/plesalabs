@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#F5F3EE">
-<title>Ukončio – výpoveď zmluvy za 2 minúty</title>
+<title>Vypovedz – výpoveď zmluvy za 2 minúty</title>
 <meta name="description" content="Vypovedz zmluvu s operátorom, energiami, poisťovňou alebo fitkom za 2 minúty. Správne napísaná výpoveď s adresou firmy, zadarmo do PDF.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -97,11 +97,11 @@ footer{color:var(--m);font-size:12.5px;padding:18px 0 calc(28px + env(safe-area-
 </head>
 <body>
 <header><div class="wrap">
-  <div class="logo">✂</div><div class="brand">Ukonč<i>io</i></div><div class="sp"></div>
+  <div class="logo">✂</div><div class="brand">Vypoved<i>z</i></div><div class="sp"></div>
   <button class="back hide" id="bBack">← Späť</button>
 </div></header>
 <main class="wrap" id="app"></main>
-<footer class="wrap">Ukončio pripraví text výpovede podľa bežných vzorov. Nie je to právna služba. Pred odoslaním si skontroluj podmienky vo svojej zmluve a adresu firmy (býva na faktúre). Údaje, ktoré vyplníš, ostávajú iba v tvojom zariadení.</footer>
+<footer class="wrap">Vypovedz pripraví text výpovede podľa bežných vzorov. Nie je to právna služba. Pred odoslaním si skontroluj podmienky vo svojej zmluve a adresu firmy (býva na faktúre). Údaje, ktoré vyplníš, ostávajú iba v tvojom zariadení.</footer>
 <div id="print"></div>
 <div class="toast" id="toast"></div>
 <script src="data.js"></script>
@@ -109,7 +109,7 @@ footer{color:var(--m);font-size:12.5px;padding:18px 0 calc(28px + env(safe-area-
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-let me; try { me = JSON.parse(localStorage.getItem('ukoncio1')) || {}; } catch(e){ me = {}; }
+let me; try { me = JSON.parse(localStorage.getItem('vypovedz1')) || {}; } catch(e){ me = {}; }
 let st = {v:'home', q:'', cat:'', f:null, d:{}};
 const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2000); };
 const fmtD = s => { if (!s) return ''; const [y, m, d] = s.split('-'); return `${+d}. ${+m}. ${y}`; };
@@ -229,7 +229,7 @@ document.addEventListener('click', e => {
     const miss = [!d.fn && 'názov firmy', !d.fa && 'adresu firmy', !d.n && 'tvoje meno', !d.a && 'tvoju adresu', !d.id && 'číslo zmluvy'].filter(Boolean);
     if (miss.length) return toast('Doplň ' + miss.join(', '));
     if (d.w === 'datum' && !d.dt) return toast('Zadaj dátum ukončenia');
-    if (d.s){ me = {n:d.n, a:d.a, b:d.b, m:d.m}; localStorage.setItem('ukoncio1', JSON.stringify(me)); } else localStorage.removeItem('ukoncio1');
+    if (d.s){ me = {n:d.n, a:d.a, b:d.b, m:d.m}; localStorage.setItem('vypovedz1', JSON.stringify(me)); } else localStorage.removeItem('vypovedz1');
     go('done');
   }
   else if (a === 'print'){ $('#print').textContent = letter(); window.print(); }
