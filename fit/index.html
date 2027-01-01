@@ -1353,7 +1353,7 @@ document.addEventListener('click', e => {
     const l = logFor(cur, true); l.d = l.d || {}; const id = b.dataset.id, cnt = +b.dataset.cnt;
     const n = Math.min(cnt, (l.d[id] || 0) + 1); l.d[id] = n; save(); rerender();
     if (n < cnt){ startTimer(+b.dataset.rest, 'Séria ' + n + ' z ' + cnt + ' hotová · pauza'); toast('Séria ' + n + ' z ' + cnt + ' hotová'); }
-    else { startTimer(b.dataset.core ? 60 : 180, b.dataset.core ? 'Cvik splnený · pauza pred ďalším' : 'Cvik splnený · pauza 2–3 min pred ďalším cvikom'); toast('Cvik splnený!'); }
+    else { startTimer(b.dataset.core ? 120 : 180, b.dataset.core ? 'Cvik splnený · pauza 2 min pred ďalším cvikom' : 'Cvik splnený · pauza 2–3 min pred ďalším cvikom'); toast('Cvik splnený!'); }
   }
   else if (a === 'unset'){ const l = logFor(cur, true); l.d = l.d || {}; const id = b.dataset.id; l.d[id] = Math.max(0, (l.d[id] || 0) - 1); save(); rerender(); }
   else if (a === 'ok'){
