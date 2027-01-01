@@ -1307,7 +1307,7 @@ let lastPip = 0;
 let tLbl = 'Pauza';
 function startTimer(sec, lbl){
   tLbl = lbl || 'Pauza';
-  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch(e){}
+  try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch(e){}
   try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume && actx.resume(); const b = actx.createBuffer(1, 1, 22050), src = actx.createBufferSource(); src.buffer = b; src.connect(actx.destination); src.start(0); } catch(e){}
   lastPip = 0;
   tEnd = Date.now() + sec * 1000; $('#timer').classList.add('show'); $('#timer').classList.remove('end'); tick();
