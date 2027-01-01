@@ -406,7 +406,7 @@ async function readGist(id){
   const txt = f.truncated ? await (await fetch(f.raw_url, {cache:'no-store'})).text() : f.content;
   return JSON.parse(txt);
 }
-function applyRemote(d){ S = Object.assign(fresh(), d); S.goals = Object.assign(fresh().goals, S.goals || {}); migrateKcal(); migrateBA(); save(true); rerender(); }
+function applyRemote(d){ S = Object.assign(fresh(), d); S.goals = Object.assign(fresh().goals, S.goals || {}); migrateKcal(); migrateBA(); migrateBA2(); save(true); rerender(); }
 async function pullNow(force){
   if (!SY.gist) return false;
   try {
@@ -1225,6 +1225,16 @@ function migrateBA(){
   if (r){ r.doseR = '1,5g'; S.supps.push({id:'ba2r', n:r.n, doseT:'', doseF:'', doseR:'1,5g - 2g', wT:'', wF:'', wR:'kedykoľvek', note:'s iným jedlom neskôr, s 300ml vody'}); }
   try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){}
 }
+// jednorazovo (2027-01-01, Michal): beta-alanín rovnako vo všetkých dňoch, každá dávka 1,5g - 2g
+function migrateBA2(){
+  if (S.baSame) return;
+  S.baSame = 1;
+  S.supps.map(normSupp).filter(x => norm(x.n).includes('beta')).forEach(x => {
+    ['doseT','doseF','doseR'].forEach(k => { if (String(x[k] || '').trim()) x[k] = '1,5g - 2g'; });
+    if (x.note === 's jedlom') x.note = 's jedlom s 250ml - 300ml vody';
+  });
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){}
+}
 function migrateKcal(){
   if (S.kcalNoEx) return;
   S.kcalNoEx = 1;
@@ -1458,14 +1468,14 @@ document.addEventListener('change', e => {
   if (e.target.id === 'portion') portion = num(e.target.value) || 1;
   if (e.target.id === 'imp' && e.target.files[0]){
     const r = new FileReader();
-    r.onload = () => { try { const d = JSON.parse(r.result); if (!d || !d.goals) throw 0; S = Object.assign(fresh(), d); migrateKcal(); migrateBA(); save(); closeModal(); rerender(); toast('Záloha obnovená'); } catch(err){ toast('Toto nie je platná záloha'); } };
+    r.onload = () => { try { const d = JSON.parse(r.result); if (!d || !d.goals) throw 0; S = Object.assign(fresh(), d); migrateKcal(); migrateBA(); migrateBA2(); save(); closeModal(); rerender(); toast('Záloha obnovená'); } catch(err){ toast('Toto nie je platná záloha'); } };
     r.readAsText(e.target.files[0]);
   }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input.tgi, input.fx')) e.target.blur(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden){ if (tEnd) tick(); pullNow(); } else if (SY.gist && dirty){ clearTimeout(pushT); pushNow(); } });
 
-migrateKcal(); migrateBA(); render(); setHH(); pullNow();
+migrateKcal(); migrateBA(); migrateBA2(); render(); setHH(); pullNow();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
