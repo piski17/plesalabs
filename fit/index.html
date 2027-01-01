@@ -458,7 +458,7 @@ const todayKey = () => key(new Date());
 const kShort = k => { const d = parseKey(k); return d.getDate() + '. ' + (d.getMonth()+1) + '.'; };
 const sets = s => parseInt(s, 10) || 3;
 const topRange = s => { const m = s.match(/(\d+)\s*–\s*(\d+)/); return m ? +m[2] : (parseInt(s.split('×')[1]) || 0); };
-const restSec = s => { const m = s.match(/(\d+)(?:–(\d+))?/); if (!m) return 60; const v = +(m[2] || m[1]); return /min/.test(s) ? v * 60 : v; };
+const restSec = s => { const m = s.match(/(\d+)(?:–(\d+))?/); if (!m) return 60; const v = +m[1]; return /min/.test(s) ? v * 60 : v; };
 const ICON = {
   ok:'<svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
