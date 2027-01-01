@@ -380,9 +380,8 @@ function fresh(){
 let S;
 try { S = JSON.parse(localStorage.getItem(KEY)) || fresh(); } catch(e){ S = fresh(); }
 S = Object.assign(fresh(), S); S.goals = Object.assign(fresh().goals, S.goals||{});
-/* kto používa appku: Michal (má už uložené údaje) alebo nový návštevník (sprievodca) */
-let HAD = false; try { HAD = !!localStorage.getItem(KEY); } catch(e){}
-if (!S.mode && HAD) { S.mode = 'owner'; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+/* appka je iba pre Michala: vždy jeho plán, bez sprievodcu */
+if (S.mode !== 'owner') { S.mode = 'owner'; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
 function save(fromSync){
   if (!fromSync){ S.upd = Date.now(); schedulePush(); }
   try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){ toast('Nepodarilo sa uložiť'); }
@@ -1441,7 +1440,6 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
 document.addEventListener('visibilitychange', () => { if (!document.hidden){ if (tEnd) tick(); pullNow(); } else if (SY.gist && dirty){ clearTimeout(pushT); pushNow(); } });
 
 render(); setHH(); pullNow();
-if (!S.mode) openWizard();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
