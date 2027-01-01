@@ -406,7 +406,7 @@ async function readGist(id){
   const txt = f.truncated ? await (await fetch(f.raw_url, {cache:'no-store'})).text() : f.content;
   return JSON.parse(txt);
 }
-function applyRemote(d){ S = Object.assign(fresh(), d); S.goals = Object.assign(fresh().goals, S.goals || {}); migrateKcal(); save(true); rerender(); }
+function applyRemote(d){ S = Object.assign(fresh(), d); S.goals = Object.assign(fresh().goals, S.goals || {}); migrateKcal(); migrateBA(); save(true); rerender(); }
 async function pullNow(force){
   if (!SY.gist) return false;
   try {
@@ -1212,6 +1212,18 @@ const GOALS = {gain:['Nabrať svaly',300,0.35], rys:['Rysovať postavu',-300,-0.
 // aktivita BEZ cvičenia a športu: tie sa pripočítajú až po zapísaní (wkKcal, S.act)
 const ACT = [['Sedavá práca, málo chodím',1.25],['Sedavá práca, bežne chodím',1.35],['Práca v pohybe',1.5],['Fyzicky náročná práca',1.7]];
 // jednorazovo: ciele z čias, keď boli tréningy v aktivite, prepočítať na deň bez cvičenia
+// jednorazovo (2027-01-01, Michal): beta-alanín 3g - 4g naraz rozdeliť na dve dávky v cvičenie a voľný deň
+function migrateBA(){
+  if (S.baSplit) return;
+  S.baSplit = 1;
+  const is34 = v => /^3\s*g?\s*[-–]\s*4\s*g$/i.test(String(v || '').trim());
+  const ba = S.supps.map(normSupp).filter(x => norm(x.n).includes('beta'));
+  const t = ba.find(x => is34(x.doseT) && whenOf(x, 't') === 'pred výkonom');
+  if (t){ t.doseT = '1,5g'; S.supps.push({id:'ba2t', n:t.n, doseT:'1,5g - 2g', doseF:'', doseR:'', wT:'zvyšok dňa', wF:'', wR:'', note:'s jedlom'}); }
+  const r = ba.find(x => is34(x.doseR));
+  if (r){ r.doseR = '1,5g'; S.supps.push({id:'ba2r', n:r.n, doseT:'', doseF:'', doseR:'1,5g - 2g', wT:'', wF:'', wR:'kedykoľvek', note:'s iným jedlom neskôr, s 300ml vody'}); }
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){}
+}
 function migrateKcal(){
   if (S.kcalNoEx) return;
   S.kcalNoEx = 1;
@@ -1445,14 +1457,14 @@ document.addEventListener('change', e => {
   if (e.target.id === 'portion') portion = num(e.target.value) || 1;
   if (e.target.id === 'imp' && e.target.files[0]){
     const r = new FileReader();
-    r.onload = () => { try { const d = JSON.parse(r.result); if (!d || !d.goals) throw 0; S = Object.assign(fresh(), d); migrateKcal(); save(); closeModal(); rerender(); toast('Záloha obnovená'); } catch(err){ toast('Toto nie je platná záloha'); } };
+    r.onload = () => { try { const d = JSON.parse(r.result); if (!d || !d.goals) throw 0; S = Object.assign(fresh(), d); migrateKcal(); migrateBA(); save(); closeModal(); rerender(); toast('Záloha obnovená'); } catch(err){ toast('Toto nie je platná záloha'); } };
     r.readAsText(e.target.files[0]);
   }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input.tgi, input.fx')) e.target.blur(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden){ if (tEnd) tick(); pullNow(); } else if (SY.gist && dirty){ clearTimeout(pushT); pushNow(); } });
 
-migrateKcal(); render(); setHH(); pullNow();
+migrateKcal(); migrateBA(); render(); setHH(); pullNow();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
