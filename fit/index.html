@@ -1214,12 +1214,13 @@ const ACT = [['Sedavá práca, málo chodím',1.25],['Sedavá práca, bežne cho
 // jednorazovo: ciele z čias, keď boli tréningy v aktivite, prepočítať na deň bez cvičenia
 // jednorazovo (2027-01-01, Michal): beta-alanín 3g - 4g naraz rozdeliť na dve dávky v cvičenie a voľný deň
 function migrateBA(){
+  const b2 = S.supps.find(x => x.id === 'ba2t'); if (b2 && b2.note === 's jedlom'){ b2.note = 's jedlom s 250ml - 300ml vody'; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
   if (S.baSplit) return;
   S.baSplit = 1;
   const is34 = v => /^3\s*g?\s*[-–]\s*4\s*g$/i.test(String(v || '').trim());
   const ba = S.supps.map(normSupp).filter(x => norm(x.n).includes('beta'));
   const t = ba.find(x => is34(x.doseT) && whenOf(x, 't') === 'pred výkonom');
-  if (t){ t.doseT = '1,5g'; S.supps.push({id:'ba2t', n:t.n, doseT:'1,5g - 2g', doseF:'', doseR:'', wT:'zvyšok dňa', wF:'', wR:'', note:'s jedlom'}); }
+  if (t){ t.doseT = '1,5g'; S.supps.push({id:'ba2t', n:t.n, doseT:'1,5g - 2g', doseF:'', doseR:'', wT:'zvyšok dňa', wF:'', wR:'', note:'s jedlom s 250ml - 300ml vody'}); }
   const r = ba.find(x => is34(x.doseR));
   if (r){ r.doseR = '1,5g'; S.supps.push({id:'ba2r', n:r.n, doseT:'', doseF:'', doseR:'1,5g - 2g', wT:'', wF:'', wR:'kedykoľvek', note:'s iným jedlom neskôr, s 300ml vody'}); }
   try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){}
