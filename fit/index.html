@@ -406,7 +406,7 @@ async function readGist(id){
   const txt = f.truncated ? await (await fetch(f.raw_url, {cache:'no-store'})).text() : f.content;
   return JSON.parse(txt);
 }
-function applyRemote(d){ S = Object.assign(fresh(), d); S.goals = Object.assign(fresh().goals, S.goals || {}); save(true); rerender(); }
+function applyRemote(d){ S = Object.assign(fresh(), d); S.goals = Object.assign(fresh().goals, S.goals || {}); migrateKcal(); save(true); rerender(); }
 async function pullNow(force){
   if (!SY.gist) return false;
   try {
@@ -678,11 +678,18 @@ function mealPlanHtml(){
   return h;
 }
 /* ---------- Strava ---------- */
-const SPORTS = [['Futbal',7],['Beh (ľahký)',8],['Beh (rýchly)',10],['Chôdza svižná',4.3],['Turistika',6],['Bicykel',6.8],['Plávanie',6],['Basketbal',6.5],['Tenis',7.3],['Volejbal',4],['Hokej / korčuľovanie',7],['Bedminton',5.5],['Squash',7.3],['Stolný tenis',4],['Lyžovanie',7],['Posilňovanie navyše',5],['Iný šport (stredná záťaž)',5],['Iný šport (vysoká záťaž)',8]];
+const SPORTS = [['Futbal',7],['Beh (ľahký)',8],['Beh (rýchly)',10],['Chôdza svižná',4.3],['Turistika',6],['Bicykel',6.8],['Plávanie',6],['Basketbal',6.5],['Tenis',7.3],['Volejbal',4],['Hokej / korčuľovanie',7],['Bedminton',5.5],['Squash',7.3],['Stolný tenis',4],['Lyžovanie',7],['Posilňovanie',5],['Beh + chôdza',6.5],['Iný šport (stredná záťaž)',5],['Iný šport (vysoká záťaž)',8]];
 let sportSel = 0;
 function curWeight(k){ const ks = Object.keys(S.weight).filter(x => x <= k).sort(); return ks.length ? S.weight[ks[ks.length-1]] : S.goals.start; }
-function baseGoal(k){ return workoutFor(k) === 'beh' ? S.goals.kcalRun : S.goals.kcal; }
-function actKcal(k){ return (S.act && S.act[k] || []).reduce((a, x) => a + x.kcal, 0); }
+function baseGoal(k){ return S.goals.kcal; }
+// tréning z plánu: kalórie až keď je označený ako hotový (čas zo stopiek, inak 60 min, beh 45 min)
+function wkInfo(k){
+  const l = S.wk[k]; if (!l || !l.done) return null;
+  const w = l.w || workoutFor(k), run = w === 'beh';
+  const min = Math.min(180, l.t0 && l.t1 ? Math.max(1, Math.round((l.t1 - l.t0) / 60000)) : (run ? 45 : 60));
+  return {s:run ? 'Beh z plánu' : 'Tréning z plánu', min, kcal:Math.round(((run ? 6.5 : 5) - 1) * curWeight(k) * min / 60 / 10) * 10};
+}
+function actKcal(k){ const w = wkInfo(k); return (S.act && S.act[k] || []).reduce((a, x) => a + x.kcal, 0) + (w ? w.kcal : 0); }
 function kcalGoal(k){ return baseGoal(k) + actKcal(k); }
 function renderStrava(){
   const list = S.food[cur] || [];
@@ -690,10 +697,10 @@ function renderStrava(){
   const G = S.goals, kg = kcalGoal(cur);
   const left = kg - t.kcal;
   const mb = (lbl, v, g) => `<div><b>${fmt(v)} <span class="muted small" style="font-weight:500">/ ${g} g</span></b><div class="bar ${v>g*1.1?'over':''}"><i style="width:${Math.min(100, g ? v/g*100 : 0)}%"></i></div><span class="muted" style="font-size:12px">${lbl}</span></div>`;
-  let h = `<div class="card"><div class="row" style="align-items:flex-end;justify-content:space-between"><div style="flex:none"><div class="big">${fmt(t.kcal)}</div><span class="muted small">z ${fmt(kg)} kcal${actKcal(cur)?' (vrátane športu)':baseGoal(cur)!==G.kcal?' (deň behu)':''}</span></div><div style="flex:none;text-align:right"><b style="font-size:18px;color:${left<0?'var(--warn)':'var(--c)'}">${fmt(Math.abs(left))}</b><br><span class="muted small">${left<0?'kcal navyše':'kcal zostáva'}</span></div></div><div class="bar ${t.kcal>kg*1.1?'over':''}" style="margin-top:12px;height:11px"><i style="width:${Math.min(100, t.kcal/kg*100)}%"></i></div><div class="macros">${mb('Bielkoviny', t.p, G.p)}${mb('Tuky', t.f, G.f)}${mb('Sacharidy', t.c, G.c)}</div><div class="muted small" style="margin-top:10px">Vláknina <b style="color:var(--t)">${fmt(t.v)} g</b> / odporúčané 30 g</div></div>`;
+  let h = `<div class="card"><div class="row" style="align-items:flex-end;justify-content:space-between"><div style="flex:none"><div class="big">${fmt(t.kcal)}</div><span class="muted small">z ${fmt(kg)} kcal${actKcal(cur)?' (vrátane pohybu)':''}</span></div><div style="flex:none;text-align:right"><b style="font-size:18px;color:${left<0?'var(--warn)':'var(--c)'}">${fmt(Math.abs(left))}</b><br><span class="muted small">${left<0?'kcal navyše':'kcal zostáva'}</span></div></div><div class="bar ${t.kcal>kg*1.1?'over':''}" style="margin-top:12px;height:11px"><i style="width:${Math.min(100, t.kcal/kg*100)}%"></i></div><div class="macros">${mb('Bielkoviny', t.p, G.p)}${mb('Tuky', t.f, G.f)}${mb('Sacharidy', t.c, Math.round(G.c + actKcal(cur) / 4))}</div><div class="muted small" style="margin-top:10px">Vláknina <b style="color:var(--t)">${fmt(t.v)} g</b> / odporúčané 30 g</div></div>`;
   h += `<button class="btn" style="margin-bottom:10px" data-act="scan"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10 8v8M13 8v8M16 8v8"/></svg>Naskenovať čiarový kód</button>`;
-  const acts = (S.act && S.act[cur]) || [];
-  h += `<h2>Šport navyše</h2><div class="card">${acts.length ? '<div class="list" style="margin-bottom:10px">' + acts.map((x, i) => `<div class="it"><div class="tx"><b>${esc(x.s)} · ${fmt(x.min)} min</b><small>+${fmt(x.kcal)} kcal k cieľu</small></div><button class="x" data-act="delact" data-i="${i}" aria-label="Zmazať">${ICON.x}</button></div>`).join('') + '</div>' : '<p class="muted small" style="margin:0 0 10px;line-height:1.5">Hral si futbal alebo si robil iný šport mimo plánu? Zapíš ho a appka ti pripočíta kalórie k dnešnému cieľu.</p>'}
+  const acts = (S.act && S.act[cur]) || [], wi = wkInfo(cur);
+  h += `<h2>Cvičenie a šport</h2><div class="card">${wi ? `<div class="list" style="margin-bottom:${acts.length?0:10}px"><div class="it"><div class="tx"><b>${wi.s} · ${fmt(wi.min)} min</b><small>+${fmt(wi.kcal)} kcal k cieľu · z tréningu vo Fitiu</small></div></div></div>` : ''}${acts.length ? '<div class="list" style="margin-bottom:10px">' + acts.map((x, i) => `<div class="it"><div class="tx"><b>${esc(x.s)} · ${fmt(x.min)} min</b><small>+${fmt(x.kcal)} kcal k cieľu</small></div><button class="x" data-act="delact" data-i="${i}" aria-label="Zmazať">${ICON.x}</button></div>`).join('') + '</div>' : (wi ? '' : '<p class="muted small" style="margin:0 0 10px;line-height:1.5">Cieľ kalórií je na deň bez cvičenia. Tréning z plánu sa pripočíta sám, keď ho v záložke Tréning ukončíš alebo označíš ako hotový. Futbal, beh a iný šport zapíš tu.</p>')}
   <div class="row"><select class="f" id="asp" style="flex:2;text-align:left;text-align-last:left">${SPORTS.map((x, i) => `<option value="${i}" ${i==sportSel?'selected':''}>${x[0]}</option>`).join('')}</select><input class="f" id="amin" inputmode="numeric" placeholder="min" style="flex:1"></div>
   <button class="btn sec" style="margin-top:8px" data-act="addact">Pridať šport</button></div>`;
   const wv = S.water[cur] || 0;
@@ -1208,7 +1215,17 @@ function chart(){
 /* ---------- Nastavenia ---------- */
 /* ---------- Kalkulačka cieľa ---------- */
 const GOALS = {gain:['Nabrať svaly',300,0.35], rys:['Rysovať postavu',-300,-0.3], cut:['Schudnúť',-500,-0.5]};
-const ACT = [['Sedavá práca, cvičím 3–4× týždenne',1.45],['Sedavá práca, cvičím 5× týždenne a viac',1.55],['Práca v pohybe, cvičím 3–5× týždenne',1.65],['Fyzicky náročná práca a k tomu cvičím',1.8]];
+// aktivita BEZ cvičenia a športu: tie sa pripočítajú až po zapísaní (wkKcal, S.act)
+const ACT = [['Sedavá práca, málo chodím',1.25],['Sedavá práca, bežne chodím',1.35],['Práca v pohybe',1.5],['Fyzicky náročná práca',1.7]];
+// jednorazovo: ciele z čias, keď boli tréningy v aktivite, prepočítať na deň bez cvičenia
+function migrateKcal(){
+  if (S.kcalNoEx) return;
+  S.kcalNoEx = 1;
+  const r = S.prof ? calcFrom(Object.assign({}, S.prof, {w:curWeight(todayKey())})) : null;
+  if (r && r.kcal){ S.prof = r.P; applyGoals(r, false); }
+  else { S.goals.kcal = Math.max(1200, Math.round((S.goals.kcal - 350) / 50) * 50); S.goals.c = Math.max(50, Math.round(S.goals.c - 85)); }
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){}
+}
 function calcHtml(){
   const lw = curWeight(todayKey() > cur ? todayKey() : cur);
   const P = S.prof ? Object.assign({}, S.prof, {w:lw}) : {goal:'gain', sex:'m', age:'', h:'', w:lw, tw:S.goals.target, act:1};
@@ -1243,7 +1260,7 @@ function calcRender(){
   const wrong = r.P.tw && r.weeks == null && r.P.tw !== r.P.w;
   el.innerHTML = `<div class="card" style="background:var(--card2)"><div class="row" style="align-items:flex-end;justify-content:space-between"><div style="flex:none"><div class="big grad">${fmt(r.kcal)}</div><span class="muted small">kcal denne</span></div><div style="flex:none;text-align:right" class="muted small">Udržanie váhy: ${fmt(r.tdee)} kcal<br>${GOALS[r.P.goal][1] > 0 ? '+' : ''}${GOALS[r.P.goal][1]} kcal pre cieľ</div></div>
   <div class="macros"><div><b>${r.p} g</b>Bielkoviny</div><div><b>${r.f} g</b>Tuky</div><div><b>${r.c} g</b>Sacharidy</div></div>
-  <p class="muted small" style="margin:12px 0 0;line-height:1.5">${wrong ? 'Cieľová váha nesedí s vybraným cieľom, skontroluj ju.' : r.weeks ? `Tempo okolo ${fmt(Math.abs(GOALS[r.P.goal][2]),2)} kg týždenne, cieľ zhruba o <b style="color:var(--t)">${r.weeks} týždňov</b>.` : ''} Voda ${fmt(r.water/1000,2)} l. V deň behu +200 kcal.</p></div>
+  <p class="muted small" style="margin:12px 0 0;line-height:1.5">${wrong ? 'Cieľová váha nesedí s vybraným cieľom, skontroluj ju.' : r.weeks ? `Tempo okolo ${fmt(Math.abs(GOALS[r.P.goal][2]),2)} kg týždenne, cieľ zhruba o <b style="color:var(--t)">${r.weeks} týždňov</b>.` : ''} Voda ${fmt(r.water/1000,2)} l. Toto je cieľ na deň bez cvičenia, tréningy a šport sa pripočítajú po zapísaní.</p></div>
   <button class="btn" data-act="papply">Použiť tieto ciele</button>`;
 }
 function openSettings(){
@@ -1252,7 +1269,7 @@ function openSettings(){
   const f = (id, l, v) => `<label class="fld"><span>${l}</span><input id="g_${id}" inputmode="decimal" value="${v}"></label>`;
   $('#sheet').innerHTML = `<div class="top"><h2>Nastavenia</h2><button class="x" data-act="close" aria-label="Zavrieť">${ICON.x}</button></div>
   <h3>Môj cieľ · výpočet kalórií</h3>${calcHtml()}
-  <h3>Ciele stravy (ručne)</h3><div class="g2">${f('kcal','kcal denne',G.kcal)}${f('kcalRun','kcal v deň behu',G.kcalRun)}${f('p','Bielkoviny g',G.p)}${f('f','Tuky g',G.f)}${f('c','Sacharidy g',G.c)}${f('water','Voda ml',G.water)}</div>
+  <h3>Ciele stravy (ručne)</h3><div class="g2">${f('kcal','kcal denne (bez cvičenia)',G.kcal)}${f('p','Bielkoviny g',G.p)}${f('f','Tuky g',G.f)}${f('c','Sacharidy g',G.c)}${f('water','Voda ml',G.water)}</div>
   <h3>Váha</h3><div class="g2">${f('start','Štartová kg',G.start)}${f('target','Cieľ kg',G.target)}</div>
   <button class="btn" data-act="savegoals">Uložiť ciele</button>
   <h3>Synchronizácia mobil a PC</h3><div id="syncbox">${syncHtml()}</div>
@@ -1410,7 +1427,7 @@ document.addEventListener('click', e => {
   else if (a === 'lookup'){ const c = ($('#scode').value || '').replace(/\D/g, ''); if (c.length < 6){ toast('Zadaj celý čiarový kód'); return; } stopCam(); lookup(c); }
   else if (a === 'rescan'){ $('#sres').innerHTML = ''; $('#scode').value = ''; const vd = document.querySelector('.vid'); if (vd) vd.style.display = ''; startCam(); }
   else if (a === 'addscan') addScanned();
-  else if (a === 'savegoals'){ ['kcal','kcalRun','p','f','c','water','start','target'].forEach(k => { const v = num($('#g_' + k).value); if (v > 0) S.goals[k] = v; }); save(); closeModal(); rerender(); toast('Ciele uložené'); }
+  else if (a === 'savegoals'){ ['kcal','p','f','c','water','start','target'].forEach(k => { const v = num($('#g_' + k).value); if (v > 0) S.goals[k] = v; }); save(); closeModal(); rerender(); toast('Ciele uložené'); }
   else if (a === 'export'){
     const blob = new Blob([JSON.stringify(S, null, 1)], {type:'application/json'});
     const u = URL.createObjectURL(blob); const l = document.createElement('a'); l.href = u; l.download = 'fitio-zaloha-' + todayKey() + '.json'; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 2000);
@@ -1434,14 +1451,14 @@ document.addEventListener('change', e => {
   if (e.target.id === 'portion') portion = num(e.target.value) || 1;
   if (e.target.id === 'imp' && e.target.files[0]){
     const r = new FileReader();
-    r.onload = () => { try { const d = JSON.parse(r.result); if (!d || !d.goals) throw 0; S = Object.assign(fresh(), d); save(); closeModal(); rerender(); toast('Záloha obnovená'); } catch(err){ toast('Toto nie je platná záloha'); } };
+    r.onload = () => { try { const d = JSON.parse(r.result); if (!d || !d.goals) throw 0; S = Object.assign(fresh(), d); migrateKcal(); save(); closeModal(); rerender(); toast('Záloha obnovená'); } catch(err){ toast('Toto nie je platná záloha'); } };
     r.readAsText(e.target.files[0]);
   }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input.tgi, input.fx')) e.target.blur(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden){ if (tEnd) tick(); pullNow(); } else if (SY.gist && dirty){ clearTimeout(pushT); pushNow(); } });
 
-render(); setHH(); pullNow();
+migrateKcal(); render(); setHH(); pullNow();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
